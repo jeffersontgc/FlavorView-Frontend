@@ -13,6 +13,8 @@ export const QR_ACTION_MESSAGES = {
 } as const;
 
 const handles = new Map<string, Promise<MenuQrHandle | undefined>>();
+// QRs waiting to be drawn again: several changes in a row draw only once
+const queuedRemounts = new Set<string>();
 
 const mountNode = async (node: HTMLElement): Promise<MenuQrHandle | undefined> => {
   const { menuUrl, brandColor, logoUrl, size } = node.dataset;
@@ -33,6 +35,21 @@ const mountNode = async (node: HTMLElement): Promise<MenuQrHandle | undefined> =
   } finally {
     node.removeAttribute('aria-busy');
   }
+};
+
+// Draws a QR again after its data attributes changed (the brand studio recolors it live). Draws run one after
+// another, and downloads always use the latest one
+export const remountMenuQr = (node: HTMLElement): void => {
+  if (!node.id || queuedRemounts.has(node.id)) return;
+  queuedRemounts.add(node.id);
+  const previous = handles.get(node.id) ?? Promise.resolve(undefined);
+  handles.set(
+    node.id,
+    previous.then(() => {
+      queuedRemounts.delete(node.id);
+      return mountNode(node);
+    }),
+  );
 };
 
 const showFeedback = (statusId: string | undefined, message: string): void => {

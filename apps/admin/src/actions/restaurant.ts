@@ -1,0 +1,95 @@
+import { defineAction } from 'astro:actions';
+import { readFormText, toValidationFailure } from '@flavorview/utils/form-errors';
+import {
+  ownerBrandSchema,
+  ownerRestaurantDetailsSchema,
+  ownerSlugSchema,
+} from '@flavorview/utils/schemas/restaurant.schema';
+import { UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
+import { apiRequest } from '../lib/api';
+import { requireOwner } from '../lib/auth/require-owner';
+import { setFlash } from '../lib/flash';
+import { RESTAURANT_ERROR_MESSAGES, restaurantErrors } from '../lib/restaurant/restaurant-errors';
+import {
+  buildBrandCandidate,
+  buildDetailsCandidate,
+  readBrandFormValues,
+  readDetailsFormValues,
+  readSlugFormValues,
+  toBrandUpdateArgs,
+  toDetailsUpdateArgs,
+} from '../lib/restaurant/restaurant-form';
+import type { RestaurantActionResult } from '../lib/restaurant/restaurant-outcome';
+
+const CONFIRMED_VALUE = 'true';
+
+const updateDetails = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    const parsed = ownerRestaurantDetailsSchema.safeParse(buildDetailsCandidate(readDetailsFormValues(formData)));
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    try {
+      await apiRequest(UpdateMyRestaurantDocument, { args: toDetailsUpdateArgs(parsed.data) }, context);
+      setFlash(context.cookies, 'restaurantSaved');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+const saveBrand = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    const parsed = ownerBrandSchema.safeParse(buildBrandCandidate(readBrandFormValues(formData)));
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    try {
+      await apiRequest(UpdateMyRestaurantDocument, { args: toBrandUpdateArgs(parsed.data) }, context);
+      setFlash(context.cookies, 'brandSaved');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+// Back to the default color; the logo is left as it is
+const resetBrandColor = defineAction({
+  accept: 'form',
+  handler: async (_formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    try {
+      await apiRequest(UpdateMyRestaurantDocument, { args: { brandColor: null } }, context);
+      setFlash(context.cookies, 'brandReset');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+// Changing the slug breaks the printed QR codes: the owner has to confirm it (the page asks with a dialog;
+// without JS, with a checkbox), and the server does not trust the page to have asked
+const updateSlug = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    const parsed = ownerSlugSchema.safeParse(readSlugFormValues(formData));
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    const hasChanged = parsed.data.slug !== readFormText(formData, 'currentSlug');
+    if (hasChanged && readFormText(formData, 'confirmSlugChange') !== CONFIRMED_VALUE) {
+      return { ok: false, fieldErrors: { slug: RESTAURANT_ERROR_MESSAGES.SLUG_NEEDS_CONFIRMATION } };
+    }
+    try {
+      if (hasChanged) await apiRequest(UpdateMyRestaurantDocument, { args: { slug: parsed.data.slug } }, context);
+      setFlash(context.cookies, hasChanged ? 'slugSaved' : 'restaurantSaved');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+export const restaurant = { updateDetails, saveBrand, resetBrandColor, updateSlug };

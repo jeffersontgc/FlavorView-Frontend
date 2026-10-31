@@ -18,6 +18,10 @@ export const FLASH_MESSAGES = {
   itemSaved: 'Opción guardada',
   itemRemoved: 'Opción eliminada',
   orderSaved: 'Orden actualizado',
+  restaurantSaved: 'Cambios guardados',
+  brandSaved: 'Marca guardada',
+  brandReset: 'Color restablecido',
+  slugSaved: 'Enlace del menú actualizado',
 } as const;
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;

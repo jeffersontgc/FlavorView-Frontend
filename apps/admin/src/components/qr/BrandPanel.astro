@@ -1,0 +1,159 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
+import { RESTAURANT_LIMITS, RESTAURANT_SCHEMA_MESSAGES } from '@flavorview/utils/schemas/restaurant.schema';
+import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import { BRAND_FIELD_IDS, BRAND_RESET_FORM_ID, BRAND_SWATCHES, PICKER_FALLBACK_COLOR } from '../../lib/qr/brand-constants';
+import { describeBrandContrast } from '../../lib/qr/brand-contrast';
+import { BRAND_FIELD_ORDER, type BrandFormValues } from '../../lib/restaurant/restaurant-form';
+import {
+  INLINE_ERROR_CLASSES,
+  PANEL_CLASSES,
+  PANEL_HINT_CLASSES,
+  PANEL_TITLE_CLASSES,
+  PREVIEW_BOX_CLASSES,
+} from '../restaurant/restaurant.styles';
+
+interface Props {
+  action: string;
+  resetAction: string;
+  values: BrandFormValues;
+  errors: FieldErrors;
+  alertMessage?: string;
+  // The QR the live preview recolors
+  qrId: string;
+}
+
+const { action, resetAction, values, errors, alertMessage, qrId } = Astro.props;
+const ids = BRAND_FIELD_IDS;
+const focusField = getFirstErrorField(BRAND_FIELD_ORDER, errors);
+const contrast = describeBrandContrast(values.brandColor);
+const pickerColor = isBrandColor(values.brandColor) ? values.brandColor.toLowerCase() : PICKER_FALLBACK_COLOR.toLowerCase();
+const hasLogoPreview = isHttpsUrl(values.logoUrl);
+---
+
+<div
+  data-brand-studio
+  data-color-input={ids.color}
+  data-picker={ids.picker}
+  data-contrast={ids.contrast}
+  data-logo-input={ids.logoUrl}
+  data-logo-error={ids.logoError}
+  data-qr={qrId}
+>
+<Card class={PANEL_CLASSES}>
+  <h2 class={PANEL_TITLE_CLASSES}>Tu marca</h2>
+  <p class={PANEL_HINT_CLASSES}>El color se usa en el nombre y en los puntos de tu QR.</p>
+
+  <form method="POST" action={action} novalidate class="mt-4 space-y-5">
+    {alertMessage && <Alert>{alertMessage}</Alert>}
+
+    <fieldset class="space-y-2.5">
+      <legend class="text-sm font-medium text-foreground">Color de tu marca</legend>
+      <div data-needs-js hidden class="flex flex-wrap gap-2.5">
+        {
+          BRAND_SWATCHES.map(({ color, label }) => (
+            <button
+              type="button"
+              data-brand-swatch
+              data-color={color}
+              aria-pressed={color.toLowerCase() === values.brandColor.toLowerCase() ? 'true' : 'false'}
+              aria-label={`${label} (${color})`}
+              title={label}
+              style={`background:${color}`}
+              class="group grid size-11 cursor-pointer place-items-center rounded-xl text-on-primary shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] transition-shadow duration-150 aria-pressed:shadow-[0_0_0_2px_var(--color-surface),0_0_0_4px_var(--color-foreground)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <Icon name="check" size={18} class="hidden group-aria-pressed:block" />
+            </button>
+          ))
+        }
+      </div>
+      <div class="flex items-start gap-2.5">
+        <input
+          data-needs-js
+          hidden
+          type="color"
+          id={ids.picker}
+          value={pickerColor}
+          aria-label="Elegir otro color"
+          class="size-11 shrink-0 cursor-pointer rounded-xl border border-input-border bg-surface p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+        <div class="min-w-0 flex-1">
+          <FormField
+            id={ids.color}
+            label="Código del color"
+            helpText="Déjalo vacío para usar el color de FlavorView"
+            error={errors.brandColor}
+          >
+            <Input
+              id={ids.color}
+              name="brandColor"
+              value={values.brandColor}
+              maxlength={7}
+              placeholder="#B4441F"
+              autocomplete="off"
+              spellcheck="false"
+              class="font-mono uppercase"
+              autofocus={focusField === 'brandColor'}
+            />
+          </FormField>
+        </div>
+      </div>
+      <p
+        id={ids.contrast}
+        role="status"
+        aria-live="polite"
+        data-kind={contrast.kind}
+        class="text-[13px] font-semibold text-muted data-[kind=ok]:text-success data-[kind=low]:text-warning"
+      >
+        {contrast.message}
+      </p>
+    </fieldset>
+
+    <FormField id={ids.logoUrl} label="Logo (URL)" helpText="Enlace https a tu logo. Se ve en el centro del QR." error={errors.logoUrl}>
+      <div class="flex items-center gap-2.5">
+        <Input
+          id={ids.logoUrl}
+          name="logoUrl"
+          type="url"
+          value={values.logoUrl}
+          maxlength={RESTAURANT_LIMITS.URL_MAX}
+          placeholder="https://"
+          autocomplete="off"
+          data-invalid-message={RESTAURANT_SCHEMA_MESSAGES.URL_INVALID}
+          autofocus={focusField === 'logoUrl'}
+        />
+        <span data-logo-preview class:list={[PREVIEW_BOX_CLASSES, 'size-14 rounded-[12%]']}>
+          <img
+            src={hasLogoPreview ? values.logoUrl : undefined}
+            alt="Vista previa del logo"
+            crossorigin="anonymous"
+            hidden={!hasLogoPreview}
+            class="size-full object-cover"
+          />
+          <span data-logo-placeholder hidden={hasLogoPreview}><Icon name="image" size={20} /></span>
+        </span>
+      </div>
+    </FormField>
+    <p id={ids.logoError} role="alert" hidden class={INLINE_ERROR_CLASSES}></p>
+
+    <div class="flex flex-wrap gap-2.5">
+      <Button type="submit">Guardar marca</Button>
+      <Button type="submit" variant="secondary" form={BRAND_RESET_FORM_ID}>Restablecer color</Button>
+    </div>
+  </form>
+  <form id={BRAND_RESET_FORM_ID} method="POST" action={resetAction}></form>
+</Card>
+</div>
+
+<script>
+  import { initBrandStudios } from '../../lib/qr/client/brand-studio';
+
+  initBrandStudios();
+</script>

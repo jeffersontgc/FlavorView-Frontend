@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { BRAND_COLOR_PATTERN } from './brand-color';
 
 export const CURRENCIES = ['NIO', 'USD'] as const;
 
@@ -32,6 +33,7 @@ export const RESTAURANT_SCHEMA_MESSAGES = {
   EXCHANGE_RATE_NOT_POSITIVE: 'La tasa debe ser mayor que 0',
   EXCHANGE_RATE_TOO_HIGH: 'La tasa es demasiado alta',
   EXCHANGE_RATE_DECIMALS: 'Usa como máximo 4 decimales',
+  BRAND_COLOR_INVALID: 'Usa un color como #B4441F',
   PERSON_NAME_TOO_LONG: `Máximo ${RESTAURANT_LIMITS.PERSON_NAME_MAX} caracteres`,
   EMAIL_INVALID: 'Ingresa un correo válido',
   EMAIL_TOO_LONG: `Máximo ${RESTAURANT_LIMITS.EMAIL_MAX} caracteres`,
@@ -70,14 +72,15 @@ const exchangeRateSchema = z
   .max(RESTAURANT_LIMITS.EXCHANGE_RATE_MAX, { error: MESSAGES.EXCHANGE_RATE_TOO_HIGH })
   .refine((rate) => EXCHANGE_RATE_PATTERN.test(String(rate)), { error: MESSAGES.EXCHANGE_RATE_DECIMALS });
 
+const slugSchema = z
+  .string()
+  .trim()
+  .max(RESTAURANT_LIMITS.SLUG_MAX, { error: MESSAGES.SLUG_TOO_LONG })
+  .regex(SLUG_PATTERN, { error: MESSAGES.SLUG_INVALID });
+
 const restaurantFieldsObject = z.object({
   name: requiredText(RESTAURANT_LIMITS.NAME_MAX, MESSAGES.NAME_TOO_LONG),
-  slug: z
-    .string()
-    .trim()
-    .max(RESTAURANT_LIMITS.SLUG_MAX, { error: MESSAGES.SLUG_TOO_LONG })
-    .regex(SLUG_PATTERN, { error: MESSAGES.SLUG_INVALID })
-    .optional(),
+  slug: slugSchema.optional(),
   logoUrl: optionalHttpsUrl(),
   coverImageUrl: optionalHttpsUrl(),
   address: z.string().trim().optional(),
@@ -129,5 +132,34 @@ export const restaurantFieldsSchema = restaurantFieldsObject.superRefine(checkMa
 export const createRestaurantSchema = restaurantFieldsObject
   .extend({ owner: ownerSchema })
   .superRefine(checkMainCurrencyIsSupported);
+
+// Owner variants: the owner edits their own restaurant in independent forms that reuse the field schemas above
+export const ownerRestaurantDetailsSchema = restaurantFieldsObject
+  .pick({
+    name: true,
+    phone: true,
+    address: true,
+    city: true,
+    country: true,
+    coverImageUrl: true,
+    currency: true,
+    supportedCurrencies: true,
+    exchangeRate: true,
+  })
+  .superRefine(checkMainCurrencyIsSupported);
+
+export const ownerBrandSchema = z.object({
+  logoUrl: restaurantFieldsObject.shape.logoUrl,
+  brandColor: z.string().trim().regex(BRAND_COLOR_PATTERN, { error: MESSAGES.BRAND_COLOR_INVALID }).optional(),
+});
+
+// The slug cannot be cleared: it is the address printed on the QR codes
+export const ownerSlugSchema = z.object({
+  slug: z
+    .string({ error: MESSAGES.REQUIRED })
+    .trim()
+    .min(1, { error: MESSAGES.REQUIRED })
+    .pipe(slugSchema),
+});
 
 export type CreateRestaurantData = z.output<typeof createRestaurantSchema>;

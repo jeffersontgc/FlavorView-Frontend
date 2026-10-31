@@ -28,6 +28,7 @@ import LayoutGrid from '@lucide/astro/icons/layout-grid';
 import Loader from '@lucide/astro/icons/loader-circle';
 import LogOut from '@lucide/astro/icons/log-out';
 import Plus from '@lucide/astro/icons/plus';
+import Printer from '@lucide/astro/icons/printer';
 import QrCode from '@lucide/astro/icons/qr-code';
 import Sparkles from '@lucide/astro/icons/sparkles';
 import Store from '@lucide/astro/icons/store';
@@ -68,6 +69,7 @@ export const ICON_REGISTRY = {
   loader: Loader,
   'log-out': LogOut,
   plus: Plus,
+  printer: Printer,
   'qr-code': QrCode,
   sparkles: Sparkles,
   store: Store,

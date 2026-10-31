@@ -8,6 +8,8 @@ interface Props {
   triggerLabel: string;
   triggerVariant?: ButtonVariant;
   triggerClass?: string;
+  // False when the page opens the dialog itself (e.g. from a form submit); `triggerLabel` is then unused
+  showTrigger?: boolean;
   title: string;
   message: string;
   confirmLabel: string;
@@ -21,6 +23,7 @@ const {
   triggerLabel,
   triggerVariant = 'danger',
   triggerClass,
+  showTrigger = true,
   title,
   message,
   confirmLabel,
@@ -32,16 +35,20 @@ const messageId = `${id}-message`;
 const hasCustomTrigger = Astro.slots.has('trigger');
 ---
 
-<Button
-  variant={triggerVariant}
-  class={triggerClass}
-  data-dialog-open={id}
-  aria-haspopup="dialog"
-  aria-label={hasCustomTrigger ? triggerLabel : undefined}
-  title={hasCustomTrigger ? triggerLabel : undefined}
->
-  {hasCustomTrigger ? <slot name="trigger" /> : triggerLabel}
-</Button>
+{
+  showTrigger && (
+    <Button
+      variant={triggerVariant}
+      class={triggerClass}
+      data-dialog-open={id}
+      aria-haspopup="dialog"
+      aria-label={hasCustomTrigger ? triggerLabel : undefined}
+      title={hasCustomTrigger ? triggerLabel : undefined}
+    >
+      {hasCustomTrigger ? <slot name="trigger" /> : triggerLabel}
+    </Button>
+  )
+}
 
 <dialog
   id={id}

@@ -1,0 +1,17 @@
+query MyRestaurant {
+  myRestaurant {
+    uuid
+    name
+    slug
+    logoUrl
+    coverImageUrl
+    brandColor
+    phone
+    address
+    city
+    country
+    currency
+    supportedCurrencies
+    exchangeRate
+  }
+}

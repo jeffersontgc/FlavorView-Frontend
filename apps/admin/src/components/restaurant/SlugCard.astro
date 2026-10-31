@@ -1,0 +1,100 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
+import { formatMenuUrlLabel } from '../../lib/home/home-view';
+import { SLUG_CONFIRM_CHECKBOX_ID, SLUG_DIALOG_ID } from '../../lib/qr/brand-constants';
+import { DETAILS_FIELD_IDS } from '../../lib/restaurant/restaurant-form';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from './restaurant.styles';
+
+interface Props {
+  action: string;
+  menuUrl: string;
+  // The slug in use now: the form compares against it to know whether the QR codes would break
+  savedSlug: string;
+  // What the form shows: the saved slug, or the one that was rejected
+  typedSlug: string;
+  error?: string;
+  alertMessage?: string;
+}
+
+const { action, menuUrl, savedSlug, typedSlug, error, alertMessage } = Astro.props;
+const slugId = DETAILS_FIELD_IDS.slug;
+const menuUrlPrefix = formatMenuUrlLabel(menuUrl).slice(0, -savedSlug.length);
+---
+
+<Card class={PANEL_CLASSES}>
+  <h2 class={PANEL_TITLE_CLASSES}>Enlace del menú</h2>
+  <p class={PANEL_HINT_CLASSES}>Es la dirección que abren tus clientes al escanear el QR.</p>
+  <p class="mt-3 font-bold break-all text-foreground">{formatMenuUrlLabel(menuUrl)}</p>
+
+  <details open={Boolean(error || alertMessage)} class="group/advanced mt-4 rounded-xl border border-border">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-semibold text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+    >
+      Avanzado
+      <Icon name="chevron-down" size={18} class="transition-transform duration-150 group-open/advanced:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <form
+      method="POST"
+      action={action}
+      novalidate
+      data-slug-form
+      data-saved-slug={savedSlug}
+      data-confirm-dialog={SLUG_DIALOG_ID}
+      class="space-y-4 px-3 pb-3"
+    >
+      <input type="hidden" name="currentSlug" value={savedSlug} />
+      {alertMessage && <Alert>{alertMessage}</Alert>}
+      <Alert tone="warning">
+        Si cambias el enlace, los QR que ya imprimiste dejarán de funcionar.
+      </Alert>
+      <FormField
+        id={slugId}
+        label="Final del enlace"
+        helpText={`Tu menú quedará en ${menuUrlPrefix}…`}
+        error={error}
+      >
+        <Input
+          id={slugId}
+          name="slug"
+          value={typedSlug}
+          maxlength={RESTAURANT_LIMITS.SLUG_MAX}
+          autocomplete="off"
+          spellcheck="false"
+          required
+          autofocus={Boolean(error)}
+        />
+      </FormField>
+      <noscript>
+        <label for={SLUG_CONFIRM_CHECKBOX_ID} class="flex min-h-11 items-center gap-3 text-sm text-foreground">
+          <input id={SLUG_CONFIRM_CHECKBOX_ID} type="checkbox" name="confirmSlugChange" value="true" class="size-5" />
+          Entiendo que los QR que ya imprimiste dejarán de funcionar
+        </label>
+      </noscript>
+      <Button type="submit" variant="secondary">Guardar enlace</Button>
+    </form>
+  </details>
+
+  <ConfirmDialog
+    id={SLUG_DIALOG_ID}
+    showTrigger={false}
+    triggerLabel="Guardar enlace"
+    title="¿Cambiar el enlace de tu menú?"
+    message="Los QR que ya imprimiste dejarán de funcionar y tendrás que imprimir los nuevos. Tus clientes no podrán abrir el enlace anterior."
+    confirmLabel="Sí, cambiar el enlace"
+    formAction={action}
+    hiddenFields={{ slug: '', confirmSlugChange: 'true', currentSlug: savedSlug }}
+  />
+</Card>
+
+<script>
+  import { initSlugConfirmations } from '../../lib/restaurant/client/slug-confirm';
+
+  initSlugConfirmations();
+</script>

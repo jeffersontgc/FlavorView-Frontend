@@ -1,0 +1,214 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Switch from '@flavorview/ui/Switch.astro';
+import Textarea from '@flavorview/ui/Textarea.astro';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
+import { buildExchangeExample } from '../../lib/restaurant/exchange-example';
+import {
+  CURRENCY_OPTIONS,
+  DETAILS_FIELD_IDS,
+  DETAILS_FIELD_ORDER,
+  SUPPORTED_CURRENCIES_ERROR_ID,
+  type DetailsFormValues,
+} from '../../lib/restaurant/restaurant-form';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES, PREVIEW_BOX_CLASSES } from './restaurant.styles';
+
+interface Props {
+  action: string;
+  values: DetailsFormValues;
+  errors: FieldErrors;
+  alertMessage?: string;
+}
+
+const { action, values, errors, alertMessage } = Astro.props;
+const ids = DETAILS_FIELD_IDS;
+const focusField = getFirstErrorField(DETAILS_FIELD_ORDER, errors);
+const hasCoverPreview = isHttpsUrl(values.coverImageUrl);
+---
+
+<form method="POST" action={action} novalidate data-exchange-form class="space-y-3.5">
+  {alertMessage && <Alert>{alertMessage}</Alert>}
+
+  <Card class={PANEL_CLASSES}>
+    <h2 class={PANEL_TITLE_CLASSES}>Datos</h2>
+    <p class={PANEL_HINT_CLASSES}>Lo que tus clientes ven y usan para contactarte.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <FormField id={ids.name} label="Nombre del restaurante" required error={errors.name}>
+          <Input
+            id={ids.name}
+            name="name"
+            value={values.name}
+            maxlength={RESTAURANT_LIMITS.NAME_MAX}
+            required
+            autocomplete="organization"
+            autofocus={focusField === 'name'}
+          />
+        </FormField>
+      </div>
+      <FormField id={ids.phone} label="Teléfono" error={errors.phone}>
+        <Input
+          id={ids.phone}
+          name="phone"
+          type="tel"
+          value={values.phone}
+          maxlength={RESTAURANT_LIMITS.PHONE_MAX}
+          autocomplete="tel"
+          autofocus={focusField === 'phone'}
+        />
+      </FormField>
+      <FormField id={ids.country} label="País" error={errors.country}>
+        <Input
+          id={ids.country}
+          name="country"
+          value={values.country}
+          maxlength={RESTAURANT_LIMITS.LOCATION_MAX}
+          autocomplete="country-name"
+          autofocus={focusField === 'country'}
+        />
+      </FormField>
+      <FormField id={ids.city} label="Ciudad" error={errors.city}>
+        <Input
+          id={ids.city}
+          name="city"
+          value={values.city}
+          maxlength={RESTAURANT_LIMITS.LOCATION_MAX}
+          autocomplete="address-level2"
+          autofocus={focusField === 'city'}
+        />
+      </FormField>
+      <div class="sm:col-span-2">
+        <FormField id={ids.address} label="Dirección" error={errors.address}>
+          <Textarea id={ids.address} name="address" value={values.address} rows={2} autofocus={focusField === 'address'} />
+        </FormField>
+      </div>
+    </div>
+  </Card>
+
+  <Card class={PANEL_CLASSES}>
+    <h2 class={PANEL_TITLE_CLASSES}>Imagen de portada</h2>
+    <p class={PANEL_HINT_CLASSES}>Se ve arriba de tu menú público.</p>
+    <div class="mt-4">
+      <FormField id={ids.coverImageUrl} label="Portada (URL)" helpText="Enlace https a la imagen" error={errors.coverImageUrl}>
+        <Input
+          id={ids.coverImageUrl}
+          name="coverImageUrl"
+          type="url"
+          value={values.coverImageUrl}
+          maxlength={RESTAURANT_LIMITS.URL_MAX}
+          placeholder="https://"
+          autocomplete="off"
+          autofocus={focusField === 'coverImageUrl'}
+        />
+      </FormField>
+      <span
+        data-image-preview={ids.coverImageUrl}
+        class:list={[PREVIEW_BOX_CLASSES, 'mt-3 aspect-[16/6] w-full max-w-md rounded-xl']}
+      >
+        <img
+          src={hasCoverPreview ? values.coverImageUrl : undefined}
+          alt="Vista previa de la portada"
+          hidden={!hasCoverPreview}
+          class="size-full object-cover"
+        />
+        <span data-preview-placeholder hidden={hasCoverPreview}><Icon name="image" size={24} /></span>
+      </span>
+    </div>
+  </Card>
+
+  <Card class={PANEL_CLASSES}>
+    <h2 class={PANEL_TITLE_CLASSES}>Monedas</h2>
+    <p class={PANEL_HINT_CLASSES}>Tus precios se guardan en la moneda principal y se muestran también en la otra.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <FormField id={ids.currency} label="Moneda principal" required error={errors.currency}>
+        <Select
+          id={ids.currency}
+          name="currency"
+          options={CURRENCY_OPTIONS}
+          value={values.currency}
+          data-exchange-currency
+          autofocus={focusField === 'currency'}
+        />
+      </FormField>
+      <fieldset aria-describedby={errors.supportedCurrencies ? SUPPORTED_CURRENCIES_ERROR_ID : undefined} class="space-y-1">
+        <legend class="text-sm font-medium text-foreground">
+          Monedas aceptadas<span class="text-danger" aria-hidden="true"> *</span>
+        </legend>
+        <div class="flex flex-wrap gap-x-6">
+          {
+            CURRENCY_OPTIONS.map((option, index) => (
+              <Switch
+                id={`${ids.supportedCurrencies}-${option.value}`}
+                name="supportedCurrencies"
+                value={option.value}
+                label={option.label}
+                checked={values.supportedCurrencies.includes(option.value)}
+                aria-invalid={errors.supportedCurrencies ? 'true' : undefined}
+                autofocus={focusField === 'supportedCurrencies' && index === 0}
+              />
+            ))
+          }
+        </div>
+        {
+          errors.supportedCurrencies && (
+            <p id={SUPPORTED_CURRENCIES_ERROR_ID} role="alert" class="text-sm text-danger">
+              {errors.supportedCurrencies}
+            </p>
+          )
+        }
+      </fieldset>
+      <FormField
+        id={ids.exchangeRate}
+        label="Tasa de cambio"
+        required
+        helpText="Cuántas unidades de la moneda principal vale 1 de la otra"
+        error={errors.exchangeRate}
+      >
+        <Input
+          id={ids.exchangeRate}
+          name="exchangeRate"
+          type="number"
+          step="0.0001"
+          min="0"
+          inputmode="decimal"
+          value={values.exchangeRate}
+          required
+          class="tabular-nums"
+          data-exchange-rate
+          autofocus={focusField === 'exchangeRate'}
+        />
+      </FormField>
+      <div class="space-y-1">
+        <label for={ids.exchangeExample} class="block text-sm font-medium text-foreground">Así se verá</label>
+        <output
+          id={ids.exchangeExample}
+          for={`${ids.currency} ${ids.exchangeRate}`}
+          data-exchange-output
+          class:list={[CONTROL_CLASSES, 'flex items-center bg-surface-2 text-muted tabular-nums']}
+        >
+          {buildExchangeExample(values)}
+        </output>
+      </div>
+    </div>
+  </Card>
+
+  <Button type="submit">Guardar cambios</Button>
+</form>
+
+<script>
+  import { initDishMedia } from '../../lib/menu/client/dish-media';
+  import { initExchangePreviews } from '../../lib/restaurant/client/exchange-preview';
+
+  // The cover thumbnail uses the same preview as the dish photo
+  initDishMedia();
+  initExchangePreviews();
+</script>

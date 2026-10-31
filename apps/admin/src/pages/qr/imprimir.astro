@@ -1,0 +1,73 @@
+---
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import Button from '@flavorview/ui/Button.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import MenuQr from '../../components/qr/MenuQr.astro';
+import {
+  PRINT_CARD_CLASSES,
+  PRINT_HINT_CLASSES,
+  PRINT_PAGE_CLASSES,
+  PRINT_QR_DRAW_SIZE,
+  PRINT_TOOLBAR_CLASSES,
+} from '../../components/qr/print-card.styles';
+import Layout from '../../layouts/Layout.astro';
+import { buildPublicMenuUrl } from '../../lib/home/home-view';
+import { PRINT_QR_ID, QR_PATHS } from '../../lib/qr/brand-constants';
+import { loadMyRestaurant } from '../../lib/restaurant/load-my-restaurant';
+
+const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
+const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
+---
+
+<Layout title={restaurant ? `Tarjeta QR · ${restaurant.name}` : 'Tarjeta QR'}>
+  <main class={PRINT_PAGE_CLASSES}>
+    <div class={PRINT_TOOLBAR_CLASSES}>
+      <a href={QR_PATHS.PAGE} class={LINK_CLASSES}>
+        <Icon name="arrow-left" size={18} />
+        Volver
+      </a>
+      {
+        restaurant && (
+          <Button data-print-trigger>
+            <Icon name="printer" size={18} />
+            Imprimir
+          </Button>
+        )
+      }
+    </div>
+    {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
+    {
+      restaurant && (
+        <>
+          <p class={PRINT_HINT_CLASSES}>En el diálogo de impresión, elige «Guardar como PDF» para obtener el archivo.</p>
+          <MenuQr
+            id={PRINT_QR_ID}
+            variant="card"
+            class={PRINT_CARD_CLASSES}
+            menuUrl={menuUrl}
+            brandColor={restaurant.brandColor}
+            logoUrl={restaurant.logoUrl}
+            size={PRINT_QR_DRAW_SIZE}
+            name={restaurant.name}
+          />
+        </>
+      )
+    }
+  </main>
+</Layout>
+
+<style is:global>
+  /* Letter, no margins: the card is centered on the sheet by the page itself */
+  @page {
+    size: letter;
+    margin: 0;
+  }
+</style>
+
+<script>
+  import { initPrintPage } from '../../lib/qr/client/print-page';
+
+  void initPrintPage();
+</script>

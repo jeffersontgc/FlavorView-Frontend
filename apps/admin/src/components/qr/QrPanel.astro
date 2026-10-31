@@ -1,0 +1,67 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { formatMenuUrlLabel } from '../../lib/home/home-view';
+import { QR_PAGE_IDS, QR_PATHS, QR_PREVIEW_SIZE } from '../../lib/qr/brand-constants';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from '../restaurant/restaurant.styles';
+import MenuQr from './MenuQr.astro';
+
+interface Props {
+  name: string;
+  slug: string;
+  menuUrl: string;
+  brandColor: string;
+  logoUrl: string;
+}
+
+const { name, slug, menuUrl, brandColor, logoUrl } = Astro.props;
+---
+
+<Card class={PANEL_CLASSES}>
+  <h2 class={PANEL_TITLE_CLASSES}>Tu QR</h2>
+  <p class={PANEL_HINT_CLASSES}>Así se imprime la tarjeta.</p>
+
+  <div class="mt-4 flex flex-wrap items-start gap-5">
+    <MenuQr
+      id={QR_PAGE_IDS.preview}
+      variant="card"
+      menuUrl={menuUrl}
+      brandColor={brandColor}
+      logoUrl={logoUrl}
+      size={QR_PREVIEW_SIZE}
+      name={name}
+    />
+    <div class="grid min-w-56 flex-1 gap-2.5">
+      <p class="text-[13px] text-muted">
+        Estilo fijo: tu logo al centro, tu nombre en tu color y la indicación debajo. Si no hay logo, el QR va sin logo.
+      </p>
+      <Button variant="secondary" data-qr-download={QR_PAGE_IDS.preview} data-file-name={slug} data-status-id={QR_PAGE_IDS.status}>
+        <Icon name="download" size={18} />
+        Descargar PNG
+      </Button>
+      <LinkButton href={QR_PATHS.PRINT} target="_blank" rel="noopener" variant="secondary">
+        <Icon name="printer" size={18} />
+        Tarjeta para imprimir (PDF)
+      </LinkButton>
+      <p class="text-[13px] text-muted">La tarjeta para imprimir usa tu marca guardada. En el diálogo, elige «Guardar como PDF».</p>
+    </div>
+  </div>
+
+  <div class="mt-5 border-t border-border pt-4">
+    <p class="text-sm font-medium text-foreground">Enlace de tu menú</p>
+    <p class="mt-1 font-bold break-all text-foreground">{formatMenuUrlLabel(menuUrl)}</p>
+    <div class="mt-2.5 flex flex-wrap gap-2.5">
+      <Button variant="secondary" data-copy-link={menuUrl} data-status-id={QR_PAGE_IDS.status}>
+        <Icon name="copy" size={18} />
+        Copiar enlace
+      </Button>
+      <LinkButton href={menuUrl} target="_blank" rel="noopener" variant="secondary">
+        <Icon name="external-link" size={18} />
+        Abrir
+      </LinkButton>
+    </div>
+  </div>
+  <p id={QR_PAGE_IDS.status} role="status" aria-live="polite" class="mt-2 min-h-5 text-[13px] font-semibold text-success"></p>
+</Card>

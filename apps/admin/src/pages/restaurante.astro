@@ -1,15 +1,60 @@
 ---
-import Card from '@flavorview/ui/Card.astro';
-import EmptyState from '@flavorview/ui/EmptyState.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import { actions } from 'astro:actions';
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
+import DetailsForm from '../components/restaurant/DetailsForm.astro';
+import SlugCard from '../components/restaurant/SlugCard.astro';
 import AdminLayout from '../layouts/AdminLayout.astro';
+import { buildPublicMenuUrl } from '../lib/home/home-view';
+import { loadMyRestaurant } from '../lib/restaurant/load-my-restaurant';
+import { readDetailsFormValues, readSlugFormValues, toDetailsFormValues } from '../lib/restaurant/restaurant-form';
+import { readRestaurantOutcome, resolveFeedbackValues } from '../lib/restaurant/restaurant-outcome';
+
+const RESTAURANT_PATH = '/restaurante';
+const SEE_OTHER_STATUS = 303;
+
+const outcome = await readRestaurantOutcome(Astro.request, [
+  { form: 'details', result: Astro.getActionResult(actions.restaurant.updateDetails) },
+  { form: 'slug', result: Astro.getActionResult(actions.restaurant.updateSlug) },
+]);
+if (outcome.kind === 'redirect') return Astro.redirect(RESTAURANT_PATH, SEE_OTHER_STATUS);
+const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
+if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
+
+const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
+const detailsFeedback = feedback?.form === 'details' ? feedback : undefined;
+const slugFeedback = feedback?.form === 'slug' ? feedback : undefined;
+const detailsValues = restaurant
+  ? resolveFeedbackValues(feedback, ['details'], readDetailsFormValues, toDetailsFormValues(restaurant))
+  : undefined;
+const typedSlug = restaurant
+  ? resolveFeedbackValues(feedback, ['slug'], readSlugFormValues, { slug: restaurant.slug }).slug
+  : '';
+const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
 ---
 
 <AdminLayout title="Restaurante">
-  <h1 class="text-2xl font-extrabold tracking-tight text-foreground">Restaurante</h1>
-  <Card class="mt-5">
-    <EmptyState
-      title="Los datos del restaurante llegan pronto"
-      message="Aquí vas a editar el nombre, el contacto, las monedas y el tipo de cambio."
-    />
-  </Card>
+  <h1 class="mb-4 text-2xl font-extrabold tracking-tight text-foreground">Restaurante</h1>
+  {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
+  {
+    restaurant && detailsValues && (
+      <div class="max-w-3xl space-y-3.5">
+        <DetailsForm
+          action={`${RESTAURANT_PATH}${actions.restaurant.updateDetails.queryString}`}
+          values={detailsValues}
+          errors={detailsFeedback?.errors ?? {}}
+          alertMessage={detailsFeedback?.alertMessage}
+        />
+        <SlugCard
+          action={`${RESTAURANT_PATH}${actions.restaurant.updateSlug.queryString}`}
+          menuUrl={menuUrl}
+          savedSlug={restaurant.slug}
+          typedSlug={typedSlug}
+          error={slugFeedback?.errors.slug}
+          alertMessage={slugFeedback?.alertMessage}
+        />
+      </div>
+    )
+  }
 </AdminLayout>

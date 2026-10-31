@@ -1,0 +1,5 @@
+mutation UpdateMyRestaurant($args: UpdateMyRestaurantInput!) {
+  updateMyRestaurant(args: $args) {
+    status
+  }
+}

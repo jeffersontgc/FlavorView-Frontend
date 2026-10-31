@@ -1,15 +1,59 @@
 ---
-import Card from '@flavorview/ui/Card.astro';
-import EmptyState from '@flavorview/ui/EmptyState.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import { actions } from 'astro:actions';
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
+import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
+import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import BrandPanel from '../components/qr/BrandPanel.astro';
+import QrPanel from '../components/qr/QrPanel.astro';
 import AdminLayout from '../layouts/AdminLayout.astro';
+import { buildPublicMenuUrl } from '../lib/home/home-view';
+import { QR_PAGE_IDS, QR_PATHS } from '../lib/qr/brand-constants';
+import { loadMyRestaurant } from '../lib/restaurant/load-my-restaurant';
+import { readBrandFormValues, toBrandFormValues } from '../lib/restaurant/restaurant-form';
+import { readRestaurantOutcome, resolveFeedbackValues } from '../lib/restaurant/restaurant-outcome';
+
+const SEE_OTHER_STATUS = 303;
+const BRAND_FORMS = ['brand', 'brandReset'] as const;
+
+const outcome = await readRestaurantOutcome(Astro.request, [
+  { form: 'brand', result: Astro.getActionResult(actions.restaurant.saveBrand) },
+  { form: 'brandReset', result: Astro.getActionResult(actions.restaurant.resetBrandColor) },
+]);
+if (outcome.kind === 'redirect') return Astro.redirect(QR_PATHS.PAGE, SEE_OTHER_STATUS);
+const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
+if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
+
+const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
+const values = restaurant
+  ? resolveFeedbackValues(feedback, BRAND_FORMS, readBrandFormValues, toBrandFormValues(restaurant))
+  : undefined;
+const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
 ---
 
 <AdminLayout title="QR y marca">
-  <h1 class="text-2xl font-extrabold tracking-tight text-foreground">QR y marca</h1>
-  <Card class="mt-5">
-    <EmptyState
-      title="Tu QR y tu marca llegan pronto"
-      message="Aquí vas a elegir el color de tu marca, tu logo y descargar tu QR para imprimir."
-    />
-  </Card>
+  <h1 class="mb-4 text-2xl font-extrabold tracking-tight text-foreground">QR y marca</h1>
+  {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
+  {
+    restaurant && values && (
+      <div class="grid items-start gap-3.5 rail:grid-cols-2">
+        <BrandPanel
+          action={`${QR_PATHS.PAGE}${actions.restaurant.saveBrand.queryString}`}
+          resetAction={`${QR_PATHS.PAGE}${actions.restaurant.resetBrandColor.queryString}`}
+          values={values}
+          errors={feedback?.errors ?? {}}
+          alertMessage={feedback?.alertMessage}
+          qrId={QR_PAGE_IDS.preview}
+        />
+        <QrPanel
+          name={restaurant.name}
+          slug={restaurant.slug}
+          menuUrl={menuUrl}
+          brandColor={isBrandColor(values.brandColor) ? values.brandColor : ''}
+          logoUrl={isHttpsUrl(values.logoUrl) ? values.logoUrl : ''}
+        />
+      </div>
+    )
+  }
 </AdminLayout>
