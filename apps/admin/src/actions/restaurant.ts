@@ -1,5 +1,5 @@
 import { defineAction } from 'astro:actions';
-import { readFormText, toValidationFailure } from '@flavorview/utils/form-errors';
+import { toValidationFailure } from '@flavorview/utils/form-errors';
 import {
   ownerBrandSchema,
   ownerRestaurantDetailsSchema,
@@ -15,13 +15,12 @@ import {
   buildDetailsCandidate,
   readBrandFormValues,
   readDetailsFormValues,
+  readSlugChange,
   readSlugFormValues,
   toBrandUpdateArgs,
   toDetailsUpdateArgs,
 } from '../lib/restaurant/restaurant-form';
 import type { RestaurantActionResult } from '../lib/restaurant/restaurant-outcome';
-
-const CONFIRMED_VALUE = 'true';
 
 const updateDetails = defineAction({
   accept: 'form',
@@ -78,8 +77,8 @@ const updateSlug = defineAction({
     await requireOwner(context);
     const parsed = ownerSlugSchema.safeParse(readSlugFormValues(formData));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
-    const hasChanged = parsed.data.slug !== readFormText(formData, 'currentSlug');
-    if (hasChanged && readFormText(formData, 'confirmSlugChange') !== CONFIRMED_VALUE) {
+    const { hasChanged, isConfirmed } = readSlugChange(formData, parsed.data.slug);
+    if (hasChanged && !isConfirmed) {
       return { ok: false, fieldErrors: { slug: RESTAURANT_ERROR_MESSAGES.SLUG_NEEDS_CONFIRMATION } };
     }
     try {
