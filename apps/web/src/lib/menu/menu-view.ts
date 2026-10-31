@@ -132,7 +132,7 @@ export const getMenuPlace = (menu: Pick<PublicMenu, 'city' | 'country'>): string
 // Meta description of a menu page: "Menú de La Casona en Granada. …" (the same place the cover shows)
 export const buildMenuDescription = (menu: Pick<PublicMenu, 'name' | 'city' | 'country'>): string => {
   const place = getMenuPlace(menu);
-  return MENU_DESCRIPTION_TEMPLATE.replace('{name}', menu.name).replace('{place}', place ? ` en ${place}` : '');
+  return MENU_DESCRIPTION_TEMPLATE.replace('{name}', () => menu.name).replace('{place}', () => (place ? ` en ${place}` : ''));
 };
 
 // Anchor of a category section: prefixed, so a category slug never collides with the page's own ids (fv-menu…)
@@ -180,4 +180,15 @@ export const getOptionRuleLabel = (option: Pick<DishOption, 'minSelections' | 'm
 };
 
 // Platform for the AR decision (canViewInAr): Quick Look on iPhone and iPad, Scene Viewer on Android
-export const detectArPlat
+export const detectArPlatform = (userAgent: string, maxTouchPoints: number): ArPlatform => {
+  if (IOS_USER_AGENT_PATTERN.test(userAgent)) return 'ios';
+  if (MAC_USER_AGENT_PATTERN.test(userAgent) && maxTouchPoints > 1) return 'ios';
+  if (ANDROID_USER_AGENT_PATTERN.test(userAgent)) return 'android';
+  return 'other';
+};
+
+// Page titles: the menu, and a dish whose sheet is open (a shared `?plato=` link previews that dish)
+export const buildMenuPageTitle = (menuName: string): string => `${menuName}${MENU_TITLE_SUFFIX}`;
+
+export const buildDishPageTitle = (dishName: string, menuName: string): string =>
+  `${dishName}${TITLE_SEPARATOR}${menuName}`;

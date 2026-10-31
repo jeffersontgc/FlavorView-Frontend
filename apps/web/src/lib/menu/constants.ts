@@ -92,3 +92,10 @@ export const ANDROID_USER_AGENT_PATTERN = /Android/;
 // Page titles: "<restaurant> · Menú" and "<dish> · <restaurant>"
 export const TITLE_SEPARATOR = ' · ';
 export const MENU_TITLE_SUFFIX = `${TITLE_SEPARATOR}Menú`;
+// Title and description of a page without a menu (not found, unavailable, error)
+export const FALLBACK_PAGE_TITLE = `Menú${TITLE_SEPARATOR}FlavorView`;
+export const FALLBACK_PAGE_DESCRIPTION = 'Menú digital de restaurante.';
+export const MENU_DESCRIPTION_TEMPLATE = 'Menú de {name}{place}. Mira los platos y velos en 3D sobre tu mesa.';
+
+// Ids of the category sections (and their tab anchors): cat-<slug>
+export const SECTION_ID_PREFIX = 'cat-';
