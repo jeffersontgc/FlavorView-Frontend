@@ -39,21 +39,25 @@ const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.s
   {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
   {
     restaurant && detailsValues && (
-      <div class="max-w-3xl space-y-3.5">
+      <div class="space-y-3.5">
         <DetailsForm
           action={`${RESTAURANT_PATH}${actions.restaurant.updateDetails.queryString}`}
           values={detailsValues}
           errors={detailsFeedback?.errors ?? {}}
           alertMessage={detailsFeedback?.alertMessage}
         />
-        <SlugCard
-          action={`${RESTAURANT_PATH}${actions.restaurant.updateSlug.queryString}`}
-          menuUrl={menuUrl}
-          savedSlug={restaurant.slug}
-          typedSlug={typedSlug}
-          error={slugFeedback?.errors.slug}
-          alertMessage={slugFeedback?.alertMessage}
-        />
+        <div class="grid items-start gap-3.5 studio:grid-cols-3">
+          <div class="studio:col-span-1">
+            <SlugCard
+              action={`${RESTAURANT_PATH}${actions.restaurant.updateSlug.queryString}`}
+              menuUrl={menuUrl}
+              savedSlug={restaurant.slug}
+              typedSlug={typedSlug}
+              error={slugFeedback?.errors.slug}
+              alertMessage={slugFeedback?.alertMessage}
+            />
+          </div>
+        </div>
       </div>
     )
   }

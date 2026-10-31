@@ -104,6 +104,8 @@ test.describe('splash', () => {
     await page.goto(menuUrl(menus.carta), { waitUntil: 'commit' });
 
     const times = await waitUntilSplashGone(page);
+    const diag = await page.evaluate(() => ({ mark: performance.getEntriesByName("fv-splash-painted").map((e) => e.startTime), paints: performance.getEntriesByType("paint").map((e) => e.name + "@" + Math.round(e.startTime)), nav: (() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { resp: Math.round(n.responseEnd), dcl: Math.round(n.domContentLoadedEventEnd) } : null; })(), css: performance.getEntriesByType("resource").filter((e) => e.name.endsWith(".css")).map((e) => Math.round(e.startTime) + "-" + Math.round(e.responseEnd)) }));
+    console.log("[diag-late]", JSON.stringify({ times, diag }));
     expect(times.shownAt ?? 0).toBeGreaterThanOrEqual(LATE_PAINT_CSS_DELAY_MS);
     expectSplashSeenInBounds(times);
   });
