@@ -1,0 +1,130 @@
+---
+import { actions } from 'astro:actions';
+import Alert from '@flavorview/ui/Alert.astro';
+import Badge from '@flavorview/ui/Badge.astro';
+import Button from '@flavorview/ui/Button.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Pagination from '@flavorview/ui/Pagination.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Table from '@flavorview/ui/Table.astro';
+import { formatDate } from '@flavorview/utils/helpers';
+import ErrorRetry from '../components/ErrorRetry.astro';
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import { buildRestaurantPath } from '../lib/dashboard/dashboard-view';
+import { loadOwners } from '../lib/owners/load-owners';
+import {
+  buildDeactivateOwnerMessage,
+  buildOwnersEmptyState,
+  buildOwnersHref,
+  hasOwnersFilters,
+  OWNER_STATE_OPTIONS,
+  OWNER_STATE_PARAM,
+  OWNER_TABLE_HEADERS,
+  OWNERS_MESSAGES,
+  parseOwnersParams,
+  toOwnerStateValue,
+  USERS_PATH,
+} from '../lib/owners/owners-view';
+import { SEARCH_MAX_LENGTH, SEARCH_PARAM, SEE_OTHER_STATUS } from '../lib/restaurants/restaurants-view';
+
+const deactivateResult = Astro.getActionResult(actions.owners.deactivate);
+const activateResult = Astro.getActionResult(actions.owners.activate);
+if (deactivateResult?.data || activateResult?.data) return Astro.redirect(USERS_PATH, SEE_OTHER_STATUS);
+const actionErrorMessage = deactivateResult?.error?.message ?? activateResult?.error?.message;
+
+const params = parseOwnersParams(Astro.url.searchParams);
+const { owners, errorMessage } = await loadOwners(Astro.cookies, params);
+const items = owners?.items ?? [];
+const isOutOfRange = Boolean(owners) && items.length === 0 && params.page > 1;
+const emptyState = buildOwnersEmptyState(params, isOutOfRange);
+const buildHref = (page: number) => buildOwnersHref(params, page);
+---
+
+<ConsoleLayout title="Usuarios">
+  <div class="space-y-6">
+    <form method="get" action={USERS_PATH} role="search" class="flex flex-wrap items-end gap-3">
+      <FormField id="owner-search" label="Buscar por nombre o correo">
+        <Input
+          id="owner-search"
+          name={SEARCH_PARAM}
+          type="search"
+          value={params.search}
+          maxlength={SEARCH_MAX_LENGTH}
+          placeholder="Nombre o correo"
+        />
+      </FormField>
+      <FormField id="owner-state" label="Estado">
+        <Select id="owner-state" name={OWNER_STATE_PARAM} options={OWNER_STATE_OPTIONS} value={toOwnerStateValue(params.state)} />
+      </FormField>
+      <Button type="submit">Filtrar</Button>
+      {hasOwnersFilters(params) && <a href={USERS_PATH} class={LINK_CLASSES}>Limpiar filtros</a>}
+    </form>
+
+    {actionErrorMessage && <Alert class="max-w-xl">{actionErrorMessage}</Alert>}
+    {errorMessage && <ErrorRetry message={errorMessage} retryHref={`${Astro.url.pathname}${Astro.url.search}`} />}
+    {
+      owners && (
+        <section class="space-y-4">
+          <p class="text-sm text-muted" aria-live="polite">
+            {owners.pageInfo.total} {owners.pageInfo.total === 1 ? 'usuario' : 'usuarios'}
+          </p>
+          <Table caption="Usuarios" headers={OWNER_TABLE_HEADERS} isEmpty={items.length === 0} emptyTitle={emptyState.title}>
+            <a slot="empty" href={emptyState.href} class={LINK_CLASSES}>
+              {emptyState.actionLabel}
+            </a>
+            {items.map((owner) => {
+              const fullName = `${owner.firstName} ${owner.lastName}`;
+              return (
+                <tr>
+                  <td class="px-4 py-3">{fullName}</td>
+                  <td class="px-4 py-3 text-muted">{owner.email}</td>
+                  <td class="px-4 py-3">
+                    {owner.restaurant ? (
+                      <a href={buildRestaurantPath(owner.restaurant.uuid)} class={LINK_CLASSES}>
+                        {owner.restaurant.name}
+                      </a>
+                    ) : (
+                      <span class="text-muted">{OWNERS_MESSAGES.NO_RESTAURANT}</span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge tone={owner.isActive ? 'success' : 'danger'}>
+                      {owner.isActive ? OWNERS_MESSAGES.ACTIVE : OWNERS_MESSAGES.DEACTIVATED}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-muted">
+                    {owner.lastLoginAt ? formatDate(owner.lastLoginAt) : OWNERS_MESSAGES.NEVER_LOGGED_IN}
+                  </td>
+                  <td class="px-4 py-3">
+                    {owner.isActive ? (
+                      <ConfirmDialog
+                        id={`deactivate-owner-${owner.uuid}`}
+                        triggerLabel={OWNERS_MESSAGES.DEACTIVATE}
+                        title={`${OWNERS_MESSAGES.DEACTIVATE} a ${fullName}`}
+                        message={buildDeactivateOwnerMessage(fullName, owner.restaurant?.name)}
+                        confirmLabel={OWNERS_MESSAGES.DEACTIVATE}
+                        formAction={actions.owners.deactivate.queryString}
+                        hiddenFields={{ uuid: owner.uuid }}
+                      />
+                    ) : (
+                      <form method="POST" action={actions.owners.activate}>
+                        <input type="hidden" name="uuid" value={owner.uuid} />
+                        <Button type="submit" variant="secondary">
+                          {OWNERS_MESSAGES.REACTIVATE}
+                        </Button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+          {items.length > 0 && <Pagination pageInfo={owners.pageInfo} buildHref={buildHref} />}
+        </section>
+      )
+    }
+  </div>
+</ConsoleLayout>

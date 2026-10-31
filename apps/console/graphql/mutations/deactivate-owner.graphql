@@ -1,0 +1,6 @@
+mutation DeactivateOwner($uuid: String!) {
+  deactivateOwner(uuid: $uuid) {
+    status
+    uuid
+  }
+}

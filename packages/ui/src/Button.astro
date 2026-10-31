@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { SUBMITTING_CLASSES } from './control-classes';
 import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
@@ -25,6 +26,7 @@ const { variant = 'primary', type = 'button', disabled = false, loading = false,
   class:list={[
     'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
     VARIANT_CLASSES[variant],
+    SUBMITTING_CLASSES,
     className,
   ]}
   {...rest}
@@ -38,3 +40,25 @@ const { variant = 'primary', type = 'button', disabled = false, loading = false,
   }
   <slot />
 </button>
+
+<script>
+  const SUBMITTING_ATTRIBUTE = 'data-submitting';
+
+  document.addEventListener('submit', (event) => {
+    const { submitter } = event;
+    if (event.defaultPrevented || !(submitter instanceof HTMLButtonElement)) return;
+    submitter.setAttribute(SUBMITTING_ATTRIBUTE, '');
+    submitter.setAttribute('aria-busy', 'true');
+    submitter.disabled = true;
+  });
+
+  // Coming back through the history restores the page as it was left: the button must work again
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll<HTMLButtonElement>(`[${SUBMITTING_ATTRIBUTE}]`).forEach((button) => {
+      button.removeAttribute(SUBMITTING_ATTRIBUTE);
+      button.removeAttribute('aria-busy');
+      button.disabled = false;
+    });
+  });
+</script>

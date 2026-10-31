@@ -1,0 +1,21 @@
+query Owners($filter: OwnersFilterInput, $pagination: PaginationInput) {
+  owners(filter: $filter, pagination: $pagination) {
+    items {
+      uuid
+      firstName
+      lastName
+      email
+      isActive
+      lastLoginAt
+      restaurant {
+        uuid
+        name
+      }
+    }
+    pageInfo {
+      currentPage
+      lastPage
+      total
+    }
+  }
+}

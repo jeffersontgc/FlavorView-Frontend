@@ -1,0 +1,194 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Switch from '@flavorview/ui/Switch.astro';
+import Textarea from '@flavorview/ui/Textarea.astro';
+import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
+import type { FieldErrors } from '../lib/form-errors';
+import {
+  CURRENCY_OPTIONS,
+  getFirstErrorField,
+  OWNER_PASSWORD_FIELD,
+  SUPPORTED_CURRENCIES_ERROR_ID,
+  type RestaurantFormValues,
+} from '../lib/restaurants/restaurant-form';
+
+interface Props {
+  action: string;
+  submitLabel: string;
+  cancelHref: string;
+  values: RestaurantFormValues;
+  errors?: FieldErrors;
+  alertMessage?: string;
+  // Only when creating: the owner account is created with the restaurant and is not edited here
+  showOwner?: boolean;
+  hiddenFields?: Record<string, string>;
+}
+
+const { action, submitLabel, cancelHref, values, errors = {}, alertMessage, showOwner = false, hiddenFields = {} } = Astro.props;
+const focusField = getFirstErrorField(errors);
+---
+
+<form method="POST" action={action} class="max-w-3xl space-y-6" novalidate>
+  {Object.entries(hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+
+  {alertMessage && <Alert>{alertMessage}</Alert>}
+
+  <Card class="space-y-5">
+    <h2 class="text-lg font-bold text-foreground">Restaurante</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <FormField id="name" label="Nombre" required error={errors.name}>
+        <Input id="name" name="name" value={values.name} maxlength={RESTAURANT_LIMITS.NAME_MAX} required autofocus={focusField === 'name'} />
+      </FormField>
+      <FormField id="slug" label="Slug" helpText="Parte final de la URL del menú. Si lo dejas vacío se genera del nombre" error={errors.slug}>
+        <Input id="slug" name="slug" value={values.slug} maxlength={RESTAURANT_LIMITS.SLUG_MAX} autofocus={focusField === 'slug'} />
+      </FormField>
+      <FormField id="logoUrl" label="URL del logo" error={errors.logoUrl}>
+        <Input id="logoUrl" name="logoUrl" type="url" value={values.logoUrl} autocomplete="off" autofocus={focusField === 'logoUrl'} />
+      </FormField>
+      <FormField id="coverImageUrl" label="URL de la portada" error={errors.coverImageUrl}>
+        <Input id="coverImageUrl" name="coverImageUrl" type="url" value={values.coverImageUrl} autocomplete="off" autofocus={focusField === 'coverImageUrl'} />
+      </FormField>
+      <div class="sm:col-span-2">
+        <FormField id="address" label="Dirección" error={errors.address}>
+          <Textarea id="address" name="address" value={values.address} rows={2} autofocus={focusField === 'address'} />
+        </FormField>
+      </div>
+      <FormField id="city" label="Ciudad" error={errors.city}>
+        <Input id="city" name="city" value={values.city} maxlength={RESTAURANT_LIMITS.LOCATION_MAX} autofocus={focusField === 'city'} />
+      </FormField>
+      <FormField id="country" label="País" error={errors.country}>
+        <Input id="country" name="country" value={values.country} maxlength={RESTAURANT_LIMITS.LOCATION_MAX} autofocus={focusField === 'country'} />
+      </FormField>
+      <FormField id="phone" label="Teléfono" error={errors.phone}>
+        <Input id="phone" name="phone" type="tel" value={values.phone} maxlength={RESTAURANT_LIMITS.PHONE_MAX} autocomplete="off" autofocus={focusField === 'phone'} />
+      </FormField>
+    </div>
+  </Card>
+
+  <Card class="space-y-5">
+    <h2 class="text-lg font-bold text-foreground">Monedas</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <FormField id="currency" label="Moneda principal" required error={errors.currency}>
+        <Select id="currency" name="currency" options={CURRENCY_OPTIONS} value={values.currency} autofocus={focusField === 'currency'} />
+      </FormField>
+      <FormField
+        id="exchangeRate"
+        label="Tasa de cambio"
+        required
+        helpText="Unidades de la moneda principal por cada unidad de la otra moneda"
+        error={errors.exchangeRate}
+      >
+        <Input
+          id="exchangeRate"
+          name="exchangeRate"
+          type="number"
+          step="0.0001"
+          min="0"
+          inputmode="decimal"
+          value={values.exchangeRate}
+          required
+          autofocus={focusField === 'exchangeRate'}
+        />
+      </FormField>
+    </div>
+    <fieldset class="space-y-1" aria-describedby={errors.supportedCurrencies ? SUPPORTED_CURRENCIES_ERROR_ID : undefined}>
+      <legend class="text-sm font-medium text-foreground">
+        Monedas aceptadas<span class="text-danger" aria-hidden="true"> *</span>
+      </legend>
+      <div class="flex flex-wrap gap-6">
+        {
+          CURRENCY_OPTIONS.map((option, index) => (
+            <Switch
+              id={`supportedCurrencies-${option.value}`}
+              name="supportedCurrencies"
+              value={option.value}
+              label={option.label}
+              checked={values.supportedCurrencies.includes(option.value)}
+              aria-invalid={errors.supportedCurrencies ? 'true' : undefined}
+              autofocus={focusField === 'supportedCurrencies' && index === 0}
+            />
+          ))
+        }
+      </div>
+      {
+        errors.supportedCurrencies && (
+          <p id={SUPPORTED_CURRENCIES_ERROR_ID} role="alert" class="text-sm text-danger">
+            {errors.supportedCurrencies}
+          </p>
+        )
+      }
+    </fieldset>
+  </Card>
+
+  {
+    showOwner && (
+      <Card class="space-y-5">
+        <h2 class="text-lg font-bold text-foreground">Owner</h2>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField id="owner-firstName" label="Nombre" required error={errors['owner.firstName']}>
+            <Input
+              id="owner-firstName"
+              name="owner.firstName"
+              value={values.owner.firstName}
+              maxlength={RESTAURANT_LIMITS.PERSON_NAME_MAX}
+              autocomplete="off"
+              required
+              autofocus={focusField === 'owner.firstName'}
+            />
+          </FormField>
+          <FormField id="owner-lastName" label="Apellido" required error={errors['owner.lastName']}>
+            <Input
+              id="owner-lastName"
+              name="owner.lastName"
+              value={values.owner.lastName}
+              maxlength={RESTAURANT_LIMITS.PERSON_NAME_MAX}
+              autocomplete="off"
+              required
+              autofocus={focusField === 'owner.lastName'}
+            />
+          </FormField>
+          <FormField id="owner-email" label="Correo" required error={errors['owner.email']}>
+            <Input
+              id="owner-email"
+              name="owner.email"
+              type="email"
+              value={values.owner.email}
+              maxlength={RESTAURANT_LIMITS.EMAIL_MAX}
+              autocomplete="off"
+              required
+              autofocus={focusField === 'owner.email'}
+            />
+          </FormField>
+          <FormField
+            id="owner-password"
+            label="Contraseña inicial"
+            required
+            helpText="Mínimo 12 caracteres, con mayúscula, minúscula y número"
+            error={errors[OWNER_PASSWORD_FIELD]}
+          >
+            <Input
+              id="owner-password"
+              name={OWNER_PASSWORD_FIELD}
+              type="password"
+              autocomplete="new-password"
+              maxlength={RESTAURANT_LIMITS.PASSWORD_MAX}
+              required
+              autofocus={focusField === OWNER_PASSWORD_FIELD}
+            />
+          </FormField>
+        </div>
+      </Card>
+    )
+  }
+
+  <div class="flex flex-wrap items-center gap-3">
+    <Button type="submit">{submitLabel}</Button>
+    <a href={cancelHref} class={LINK_CLASSES}>Cancelar</a>
+  </div>
+</form>

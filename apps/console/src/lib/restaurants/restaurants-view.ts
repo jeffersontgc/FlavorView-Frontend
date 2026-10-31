@@ -21,6 +21,8 @@ export const RESTAURANTS_PATH = '/restaurants';
 export const NEW_RESTAURANT_PATH = `${RESTAURANTS_PATH}/new`;
 export const RESTAURANT_TABLE_HEADERS = ['Restaurante', 'Owner', 'Creado', 'Estado'];
 export const NOT_FOUND_STATUS = 404;
+// Redirect after a form POST: the browser follows it with a GET
+export const SEE_OTHER_STATUS = 303;
 export const PAGE_SIZE = 20;
 export const SEARCH_MAX_LENGTH = 100;
 export const MAX_PAGE = 1_000_000;
@@ -50,15 +52,19 @@ const TRAILING_SLASHES = /\/+$/;
 
 const isStateParam = (value: string | null): value is StateParam => value === 'active' || value === 'inactive';
 
+export const parsePageParam = (value: string | null): number => {
+  const page = Number.parseInt(value ?? '', 10);
+  return Number.isInteger(page) ? Math.min(Math.max(page, 1), MAX_PAGE) : 1;
+};
+
 // Garbage in the URL never throws: page falls back to 1 and an unknown state is dropped
 export const parseListParams = (searchParams: URLSearchParams): ListParams => {
   const search = (searchParams.get(SEARCH_PARAM) ?? '').trim().slice(0, SEARCH_MAX_LENGTH);
   const state = searchParams.get(STATE_PARAM);
-  const page = Number.parseInt(searchParams.get(PAGE_PARAM) ?? '', 10);
   return {
     search,
     state: isStateParam(state) ? state : undefined,
-    page: Number.isInteger(page) ? Math.min(Math.max(page, 1), MAX_PAGE) : 1,
+    page: parsePageParam(searchParams.get(PAGE_PARAM)),
   };
 };
 
@@ -128,3 +134,10 @@ export const buildRestaurantEditPath = (uuid: string): string => `${RESTAURANTS_
 // Only an unreachable API has a message safe to show; anything else could leak internals
 export const toRestaurantsErrorMessage = (error: unknown, fallback: string): string =>
   error instanceof ApiError && error.code === 'NETWORK_ERROR' ? error.message : fallback;
+
+export const DEACTIVATE_MESSAGE = 'El menú dejará de mostrarse y el owner no podrá entrar a su panel hasta que lo reactives';
+
+export const buildRemoveMessage = ({ name, owner }: RestaurantDetail): string =>
+  owner
+    ? `Se eliminará ${name} y la cuenta de su owner ${owner.email}. El menú dejará de funcionar y esta acción no se puede deshacer desde la consola`
+    : `Se eliminará ${name}. El menú dejará de funcionar y esta acción no se puede deshacer desde la consola`;

@@ -21,6 +21,8 @@ const RESTAURANT: RestaurantDetail = {
   uuid: 'u',
   name: 'La Casa',
   slug: 'la-casa',
+  logoUrl: null,
+  coverImageUrl: null,
   address: null,
   city: 'Managua',
   country: null,

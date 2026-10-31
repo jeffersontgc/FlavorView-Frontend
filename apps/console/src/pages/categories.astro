@@ -1,0 +1,85 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Button from '@flavorview/ui/Button.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Pagination from '@flavorview/ui/Pagination.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Table from '@flavorview/ui/Table.astro';
+import ErrorRetry from '../components/ErrorRetry.astro';
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import {
+  buildCategoriesEmptyState,
+  buildCategoriesHref,
+  CATEGORIES_MESSAGES,
+  CATEGORIES_PATH,
+  CATEGORY_TABLE_HEADERS,
+  parseCategoriesParams,
+  RESTAURANT_PARAM,
+  toRestaurantSelectOptions,
+} from '../lib/categories/categories-view';
+import { loadCategories, loadRestaurantOptions } from '../lib/categories/load-categories';
+import { buildRestaurantPath } from '../lib/dashboard/dashboard-view';
+
+const params = parseCategoriesParams(Astro.url.searchParams);
+const [{ categories, errorMessage }, restaurantOptions] = await Promise.all([
+  loadCategories(Astro.cookies, params),
+  loadRestaurantOptions(Astro.cookies),
+]);
+const items = categories?.items ?? [];
+const isOutOfRange = Boolean(categories) && items.length === 0 && params.page > 1;
+const emptyState = buildCategoriesEmptyState(params, isOutOfRange);
+const buildHref = (page: number) => buildCategoriesHref(params, page);
+---
+
+<ConsoleLayout title="Categorías">
+  <div class="space-y-6">
+    <form method="get" action={CATEGORIES_PATH} role="search" class="flex flex-wrap items-end gap-3">
+      <FormField id="category-restaurant" label="Restaurante">
+        <Select
+          id="category-restaurant"
+          name={RESTAURANT_PARAM}
+          options={toRestaurantSelectOptions(restaurantOptions)}
+          value={params.restaurantUuid ?? ''}
+        />
+      </FormField>
+      <Button type="submit">Filtrar</Button>
+      {params.restaurantUuid && <a href={CATEGORIES_PATH} class={LINK_CLASSES}>Limpiar filtros</a>}
+    </form>
+
+    {errorMessage && <ErrorRetry message={errorMessage} retryHref={`${Astro.url.pathname}${Astro.url.search}`} />}
+    {
+      categories && (
+        <section class="space-y-4">
+          <p class="text-sm text-muted" aria-live="polite">
+            {categories.pageInfo.total} {categories.pageInfo.total === 1 ? 'categoría' : 'categorías'}
+          </p>
+          <Table caption="Categorías" headers={CATEGORY_TABLE_HEADERS} isEmpty={items.length === 0} emptyTitle={emptyState.title}>
+            <a slot="empty" href={emptyState.href} class={LINK_CLASSES}>
+              {emptyState.actionLabel}
+            </a>
+            {items.map(({ category, dishesCount }) => (
+              <tr>
+                <td class="px-4 py-3">{category.name}</td>
+                <td class="px-4 py-3">
+                  {category.restaurant && (
+                    <a href={buildRestaurantPath(category.restaurant.uuid)} class={LINK_CLASSES}>
+                      {category.restaurant.name}
+                    </a>
+                  )}
+                </td>
+                <td class="px-4 py-3">
+                  <Badge tone={category.isActive ? 'success' : 'neutral'}>
+                    {category.isActive ? CATEGORIES_MESSAGES.ACTIVE : CATEGORIES_MESSAGES.INACTIVE}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-muted">{dishesCount}</td>
+              </tr>
+            ))}
+          </Table>
+          {items.length > 0 && <Pagination pageInfo={categories.pageInfo} buildHref={buildHref} />}
+        </section>
+      )
+    }
+  </div>
+</ConsoleLayout>

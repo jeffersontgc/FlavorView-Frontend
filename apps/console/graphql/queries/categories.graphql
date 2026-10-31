@@ -1,0 +1,21 @@
+query Categories($filter: CategoriesFilterInput, $pagination: PaginationInput) {
+  categories(filter: $filter, pagination: $pagination) {
+    items {
+      category {
+        uuid
+        name
+        isActive
+        restaurant {
+          uuid
+          name
+        }
+      }
+      dishesCount
+    }
+    pageInfo {
+      currentPage
+      lastPage
+      total
+    }
+  }
+}

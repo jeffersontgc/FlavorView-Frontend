@@ -3,6 +3,8 @@ query Restaurant($uuid: String!) {
     uuid
     name
     slug
+    logoUrl
+    coverImageUrl
     address
     city
     country

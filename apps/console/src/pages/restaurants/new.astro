@@ -1,0 +1,30 @@
+---
+import { actions } from 'astro:actions';
+import RestaurantForm from '../../components/RestaurantForm.astro';
+import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
+import { buildRestaurantPath } from '../../lib/dashboard/dashboard-view';
+import { buildFormContext, EMPTY_FORM_VALUES, readSubmittedValues } from '../../lib/restaurants/restaurant-form';
+import { RESTAURANTS_PATH, SEE_OTHER_STATUS } from '../../lib/restaurants/restaurants-view';
+
+const result = Astro.getActionResult(actions.restaurants.create);
+if (result?.data?.ok) {
+  return Astro.redirect(result.data.uuid ? buildRestaurantPath(result.data.uuid) : RESTAURANTS_PATH, SEE_OTHER_STATUS);
+}
+
+const submitted = await readSubmittedValues(Astro.request);
+const { values, errors, alertMessage } = buildFormContext(submitted, EMPTY_FORM_VALUES, result);
+---
+
+<ConsoleLayout title="Crear restaurante">
+  <div class="space-y-6">
+    <RestaurantForm
+      action={actions.restaurants.create.queryString}
+      submitLabel="Crear restaurante"
+      cancelHref={RESTAURANTS_PATH}
+      values={values}
+      errors={errors}
+      alertMessage={alertMessage}
+      showOwner
+    />
+  </div>
+</ConsoleLayout>

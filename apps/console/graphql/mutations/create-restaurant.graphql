@@ -1,0 +1,6 @@
+mutation CreateRestaurant($args: CreateRestaurantInput!) {
+  createRestaurant(args: $args) {
+    status
+    uuid
+  }
+}

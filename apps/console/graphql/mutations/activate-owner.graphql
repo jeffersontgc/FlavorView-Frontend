@@ -1,0 +1,6 @@
+mutation ActivateOwner($uuid: String!) {
+  activateOwner(uuid: $uuid) {
+    status
+    uuid
+  }
+}

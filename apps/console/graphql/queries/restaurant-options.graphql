@@ -1,0 +1,8 @@
+query RestaurantOptions {
+  restaurants(pagination: { page: 1, take: 100 }) {
+    items {
+      uuid
+      name
+    }
+  }
+}

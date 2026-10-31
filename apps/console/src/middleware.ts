@@ -8,6 +8,7 @@ import {
   NEXT_PARAM,
   NO_STORE,
 } from './lib/auth/constants';
+import { consumeFlash } from './lib/flash';
 import { resolveRequestSession } from './lib/auth/resolve-request-session';
 import { readSessionTokens } from './lib/auth/session-cookies';
 import { buildSessionErrorResponse } from './lib/auth/session-error-response';
@@ -49,6 +50,8 @@ const handleProtectedRoute = async (context: APIContext, next: MiddlewareNext): 
     if (decision.kind === 'login') return withNoStore(context.redirect(buildLoginRedirectPath(context.url)));
     if (decision.kind === 'forbidden') return withNoStore(context.redirect(FORBIDDEN_LOGIN_PATH));
     context.locals.user = decision.user;
+    // Only a GET shows it: a POST is an action that is about to redirect and sets the flash itself
+    if (context.request.method === 'GET') context.locals.flash = consumeFlash(context.cookies);
   } catch (error) {
     context.logger.error(`Session check failed: ${describeError(error)}`);
     return buildSessionErrorResponse();

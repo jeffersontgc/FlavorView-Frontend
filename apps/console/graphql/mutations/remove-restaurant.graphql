@@ -1,0 +1,6 @@
+mutation RemoveRestaurant($uuid: String!) {
+  removeRestaurant(uuid: $uuid) {
+    status
+    uuid
+  }
+}

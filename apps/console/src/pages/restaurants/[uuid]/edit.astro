@@ -1,0 +1,63 @@
+---
+import { actions } from 'astro:actions';
+import Alert from '@flavorview/ui/Alert.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import ErrorRetry from '../../../components/ErrorRetry.astro';
+import RestaurantForm from '../../../components/RestaurantForm.astro';
+import ConsoleLayout from '../../../layouts/ConsoleLayout.astro';
+import { buildRestaurantPath } from '../../../lib/dashboard/dashboard-view';
+import { loadRestaurant } from '../../../lib/restaurants/load-restaurant';
+import {
+  buildFormContext,
+  EMPTY_FORM_VALUES,
+  readSubmittedValues,
+  toFormValues,
+} from '../../../lib/restaurants/restaurant-form';
+import {
+  NOT_FOUND_STATUS,
+  RESTAURANTS_MESSAGES,
+  RESTAURANTS_PATH,
+  SEE_OTHER_STATUS,
+} from '../../../lib/restaurants/restaurants-view';
+
+const uuid = Astro.params.uuid ?? '';
+const result = Astro.getActionResult(actions.restaurants.update);
+if (result?.data?.ok) return Astro.redirect(buildRestaurantPath(uuid), SEE_OTHER_STATUS);
+
+const loaded = await loadRestaurant(Astro.cookies, uuid);
+if (loaded.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
+
+const restaurant = loaded.kind === 'found' ? loaded.restaurant : undefined;
+const submitted = await readSubmittedValues(Astro.request);
+const { values, errors, alertMessage } = buildFormContext(
+  submitted,
+  restaurant ? toFormValues(restaurant) : EMPTY_FORM_VALUES,
+  result,
+);
+const detailPath = buildRestaurantPath(uuid);
+---
+
+<ConsoleLayout title={restaurant ? `Editar ${restaurant.name}` : 'Editar restaurante'}>
+  <div class="space-y-6">
+    {loaded.kind === 'not-found' && (
+      <div class="max-w-xl space-y-4">
+        <Alert tone="warning">{RESTAURANTS_MESSAGES.NOT_FOUND}</Alert>
+        <a href={RESTAURANTS_PATH} class={LINK_CLASSES}>Volver a restaurantes</a>
+      </div>
+    )}
+    {loaded.kind === 'error' && <ErrorRetry message={loaded.errorMessage} retryHref={Astro.url.pathname} />}
+    {
+      restaurant && (
+        <RestaurantForm
+          action={actions.restaurants.update.queryString}
+          submitLabel="Guardar cambios"
+          cancelHref={detailPath}
+          values={values}
+          errors={errors}
+          alertMessage={alertMessage}
+          hiddenFields={{ uuid: restaurant.uuid, isActive: String(restaurant.isActive) }}
+        />
+      )
+    }
+  </div>
+</ConsoleLayout>

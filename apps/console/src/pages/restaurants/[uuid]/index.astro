@@ -1,28 +1,40 @@
 ---
+import { actions } from 'astro:actions';
 import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
 import Alert from '@flavorview/ui/Alert.astro';
 import Badge from '@flavorview/ui/Badge.astro';
 import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
 import { LINK_CLASSES } from '@flavorview/ui/control-classes';
 import { formatDate } from '@flavorview/utils/helpers';
 import ErrorRetry from '../../../components/ErrorRetry.astro';
 import ConsoleLayout from '../../../layouts/ConsoleLayout.astro';
-import { DASHBOARD_MESSAGES } from '../../../lib/dashboard/dashboard-view';
+import { buildRestaurantPath, DASHBOARD_MESSAGES } from '../../../lib/dashboard/dashboard-view';
 import { loadRestaurant } from '../../../lib/restaurants/load-restaurant';
 import {
   buildMenuUrl,
+  buildRemoveMessage,
+  DEACTIVATE_MESSAGE,
   buildRestaurantEditPath,
   buildRestaurantFacts,
   buildSummaryCards,
   NOT_FOUND_STATUS,
   RESTAURANTS_MESSAGES,
   RESTAURANTS_PATH,
+  SEE_OTHER_STATUS,
 } from '../../../lib/restaurants/restaurants-view';
 import { getRestaurantStateLabel } from '../../../lib/restaurant-state';
 
 
-const result = await loadRestaurant(Astro.cookies, Astro.params.uuid ?? '');
+const uuid = Astro.params.uuid ?? '';
+const setActiveResult = Astro.getActionResult(actions.restaurants.setActive);
+const removeResult = Astro.getActionResult(actions.restaurants.remove);
+if (setActiveResult?.data) return Astro.redirect(buildRestaurantPath(uuid), SEE_OTHER_STATUS);
+if (removeResult?.data) return Astro.redirect(RESTAURANTS_PATH, SEE_OTHER_STATUS);
+const actionErrorMessage = setActiveResult?.error?.message ?? removeResult?.error?.message;
+
+const result = await loadRestaurant(Astro.cookies, uuid);
 if (result.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
 
 const found = result.kind === 'found' ? result : undefined;
@@ -44,6 +56,7 @@ const title = restaurant?.name ?? (result.kind === 'not-found' ? RESTAURANTS_MES
         </div>
       )
     }
+    {actionErrorMessage && <Alert class="max-w-xl">{actionErrorMessage}</Alert>}
     {result.kind === 'error' && <ErrorRetry message={result.errorMessage} retryHref={Astro.url.pathname} />}
     {
       restaurant && state && (
@@ -57,12 +70,36 @@ const title = restaurant?.name ?? (result.kind === 'not-found' ? RESTAURANTS_MES
               <a href={buildRestaurantEditPath(restaurant.uuid)} class={LINK_CLASSES}>
                 Editar
               </a>
-              <Button variant="secondary" disabled>
-                {restaurant.isActive ? 'Desactivar' : 'Activar'}
-              </Button>
-              <Button variant="danger" disabled>
-                Eliminar
-              </Button>
+              {
+                restaurant.isActive ? (
+                  <ConfirmDialog
+                    id="deactivate-restaurant"
+                    triggerLabel="Desactivar"
+                    title={`Desactivar ${restaurant.name}`}
+                    message={DEACTIVATE_MESSAGE}
+                    confirmLabel="Desactivar"
+                    formAction={actions.restaurants.setActive.queryString}
+                    hiddenFields={{ uuid: restaurant.uuid, isActive: 'false' }}
+                  />
+                ) : (
+                  <form method="POST" action={actions.restaurants.setActive}>
+                    <input type="hidden" name="uuid" value={restaurant.uuid} />
+                    <input type="hidden" name="isActive" value="true" />
+                    <Button type="submit" variant="secondary">
+                      Activar
+                    </Button>
+                  </form>
+                )
+              }
+              <ConfirmDialog
+                id="remove-restaurant"
+                triggerLabel="Eliminar"
+                title={`Eliminar ${restaurant.name}`}
+                message={buildRemoveMessage(restaurant)}
+                confirmLabel="Eliminar"
+                formAction={actions.restaurants.remove.queryString}
+                hiddenFields={{ uuid: restaurant.uuid }}
+              />
             </div>
           </div>
 

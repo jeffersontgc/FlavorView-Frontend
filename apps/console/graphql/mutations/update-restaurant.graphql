@@ -1,0 +1,6 @@
+mutation UpdateRestaurant($uuid: String!, $args: UpdateRestaurantInput!) {
+  updateRestaurant(uuid: $uuid, args: $args) {
+    status
+    uuid
+  }
+}
