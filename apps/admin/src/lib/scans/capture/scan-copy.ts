@@ -66,7 +66,7 @@ export const SCAN_COPY = {
     duration: 'Unos 2 minutos · 1 vuelta alrededor del plato',
     inactive: 'Los platos en 3D no están activos para tu restaurante. Escríbenos para activarlos',
     limitReached: (used: number, limit: number) => `Usaste ${used} de ${limit} platos en 3D`,
-    scansLeft: (count: number) => `Te quedan ${pluralize(count, 'escaneo', 'escaneos')} para este plato`,
+    scansLeft: (count: number) => `${count === 1 ? 'Te queda' : 'Te quedan'} ${pluralize(count, 'escaneo', 'escaneos')} para este plato`,
     inProgress: 'Escaneo en curso',
     ready: 'Tu modelo 3D está listo para revisar',
     failed: 'No pudimos crear el modelo 3D',

@@ -38,14 +38,18 @@ export const openDish = async (page: Page, categoryUuid: string, dishUuid: strin
   await expect(scanCard(page)).toBeVisible();
 };
 
-// From the tips (or "Cómo moverte" when they were skipped) to the live camera
-export const openCameraFromTips = async (page: Page): Promise<void> => {
+// From the tips (or straight "Cómo moverte" when they were skipped) to the "Abrir cámara" tap
+export const tapOpenCamera = async (page: Page): Promise<void> => {
   await expect(page.locator('[data-scan-view="prepare"]:not([hidden]), [data-scan-view="howto"]:not([hidden])')).toBeVisible({
     timeout: VIEW_TIMEOUT_MS,
   });
   if ((await getVisibleView(page)) === 'prepare') await page.locator('[data-scan-view="prepare"] [data-scan-go="howto"]').click();
   await expectView(page, 'howto');
   await page.locator('[data-scan-open-camera]').click();
+};
+
+export const openCameraFromTips = async (page: Page): Promise<void> => {
+  await tapOpenCamera(page);
   await expectView(page, 'camera');
 };
 

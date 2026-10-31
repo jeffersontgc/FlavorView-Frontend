@@ -26,6 +26,7 @@
     "@graphql-codegen/typescript-operations": "6.2.0",
     "@playwright/test": "1.64.1",
     "@types/pg": "^8.23.1",
+    "devalue": "6.0.3",
     "graphql": "^16.11.0",
     "pg": "^8.23.1",
     "turbo": "2.11.10"

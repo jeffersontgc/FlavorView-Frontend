@@ -1,21 +1,21 @@
 import { CAMERA_VIDEO_FILE } from '../support/paths';
 import { buildDishName, expect, test } from '../support/fixtures';
-import { buildAdminUrl, buildScanPath, expectView, openCameraFromTips } from '../support/scan-page';
+import { buildAdminUrl, buildScanPath, expectView, tapOpenCamera } from '../support/scan-page';
 
 // Review focus 5: the owner refuses the camera. A recovery screen explains how to allow it, per phone
 
 const MOTION_ONLY = ['accelerometer', 'gyroscope', 'magnetometer'];
 
-test('a denied camera permission shows the recovery screen', { tag: '@mobile' }, async ({ tenantA, openOwnerPage, browserType, deviceName }) => {
+test('a denied camera permission shows the recovery screen', { tag: '@mobile' }, async ({ tenantA, openOwnerPage, playwright, deviceName }) => {
   // A fake camera exists, but without the auto-accepted prompt and without the permission Chromium refuses it
-  const browser = await browserType.launch({
+  const browser = await playwright.chromium.launch({
     args: ['--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${CAMERA_VIDEO_FILE}`],
   });
   try {
     const dishUuid = await tenantA.api.createDish(tenantA.categoryUuid, buildDishName('Gallo pinto'));
     const page = await openOwnerPage(tenantA, { browser, permissions: MOTION_ONLY });
     await page.goto(buildAdminUrl(buildScanPath(dishUuid)));
-    await openCameraFromTips(page).catch(() => undefined);
+    await tapOpenCamera(page);
     await expectView(page, 'permission');
 
     const recovery = page.locator('[data-scan-view="permission"]');

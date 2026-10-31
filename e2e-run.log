@@ -1,6 +1,0 @@
-
-Running 1 test using 1 worker
-
-  ✓  1 [pixel-7] › e2e\specs\01-full-scan.spec.ts:30:1 › root enables AR, the owner scans a dish end to end and applies the model @mobile (1.9m)
-
-  1 passed (2.3m)
