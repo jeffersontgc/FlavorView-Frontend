@@ -1,0 +1,97 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { hasViewerModel, type MenuDish } from '../../lib/menu/menu-view';
+import MenuPicture from './MenuPicture.astro';
+import SheetCloseLink from './SheetCloseLink.astro';
+
+interface Props {
+  dish: Pick<MenuDish, 'name' | 'imageUrl' | 'modelGlbUrl' | 'modelUsdzUrl'>;
+  closeHref: string;
+}
+
+const { dish, closeHref } = Astro.props;
+const hasModel = hasViewerModel(dish);
+---
+
+{/* The 3D viewer (or the large photo), with the close X on top at the right. dish-viewer.ts loads
+     <model-viewer> only when this opens; until then (and without JavaScript) the photo is what shows */}
+<div
+  data-dish-media
+  class="dish-media relative mx-3.5 mt-1.5 h-[clamp(230px,64vw,280px)] overflow-hidden rounded-[20px]"
+>
+  {
+    hasModel ? (
+      <>
+        <model-viewer
+          data-dish-viewer
+          src={dish.modelGlbUrl}
+          ios-src={dish.modelUsdzUrl ?? undefined}
+          alt={`Modelo 3D de ${dish.name}`}
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          camera-controls
+          touch-action="pan-y"
+          interaction-prompt="none"
+          shadow-intensity="1"
+          loading="eager"
+          class="block size-full"
+        >
+          {dish.imageUrl && (
+            <MenuPicture src={dish.imageUrl} preset="sheetPhoto" alt="" isLazy isViewerPoster class="size-full object-cover" />
+          )}
+        </model-viewer>
+        <span
+          data-viewer-hint
+          data-js-only
+          class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.75 py-1.25 text-[12.5px] font-medium"
+        >
+          <Icon name="rotate-3d" size={14} />
+          Gíralo con el dedo
+        </span>
+        {/* Shown by dish-viewer.ts only when the phone can open AR (canActivateAR); 34 px tall, 44 px target */}
+        <button
+          type="button"
+          data-ar-button
+          hidden
+          class="absolute right-2.5 bottom-2.5 inline-flex min-h-8.5 items-center gap-1.5 rounded-full bg-brand px-3 text-[12.5px] font-semibold text-brand-ink shadow-[0_4px_12px_rgb(0_0_0/0.18)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <Icon name="eye" size={15} />
+          Ver en mi mesa
+        </button>
+      </>
+    ) : (
+      dish.imageUrl && (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="sheetPhoto"
+          alt={`Foto de ${dish.name}`}
+          isLazy
+          class="size-full bg-line object-cover"
+        />
+      )
+    )
+  }
+  <SheetCloseLink href={closeHref} class="absolute top-2.5 right-2.5 z-2" />
+</div>
+
+<style>
+  .dish-media {
+    background: radial-gradient(60% 55% at 50% 60%, white, var(--color-line));
+  }
+
+  /* The viewer sits on the media gradient; its own AR button is replaced by "Ver en mi mesa" */
+  model-viewer {
+    --poster-color: transparent;
+    --progress-bar-color: var(--brand);
+    background-color: transparent;
+  }
+
+  model-viewer::part(default-ar-button) {
+    display: none;
+  }
+
+  /* No 3D after all (library or model failed): the photo stays, the rotate hint goes */
+  [data-viewer-state="failed"] [data-viewer-hint] {
+    display: none;
+  }
+</style>

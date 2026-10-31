@@ -1,0 +1,88 @@
+---
+import MenuShell from '../../components/MenuShell.astro';
+import MenuStatus from '../../components/MenuStatus.astro';
+import MenuLayout from '../../layouts/MenuLayout.astro';
+import {
+  CURRENCY_STORAGE_PREFIX,
+  DEFAULT_BRAND_COLOR,
+  DISH_QUERY_PARAM,
+  LIGHT_BRAND_INK,
+  NOT_FOUND_STATUS,
+  NO_STORE_CACHE_CONTROL,
+  SERVICE_UNAVAILABLE_STATUS,
+  SHARED_CACHE_CONTROL,
+  SPLASH_STORAGE_PREFIX,
+} from '../../lib/menu/constants';
+import { loadPublicMenu } from '../../lib/menu/load-public-menu';
+import {
+  buildDishPageTitle,
+  buildMenuPageTitle,
+  canSwitchCurrency,
+  findDishBySlug,
+  getBrandInk,
+  getBrandTextColor,
+  getVisibleSections,
+  resolveBrandColor,
+} from '../../lib/menu/menu-view';
+
+const { slug = '' } = Astro.params;
+const result = await loadPublicMenu(slug, () => Astro.clientAddress);
+
+const brandColor = result.kind === 'menu' ? resolveBrandColor(result.menu.brandColor) : DEFAULT_BRAND_COLOR;
+const brandInk = result.kind === 'menu' ? getBrandInk(brandColor) : LIGHT_BRAND_INK;
+const brandText = result.kind === 'menu' ? getBrandTextColor(brandColor) : brandColor;
+
+if (result.kind === 'menu') {
+  Astro.response.headers.set('Cache-Control', SHARED_CACHE_CONTROL);
+} else {
+  Astro.response.headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
+  if (result.kind === 'error') Astro.response.status = SERVICE_UNAVAILABLE_STATUS;
+  else Astro.response.status = NOT_FOUND_STATUS;
+}
+
+const { menu } = result.kind === 'menu' ? result : { menu: null };
+// `?plato=<slug>` renders that dish's sheet open (a shared link, or a reload while it was open)
+const openDish = menu ? findDishBySlug(getVisibleSections(menu), Astro.url.searchParams.get(DISH_QUERY_PARAM)) : null;
+const place = menu ? [menu.city, menu.country].filter(Boolean).join(', ') : '';
+const menuTitle = menu ? buildMenuPageTitle(menu.name) : 'Menú · FlavorView';
+const menuDescription = menu
+  ? `Menú de ${menu.name}${place ? ` en ${place}` : ''}. Mira los platos y velos en 3D sobre tu mesa.`
+  : 'Menú digital de restaurante.';
+// A shared dish link previews that dish, and opens straight on it: no splash over the sheet
+const title = menu && openDish ? buildDishPageTitle(openDish.name, menu.name) : menuTitle;
+const description = openDish?.description ?? menuDescription;
+const shareImageUrl = menu ? (openDish?.imageUrl ?? menu.coverImageUrl ?? menu.logoUrl) : null;
+---
+
+<MenuLayout
+  title={title}
+  description={description}
+  brandColor={brandColor}
+  brandInk={brandInk}
+  imageUrl={shareImageUrl}
+  isIndexable={result.kind === 'menu'}
+  brandText={brandText}
+  splashKey={menu && !openDish ? `${SPLASH_STORAGE_PREFIX}${menu.slug}` : undefined}
+  mainCurrency={menu?.currency}
+  currencyMemory={
+    menu && canSwitchCurrency(menu)
+      ? {
+          storageKey: `${CURRENCY_STORAGE_PREFIX}${menu.slug}`,
+          supportedCurrencies: menu.supportedCurrencies.join(','),
+        }
+      : undefined
+  }
+>
+  {result.kind === 'menu' && <MenuShell menu={result.menu} openDish={openDish} closeHref={Astro.url.pathname} menuTitle={menuTitle} />}
+  {result.kind === 'notFound' && <MenuStatus title="No encontramos este menú" message="Revisa el enlace o vuelve a escanear el código QR." />}
+  {result.kind === 'unavailable' && <MenuStatus title="Este menú no está disponible por ahora" message="Vuelve a intentarlo más tarde." />}
+  {
+    result.kind === 'error' && (
+      <MenuStatus
+        title="No pudimos cargar el menú"
+        message="Parece un problema de conexión. Inténtalo de nuevo."
+        action={{ label: 'Reintentar', href: Astro.url.pathname + Astro.url.search }}
+      />
+    )
+  }
+</MenuLayout>

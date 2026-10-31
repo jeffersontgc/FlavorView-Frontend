@@ -1,0 +1,51 @@
+// @ts-check
+import node from '@astrojs/node';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, envField } from 'astro/config';
+import { loadEnv } from 'vite';
+
+// Read at build time: allowedDomains is baked into the server build. Set PUBLIC_ORIGIN when building for production
+const { PUBLIC_ORIGIN } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
+
+// Behind a TLS-terminating proxy Astro must trust its X-Forwarded-Host/Proto for the public origin only
+/** @param {string | undefined} publicOrigin */
+const buildAllowedDomains = (publicOrigin) => {
+  if (!publicOrigin) return [];
+  const { protocol, hostname, port } = new URL(publicOrigin);
+  return [{ protocol: protocol.replace(':', ''), hostname, ...(port ? { port } : {}) }];
+};
+
+// https://astro.build/config
+export default defineConfig({
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+  // The public menu has no forms or sessions; checkOrigin stays on as the default
+  security: { checkOrigin: true, allowedDomains: buildAllowedDomains(PUBLIC_ORIGIN) },
+  env: {
+    schema: {
+      // `secret` so the values are read at runtime instead of being inlined at build time
+      FLAVORVIEW_API_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:3000/graphql',
+      }),
+      // Shared with the API (web-be FLAVORVIEW_INTERNAL_SECRET): lets the API rate-limit each diner by IP
+      FLAVORVIEW_INTERNAL_SECRET: envField.string({ context: 'server', access: 'secret', min: 32, optional: true }),
+      // Public origin of this app (https://menu.example.com) when it runs behind a proxy; unset in development
+      PUBLIC_ORIGIN: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
+      // Base URL of the API's file storage (web-be STORAGE_*_PUBLIC_URL): its images are resized even over http
+      FLAVORVIEW_FILES_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
+    },
+  },
+  // Menu photos are owner-provided URLs: resized by our own endpoint (signed URLs, SSRF-safe download, in-memory
+  // cache, original as the fallback; src/lib/menu/images). Any https host is a candidate; the endpoint refuses internal
+  // ones. http is only for a local storage (development, e2e), and the endpoint only accepts it from FLAVORVIEW_FILES_URL
+  image: {
+    endpoint: { route: '/_image', entrypoint: './src/lib/menu/images/image-endpoint.ts' },
+    remotePatterns: [{ protocol: 'https' }, { protocol: 'http', hostname: 'localhost' }, { protocol: 'http', hostname: '127.0.0.1' }],
+  },
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

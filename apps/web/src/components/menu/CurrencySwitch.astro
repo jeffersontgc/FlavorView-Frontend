@@ -1,0 +1,50 @@
+---
+import { CURRENCY_SWITCH_ORDER, CURRENCY_SYMBOLS } from '../../lib/menu/constants';
+import type { MenuCurrency } from '../../lib/menu/menu-view';
+
+interface Props {
+  // The restaurant's main currency: pressed until the diner picks the other one (the script applies a remembered choice)
+  mainCurrency: MenuCurrency;
+}
+
+const { mainCurrency } = Astro.props;
+---
+
+<!-- Small pill over the cover (~24 px tall, 11.5 px text). Each button's invisible ::after grows its target to 44 px,
+     and the pill keeps clear of the notch. It needs JavaScript, so it only shows with data-js (splash-gate.js) -->
+<div
+  role="group"
+  aria-label="Moneda de los precios"
+  data-currency-switch
+  data-js-only
+  class="absolute top-[max(12px,calc(env(safe-area-inset-top)+8px))] right-[max(12px,calc(env(safe-area-inset-right)+12px))] z-3 inline-flex rounded-full bg-white/92 p-0.5 shadow-[0_3px_10px_rgb(0_0_0/0.16)] backdrop-blur-sm"
+>
+  {
+    CURRENCY_SWITCH_ORDER.map((currency) => (
+      <button
+        type="button"
+        data-currency={currency}
+        aria-pressed={currency === mainCurrency ? 'true' : 'false'}
+        class="currency-option relative min-h-6 min-w-9 rounded-full px-2 text-[11.5px] leading-none font-semibold text-ink-2 tabular-nums after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] first:after:-left-2 last:after:-right-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        {CURRENCY_SYMBOLS[currency]}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  /* The pressed look follows <html data-currency> (set before the first paint by currency-gate.js), so a remembered
+     US$ is pressed from the start; the script keeps aria-pressed in sync for assistive tech */
+  :global(html[data-currency="NIO"]) .currency-option[data-currency="NIO"],
+  :global(html[data-currency="USD"]) .currency-option[data-currency="USD"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+</style>
+
+<script>
+  import { startCurrencySwitch } from '../../lib/menu/client/currency-switch';
+
+  startCurrencySwitch();
+</script>

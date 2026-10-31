@@ -1,0 +1,53 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../lib/menu/menu-view';
+import MenuPicture from './MenuPicture.astro';
+import MenuPrice from './MenuPrice.astro';
+
+interface Props {
+  dish: Pick<MenuDish, 'name' | 'slug' | 'description' | 'price' | 'imageUrl' | 'modelGlbUrl' | 'isAvailable'>;
+  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+const isSoldOut = !dish.isAvailable;
+---
+
+<li class="border-b border-line">
+  <!-- A real link: it opens the dish sheet (Task 4) and works without JavaScript -->
+  <a
+    href={buildDishHref(dish.slug)}
+    class:list={[
+      'grid gap-3.5 py-3.5 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+      dish.imageUrl ? 'grid-cols-[1fr_92px]' : 'grid-cols-1',
+      { 'opacity-62': isSoldOut },
+    ]}
+  >
+    <div class="min-w-0">
+      <h3 class="inline text-[15px] font-semibold">{dish.name}</h3>
+      {
+        hasViewerModel(dish) && (
+          <span class="ml-1.5 inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 align-[2px] text-[11px] leading-tight font-semibold text-brand-text">
+            <Icon name="box" size={11} />
+            3D
+          </span>
+        )
+      }
+      {
+        isSoldOut ? (
+          <p class="mt-[3px] text-[13px] leading-[1.4] font-medium">Agotado por hoy</p>
+        ) : (
+          dish.description && <p class="mt-[3px] line-clamp-2 text-[13px] leading-[1.4] text-ink-2">{dish.description}</p>
+        )
+      }
+      <p class:list={['mt-1.5 font-display text-[15px] font-semibold tabular-nums', { 'line-through': isSoldOut }]}>
+        <MenuPrice amount={dish.price} menu={menu} />
+      </p>
+    </div>
+    {
+      dish.imageUrl && (
+        <MenuPicture src={dish.imageUrl} preset="thumbnail" alt="" isLazy class="size-23 rounded-[14px] bg-line object-cover" />
+      )
+    }
+  </a>
+</li>

@@ -1,0 +1,9 @@
+@import "@flavorview/tailwind-config/menu.css";
+@import "./fonts.css";
+
+/* Prices are rendered in both currencies; <html data-currency> (main currency from the server, the remembered choice
+   applied before the first paint by currency-gate.js) shows the matching one. The menu only knows NIO and USD */
+html[data-currency="NIO"] [data-for-currency="USD"],
+html[data-currency="USD"] [data-for-currency="NIO"] {
+  display: none;
+}

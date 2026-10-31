@@ -1,0 +1,25 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+
+interface Props {
+  // The menu URL without the dish: the link closes the sheet without JavaScript; the script turns it into a close
+  href: string;
+  // Positioning (absolute or relative): the 44 px ::after needs a positioned link
+  class: string;
+}
+
+const { href, class: className } = Astro.props;
+---
+
+{/* 34 px circle; the invisible ::after grows the target to 44 px */}
+<a
+  href={href}
+  data-sheet-close
+  aria-label="Cerrar"
+  class:list={[
+    "grid size-8.5 place-items-center rounded-full border border-line bg-white/95 text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+    className,
+  ]}
+>
+  <Icon name="x" size={18} />
+</a>

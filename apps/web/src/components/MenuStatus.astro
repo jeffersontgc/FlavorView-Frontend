@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  message: string;
+  // Link styled as the brand button (a retry is a plain reload of the same URL, so it works without JavaScript)
+  action?: { label: string; href: string };
+}
+
+const { title, message, action } = Astro.props;
+---
+
+<main class="grid min-h-dvh place-items-center px-6 py-10 text-center">
+  <div class="grid max-w-sm justify-items-center gap-3">
+    <h1 class="font-display text-[26px] leading-tight font-semibold">{title}</h1>
+    <p class="text-ink-2">{message}</p>
+    {
+      action && (
+        <a
+          href={action.href}
+          class="mt-3 inline-flex min-h-11 items-center justify-center rounded-[14px] bg-brand px-6 font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          {action.label}
+        </a>
+      )
+    }
+  </div>
+</main>

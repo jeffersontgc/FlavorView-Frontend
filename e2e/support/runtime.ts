@@ -12,6 +12,9 @@ export type RuntimeState = {
   filesUrl: string;
   adminUrl: string;
   consoleUrl: string;
+  // The public menu (apps/web), and a second instance whose API address answers nothing (the 503 page)
+  webUrl: string;
+  webApiDownUrl: string;
   storageDir: string;
   apiLogFile: string;
   pids: number[];

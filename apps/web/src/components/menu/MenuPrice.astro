@@ -1,0 +1,18 @@
+---
+import { getPriceVariants, type PriceKind, type PublicMenu } from '../../lib/menu/menu-view';
+
+interface Props {
+  amount: number;
+  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  // 'price' in the display currency, 'approximate' ("≈") in the other one
+  kind?: PriceKind;
+  // "+ " for an option's extra cost
+  prefix?: string;
+}
+
+const { amount, menu, kind = 'price', prefix } = Astro.props;
+const variants = getPriceVariants(amount, menu, kind, prefix);
+---
+
+{/* One span per display currency; CSS shows the one matching <html data-currency> (see global.css) */}
+{variants.map((variant) => <span data-for-currency={variant.displayCurrency ?? undefined}>{variant.label}</span>)}

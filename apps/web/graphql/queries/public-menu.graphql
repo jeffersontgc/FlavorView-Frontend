@@ -1,0 +1,45 @@
+query PublicMenu($slug: String!) {
+  publicMenu(slug: $slug) {
+    name
+    slug
+    logoUrl
+    coverImageUrl
+    address
+    city
+    country
+    phone
+    brandColor
+    currency
+    supportedCurrencies
+    exchangeRate
+    categories {
+      uuid
+      name
+      slug
+      description
+      dishes {
+        uuid
+        name
+        slug
+        description
+        price
+        imageUrl
+        modelGlbUrl
+        modelUsdzUrl
+        isAvailable
+        options {
+          uuid
+          name
+          isRequired
+          minSelections
+          maxSelections
+          items {
+            uuid
+            name
+            additionalPrice
+          }
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 // Every app keeps its own documents and generated types under apps/<app>/graphql
-const APPS = ['console', 'admin'] as const;
+const APPS = ['console', 'admin', 'web'] as const;
 
 const OUTPUT_CONFIG = {
   plugins: ['typescript-operations', 'typed-document-node'],

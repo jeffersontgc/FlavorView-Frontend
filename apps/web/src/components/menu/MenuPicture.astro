@@ -1,0 +1,42 @@
+---
+import type { MenuImagePresetName } from '../../lib/menu/constants';
+import { getMenuImage } from '../../lib/menu/images/menu-image';
+
+interface Props {
+  src: string;
+  preset: MenuImagePresetName;
+  alt: string;
+  class?: string;
+  // Below the fold, or in a sheet that may never open: loaded when it comes near the viewport
+  isLazy?: boolean;
+  // The LCP image (the cover)
+  isPriority?: boolean;
+  // The splash waits for it (splash.ts)
+  isSplashWait?: boolean;
+  // Poster of the dish's <model-viewer>
+  isViewerPoster?: boolean;
+}
+
+const { src, preset, alt, class: className, isLazy = false, isPriority = false, isSplashWait = false, isViewerPoster = false } =
+  Astro.props;
+const image = await getMenuImage(src, preset);
+---
+
+<!-- display: contents, so the <img> keeps its place in the layout (grid cell, absolute cover) as if there were no
+     wrapper -->
+<picture class="contents" slot={isViewerPoster ? 'poster' : undefined}>
+  {image.sources.map((source) => <source type={source.type} srcset={source.srcset} sizes={image.sizes} />)}
+  <img
+    src={image.src}
+    srcset={image.srcset}
+    sizes={image.sizes}
+    alt={alt}
+    width={image.width}
+    height={image.height}
+    loading={isLazy ? 'lazy' : undefined}
+    fetchpriority={isPriority ? 'high' : undefined}
+    decoding="async"
+    data-splash-wait={isSplashWait ? '' : undefined}
+    class={className}
+  />
+</picture>

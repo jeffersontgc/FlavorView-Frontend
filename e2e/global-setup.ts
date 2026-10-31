@@ -20,6 +20,7 @@ import {
   LOGS_DIR,
   WEB_BE_DIR,
   WEB_FE_DIR,
+  WEB_SERVER_ENTRY,
 } from './support/paths';
 import { findFreePort, isHttpOk, runCommand, startNodeServer, waitUntilReady } from './support/processes';
 import { readRuntimeStateIfAny, writeRuntimeState, type RuntimeState } from './support/runtime';
@@ -28,7 +29,8 @@ import { getE2eDatabaseName, readInternalSecret, readRootCredentials } from './s
 // Builds and boots everything the suite needs, on free ports and against its own database:
 // - web-be: `yarn build`, migrations + seed on <POSTGRES_DB>_e2e, then `node --env-file .env dist/main.js`
 //   with the fake photogrammetry provider and a temporary local storage;
-// - the admin and console production builds, pointed at that API.
+// - the admin, console and web (public menu) production builds, pointed at that API; plus a second web instance
+//   whose API address answers nothing, for the 503 page.
 // Set E2E_SKIP_BUILD=1 to reuse the existing builds while iterating on the specs.
 
 const shouldBuild = process.env.E2E_SKIP_BUILD !== '1';
@@ -89,7 +91,7 @@ const buildApps = (): void => {
   if (!isWebBeBuildFresh()) {
     runCommand('yarn', ['build'], { cwd: WEB_BE_DIR, timeoutMs: BUILD_TIMEOUT_MS, logFile: join(LOGS_DIR, 'build-web-be.log') });
   }
-  runCommand('yarn', ['turbo', 'run', 'build', '--filter=admin', '--filter=console'], {
+  runCommand('yarn', ['turbo', 'run', 'build', '--filter=admin', '--filter=console', '--filter=web'], {
     cwd: WEB_FE_DIR,
     timeoutMs: BUILD_TIMEOUT_MS,
     logFile: join(LOGS_DIR, 'build-web-fe.log'),
@@ -130,6 +132,10 @@ const globalSetup = async (): Promise<void> => {
   const apiPort = await findFreePort();
   const adminPort = await findFreePort([apiPort]);
   const consolePort = await findFreePort([apiPort, adminPort]);
+  const webPort = await findFreePort([apiPort, adminPort, consolePort]);
+  const webApiDownPort = await findFreePort([apiPort, adminPort, consolePort, webPort]);
+  // Nothing listens there: the menu of that instance gets a network error from its API
+  const deadApiPort = await findFreePort([apiPort, adminPort, consolePort, webPort, webApiDownPort]);
   const apiUrl = `http://${HOST}:${apiPort}`;
   const storageDir = mkdtempSync(join(tmpdir(), STORAGE_DIR_PREFIX));
   const apiLogFile = join(LOGS_DIR, 'api.log');
@@ -141,6 +147,8 @@ const globalSetup = async (): Promise<void> => {
     filesUrl: `${apiUrl}/files`,
     adminUrl: `http://${HOST}:${adminPort}`,
     consoleUrl: `http://${HOST}:${consolePort}`,
+    webUrl: `http://${HOST}:${webPort}`,
+    webApiDownUrl: `http://${HOST}:${webApiDownPort}`,
     storageDir,
     apiLogFile,
     pids: [],
@@ -163,12 +171,21 @@ const globalSetup = async (): Promise<void> => {
     };
     const admin = startAstro(ADMIN_SERVER_ENTRY, adminPort, astroEnv, 'admin.log');
     const consoleApp = startAstro(CONSOLE_SERVER_ENTRY, consolePort, astroEnv, 'console.log');
-    state.pids.push(admin.pid ?? 0, consoleApp.pid ?? 0);
+    const web = startAstro(WEB_SERVER_ENTRY, webPort, astroEnv, 'web.log');
+    const webApiDown = startAstro(
+      WEB_SERVER_ENTRY,
+      webApiDownPort,
+      { ...astroEnv, FLAVORVIEW_API_URL: `http://${HOST}:${deadApiPort}/graphql` },
+      'web-api-down.log',
+    );
+    state.pids.push(admin.pid ?? 0, consoleApp.pid ?? 0, web.pid ?? 0, webApiDown.pid ?? 0);
     writeRuntimeState(state);
 
     await waitUntilReady('API', api, isGraphqlUp(state.graphqlUrl), SERVER_BOOT_TIMEOUT_MS);
     await waitUntilReady('admin', admin, () => isHttpOk(`${state.adminUrl}/login`), SERVER_BOOT_TIMEOUT_MS);
     await waitUntilReady('console', consoleApp, () => isHttpOk(`${state.consoleUrl}/login`), SERVER_BOOT_TIMEOUT_MS);
+    await waitUntilReady('web', web, () => isHttpOk(`${state.webUrl}/favicon.svg`), SERVER_BOOT_TIMEOUT_MS);
+    await waitUntilReady('web (API down)', webApiDown, () => isHttpOk(`${state.webApiDownUrl}/favicon.svg`), SERVER_BOOT_TIMEOUT_MS);
   } catch (error) {
     // Playwright skips the teardown when the setup throws: clean up here
     await cleanUp();

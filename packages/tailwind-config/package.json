@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./admin.css": "./admin.css",
-    "./console.css": "./console.css"
+    "./console.css": "./console.css",
+    "./menu.css": "./menu.css"
   }
 }

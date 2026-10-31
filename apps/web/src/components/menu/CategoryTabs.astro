@@ -1,0 +1,50 @@
+---
+import { buildSectionId, type MenuSection } from '../../lib/menu/menu-view';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky under the cover. Plain #anchors without JavaScript; the script adds the scrollspy and the smooth jump -->
+<nav
+  aria-label="Categorías del menú"
+  data-category-tabs
+  class="sticky top-0 z-10 mt-3.5 border-b border-line bg-paper/94 backdrop-blur-sm"
+>
+  <ul class="tab-list flex gap-4.5 overflow-x-auto px-4.5">
+    {
+      sections.map((section, index) => (
+        <li class="shrink-0">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="-mb-px flex min-h-12 items-end border-b-2 border-transparent pt-3.5 pb-2.5 font-medium whitespace-nowrap text-ink-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink aria-[current=location]:border-brand-text aria-[current=location]:text-ink"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  import { startCategoryTabs } from '../../lib/menu/client/category-tabs';
+
+  startCategoryTabs();
+</script>
+
+<style>
+  /* Scrolls sideways with the finger when the categories do not fit, without a visible scrollbar */
+  .tab-list {
+    scrollbar-width: none;
+  }
+
+  .tab-list::-webkit-scrollbar {
+    display: none;
+  }
+</style>

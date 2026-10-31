@@ -15,6 +15,8 @@ export const API_ERROR_CODES = [
   'DISH_SCAN_NOT_SUBMITTABLE',
   'DISH_SCAN_NOT_READY',
   'DISH_SCAN_NOT_DISCARDABLE',
+  // Public menu of a restaurant that exists but is switched off (web-be MENU_ERROR_CODES)
+  'MENU_UNAVAILABLE',
 ] as const;
 
 export const DEFAULT_ERROR_CODE = 'INTERNAL_SERVER_ERROR';

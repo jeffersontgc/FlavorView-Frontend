@@ -76,7 +76,8 @@ export const deleteE2eRows = async (rootEmail: string, since: Date | null): Prom
     `DELETE FROM users WHERE email LIKE $1 AND email LIKE $2`,
     [`${E2E_PREFIX}%`, `%@${E2E_EMAIL_DOMAIN}`],
   );
-  const restaurants = await client.query(`DELETE FROM restaurants WHERE name LIKE $1`, [`${E2E_PREFIX}%`]);
+  // Menu restaurants keep real names for the diner, so they are found by their slug
+  const restaurants = await client.query(`DELETE FROM restaurants WHERE name LIKE $1 OR slug LIKE $1`, [`${E2E_PREFIX}%`]);
   const sessions = since
     ? await client.query(
         `DELETE FROM user_sessions WHERE created_at >= $2 AND user_id IN (SELECT id FROM users WHERE email = $1)`,

@@ -14,3 +14,6 @@ export const CAMERA_VIDEO_FILE = join(CACHE_DIR, 'dish-camera.y4m');
 export const DISH_PHOTO_FILE = join(E2E_DIR, 'fixtures', 'dish-photo.jpg');
 export const ADMIN_SERVER_ENTRY = join(WEB_FE_DIR, 'apps', 'admin', 'dist', 'server', 'entry.mjs');
 export const CONSOLE_SERVER_ENTRY = join(WEB_FE_DIR, 'apps', 'console', 'dist', 'server', 'entry.mjs');
+export const WEB_SERVER_ENTRY = join(WEB_FE_DIR, 'apps', 'web', 'dist', 'server', 'entry.mjs');
+// A small real glTF model (web-be test fixture) for the menu 3D viewer
+export const PLATE_MODEL_FILE = join(WEB_BE_DIR, 'test', 'fixtures', 'plate.glb');

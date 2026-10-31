@@ -1,0 +1,28 @@
+---
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../lib/menu/menu-view';
+import DishRow from './DishRow.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { section, menu } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+---
+
+<!-- scroll-margin keeps the section start visible below the sticky tabs after a jump -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-12 px-4.5 pt-4.5 pb-1">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="flex items-baseline gap-2.5 font-display text-xl leading-snug font-semibold outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink after:flex-1 after:border-b after:border-dotted after:border-line after:content-['']"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mt-0.5 text-[12.5px] text-ink-2">{section.description}</p>}
+  <ul>
+    {section.dishes.map((dish) => <DishRow dish={dish} menu={menu} />)}
+  </ul>
+</section>
