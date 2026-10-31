@@ -1,0 +1,14 @@
+mutation SignIn($args: SignInInput!) {
+  signIn(args: $args) {
+    accessTokenExpiresAt
+    user {
+      uuid
+      firstName
+      lastName
+      email
+      role {
+        value
+      }
+    }
+  }
+}

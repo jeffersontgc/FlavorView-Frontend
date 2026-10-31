@@ -1,18 +1,16 @@
 ---
+import { BADGE_SIZE_CLASSES, BADGE_TONE_CLASSES, type BadgeSize, type BadgeTone } from './badge-classes';
+
 interface Props {
-  tone?: 'success' | 'warning' | 'danger' | 'neutral';
+  tone?: BadgeTone;
+  // `md` is the status pill of the owner panel top bar
+  size?: BadgeSize;
+  class?: string;
 }
 
-const TONE_CLASSES = {
-  success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-warning',
-  danger: 'bg-danger-soft text-danger',
-  neutral: 'bg-border text-foreground',
-} as const;
-
-const { tone = 'neutral' } = Astro.props;
+const { tone = 'neutral', size = 'sm', class: className } = Astro.props;
 ---
 
-<span class:list={['inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold', TONE_CLASSES[tone]]}>
+<span class:list={['inline-flex items-center rounded-full', BADGE_SIZE_CLASSES[size], BADGE_TONE_CLASSES[tone], className]}>
   <slot />
 </span>

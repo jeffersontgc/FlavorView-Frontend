@@ -1,0 +1,101 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
+import CategoryHeader from '../components/menu/CategoryHeader.astro';
+import CategoryPane from '../components/menu/CategoryPane.astro';
+import DishGrid from '../components/menu/DishGrid.astro';
+import DishInspector from '../components/menu/DishInspector.astro';
+import { PANE_CLASSES } from '../components/menu/menu.styles';
+import NoCategoriesState from '../components/menu/NoCategoriesState.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
+import { loadDishDetail, loadStudio } from '../lib/menu/load-studio';
+import { pickFeedback } from '../lib/menu/studio-feedback';
+import { buildStudioFormActions } from '../lib/menu/studio-form-actions';
+import { readStudioOutcome } from '../lib/menu/studio-outcome';
+import { buildStudioPage } from '../lib/menu/studio-page';
+import { buildStudioPath, readStudioUrlState } from '../lib/menu/studio-url';
+
+const SEE_OTHER_STATUS = 303;
+
+const state = readStudioUrlState(Astro.url);
+const outcome = await readStudioOutcome((action) => Astro.getActionResult(action), Astro.request, state);
+if (outcome.kind === 'redirect') return Astro.redirect(outcome.location, SEE_OTHER_STATUS);
+const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
+if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
+
+const [studio, detail] = await Promise.all([loadStudio(Astro.cookies), loadDishDetail(Astro.cookies, state.dishUuid)]);
+const page = studio.data ? buildStudioPage(studio.data, state, detail, feedback) : undefined;
+const formActions = page ? buildStudioFormActions(page.formState) : undefined;
+const createCategoryFeedback = pickFeedback(feedback, 'categoryCreate');
+---
+
+<AdminLayout title="Menú">
+  <h1 class="sr-only">Menú</h1>
+  {studio.errorMessage && <ErrorRetry message={studio.errorMessage} retryHref={buildStudioPath(state)} />}
+  {
+    studio.data && page && formActions && (
+      <div
+        data-studio
+        class="grid grid-cols-[minmax(0,1fr)] items-start gap-3.5 rail:grid-cols-[200px_minmax(0,1fr)] studio:grid-cols-[220px_minmax(0,1fr)_380px]"
+      >
+        <CategoryPane
+          categories={page.categories}
+          createAction={formActions.category.create}
+          createFeedback={page.categories.length > 0 ? createCategoryFeedback : undefined}
+        />
+
+        <section aria-label="Platos" class:list={[PANE_CLASSES, 'min-w-0']}>
+          {page.categoryAlert && <Alert class="mx-3.5 mt-3.5">{page.categoryAlert}</Alert>}
+          {page.selectedCategory ? (
+            <>
+              <CategoryHeader
+                category={page.selectedCategory}
+                {...page.categoryMove}
+                actions={formActions.category}
+                updateFeedback={pickFeedback(feedback, 'categoryUpdate')}
+              />
+              <DishGrid
+                categoryName={page.selectedCategory.name}
+                dishes={page.dishCards}
+                newDishHref={page.newDishHref}
+                isNewDishOpen={page.inspector.kind === 'new'}
+              />
+            </>
+          ) : (
+            <NoCategoriesState
+              createAction={formActions.category.create}
+              createFeedback={createCategoryFeedback}
+              wantsNewDish={state.isNewDish === true}
+            />
+          )}
+        </section>
+
+        {page.selectedCategory && (
+          <DishInspector
+            inspector={page.inspector}
+            categoryName={page.inspectorCategoryName}
+            closeHref={page.closeInspectorHref}
+            retryHref={buildStudioPath(page.formState)}
+            currency={studio.data.restaurant}
+            categoryOptions={page.categorySelectOptions}
+            dishMove={page.dishMove}
+            openOptionUuid={page.openOptionUuid}
+            actions={formActions}
+            feedback={feedback}
+            areaAlert={page.inspectorAlert}
+          />
+        )}
+      </div>
+    )
+  }
+</AdminLayout>
+
+<script>
+  import { initPopovers } from '../lib/menu/client/popovers';
+  import { initScrollKeeper } from '../lib/menu/client/scroll-keeper';
+
+  const studio = document.querySelector<HTMLElement>('[data-studio]');
+  if (studio) initScrollKeeper(studio);
+  initPopovers();
+</script>

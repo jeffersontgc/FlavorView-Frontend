@@ -1,0 +1,15 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import EmptyState from '@flavorview/ui/EmptyState.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Restaurante">
+  <h1 class="text-2xl font-extrabold tracking-tight text-foreground">Restaurante</h1>
+  <Card class="mt-5">
+    <EmptyState
+      title="Los datos del restaurante llegan pronto"
+      message="Aquí vas a editar el nombre, el contacto, las monedas y el tipo de cambio."
+    />
+  </Card>
+</AdminLayout>

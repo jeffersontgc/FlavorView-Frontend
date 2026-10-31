@@ -1,0 +1,16 @@
+// Same patterns as MODEL_URL_PATTERNS of the API: the file extension tells the viewer the format.
+// Kept apart from the schemas so browser scripts can use them without bundling zod.
+export const MODEL_URL_PATTERNS = {
+  GLB: /\.glb(?:[?#].*)?$/i,
+  USDZ: /\.usdz(?:[?#].*)?$/i,
+} as const;
+
+const HTTPS_PROTOCOL = 'https:';
+
+export const isHttpsUrl = (value: string): boolean => {
+  try {
+    return new URL(value).protocol === HTTPS_PROTOCOL;
+  } catch {
+    return false;
+  }
+};

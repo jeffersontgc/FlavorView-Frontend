@@ -1,0 +1,8 @@
+@import "@flavorview/tailwind-config/admin.css";
+
+/* The dish inspector covers the page below the studio breakpoint: the page behind it must not scroll */
+@media (width < 73.75rem) {
+  html:has([data-studio-sheet]) {
+    overflow: hidden;
+  }
+}

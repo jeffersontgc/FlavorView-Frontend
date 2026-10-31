@@ -1,6 +1,7 @@
 import { CURRENCIES } from '@flavorview/utils/schemas/restaurant.schema';
 import type { UpdateRestaurantInput } from '../../../graphql/generated/graphql';
-import { readFormPost } from '../forms/read-form-post';
+import { readFormPost } from '@flavorview/auth/read-form-post';
+import { readFormText } from '@flavorview/utils/form-errors';
 import { FORM_ERROR_MESSAGES, type FieldErrors, type FormFailure } from '../form-errors';
 import type { RestaurantDetail } from './restaurants-view';
 
@@ -67,10 +68,7 @@ export const EMPTY_FORM_VALUES: RestaurantFormValues = {
   owner: { firstName: '', lastName: '', email: '' },
 };
 
-export const readFormText = (formData: FormData, name: string): string => {
-  const value = formData.get(name);
-  return typeof value === 'string' ? value : '';
-};
+export { readFormText };
 
 // Values come back as typed (never the password) so a rejected form keeps them
 export const readRestaurantFormValues = (formData: FormData): RestaurantFormValues => ({

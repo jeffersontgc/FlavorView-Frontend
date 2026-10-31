@@ -1,0 +1,9 @@
+{
+  "extends": "@flavorview/typescript-config/base.json",
+  "compilerOptions": {
+    // Declares the `astro:*` virtual modules the actions and guards import
+    "types": ["astro/client"]
+  },
+  "include": ["src/**/*.ts", "vitest.config.ts"],
+  "exclude": ["node_modules"]
+}

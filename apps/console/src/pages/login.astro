@@ -6,9 +6,10 @@ import Card from '@flavorview/ui/Card.astro';
 import FormField from '@flavorview/ui/FormField.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Layout from '../layouts/Layout.astro';
-import { INVALID_FORM_STATUS } from '../lib/forms/read-form-post';
-import { LOGIN_PATH, NEXT_PARAM, PASSWORD_MAX_LENGTH } from '../lib/auth/constants';
-import { pickLoginAlert, readSignInSubmission, resolveNextPath } from '../lib/auth/login-page';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
+import { LOGIN_PATH, NEXT_PARAM, PASSWORD_MAX_LENGTH } from '@flavorview/auth/constants';
+import { AUTH_MESSAGES } from '../lib/auth/constants';
+import { pickLoginAlert, readSignInSubmission, resolveNextPath } from '@flavorview/auth/login-page';
 
 const signInResult = Astro.getActionResult(actions.auth.signIn);
 if (signInResult?.data) return Astro.redirect(signInResult.data.next);
@@ -23,7 +24,13 @@ const signInError = signInResult?.error;
 const fieldErrors = isInputError(signInError) ? signInError.fields : {};
 const emailError = fieldErrors.email?.[0];
 const passwordError = fieldErrors.password?.[0];
-const alertMessage = pickLoginAlert({ signInError, signOutError: signOutResult?.error, url: Astro.url, isMalformed: submission.isMalformed });
+const alertMessage = pickLoginAlert({
+  signInError,
+  signOutError: signOutResult?.error,
+  url: Astro.url,
+  isMalformed: submission.isMalformed,
+  forbiddenMessage: AUTH_MESSAGES.FORBIDDEN,
+});
 const shouldFocusPassword = !emailError && Boolean(passwordError);
 
 ---

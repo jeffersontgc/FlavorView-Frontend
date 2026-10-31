@@ -1,0 +1,93 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { DISH_FIELD_IDS, type DishFormValues } from '../../lib/menu/dish-form';
+
+interface Props {
+  // Values as shown in the form (saved, or typed in a rejected post): the preview matches them
+  values: DishFormValues;
+  dishName: string;
+}
+
+const { values, dishName } = Astro.props;
+// A rejected post can carry anything typed: only what the browser could load is previewed
+const hasModel = isHttpsUrl(values.modelGlbUrl) && MODEL_URL_PATTERNS.GLB.test(values.modelGlbUrl);
+const hasImage = isHttpsUrl(values.imageUrl);
+const hasPhoto = !hasModel && hasImage;
+const kindLabel = hasModel ? 'Vista 3D' : hasPhoto ? 'Foto' : 'Sin vista previa';
+const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.usdz'].filter(Boolean).join(' · ');
+---
+
+<div
+  data-dish-viewer
+  data-state={hasModel ? 'model' : hasPhoto ? 'photo' : 'empty'}
+  data-image-input={DISH_FIELD_IDS.imageUrl}
+  data-glb-input={DISH_FIELD_IDS.modelGlbUrl}
+  data-usdz-input={DISH_FIELD_IDS.modelUsdzUrl}
+  class="relative mx-3.5 aspect-4/3 overflow-hidden rounded-xl border border-border bg-[radial-gradient(60%_50%_at_50%_60%,var(--color-surface),var(--color-surface-2))] studio:aspect-square"
+>
+  <model-viewer
+    data-viewer-model
+    hidden={!hasModel}
+    src={hasModel ? values.modelGlbUrl : undefined}
+    ios-src={hasModel && values.modelUsdzUrl ? values.modelUsdzUrl : undefined}
+    poster={hasModel && hasImage ? values.imageUrl : undefined}
+    alt={`Modelo 3D de ${dishName}`}
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="1"
+    loading="eager"
+    class="block size-full"
+  >
+    <button
+      slot="ar-button"
+      type="button"
+      class="absolute top-2.5 right-2.5 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg bg-surface px-3 text-sm font-semibold text-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <Icon name="box" size={16} />
+      Ver en tu mesa
+    </button>
+  </model-viewer>
+  <img
+    data-viewer-photo
+    hidden={!hasPhoto}
+    src={hasPhoto ? values.imageUrl : undefined}
+    alt={`Foto de ${dishName}`}
+    class="block size-full object-cover"
+  />
+  <div data-viewer-empty hidden={hasModel || hasPhoto} class="grid size-full place-items-center p-6 text-center">
+    <div class="grid justify-items-center gap-2">
+      <span class="grid size-12 place-items-center rounded-xl bg-surface text-subtle shadow-sm">
+        <Icon name="image-plus" size={22} />
+      </span>
+      <p class="font-semibold">Agrega una foto o un modelo 3D</p>
+      <p class="max-w-[30ch] text-[13px] text-muted">Pega sus enlaces abajo y verás aquí cómo luce tu plato.</p>
+    </div>
+  </div>
+  <p
+    data-viewer-error
+    hidden
+    role="alert"
+    class="absolute inset-x-2.5 top-2.5 rounded-lg bg-danger-soft px-3 py-2 text-[13px] font-semibold text-danger"
+  >
+    No se pudo cargar el modelo 3D. Revisa que el enlace sea público y termine en .glb.
+  </p>
+  <div class="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-foreground">
+      <Icon name="rotate-3d" size={13} />
+      <span data-viewer-kind>{kindLabel}</span>
+    </span>
+    <span data-viewer-formats-badge hidden={!formatsLabel}>
+      <Badge tone="success" size="md"><span data-viewer-formats>{formatsLabel}</span></Badge>
+    </span>
+  </div>
+</div>
+
+<script>
+  import { initDishMedia } from '../../lib/menu/client/dish-media';
+
+  initDishMedia();
+</script>

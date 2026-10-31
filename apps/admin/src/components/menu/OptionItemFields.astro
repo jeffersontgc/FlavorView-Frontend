@@ -1,0 +1,67 @@
+---
+import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
+import { OPTION_ITEM_FIELD_ORDER, type OptionItemFormValues } from '../../lib/menu/option-form';
+
+interface Props {
+  idPrefix: string;
+  // The fields can sit outside their form (rows put buttons of other forms next to them)
+  formId: string;
+  values: OptionItemFormValues;
+  errors: FieldErrors;
+  currencySymbol: string;
+}
+
+const { idPrefix, formId, values, errors, currencySymbol } = Astro.props;
+const focusField = getFirstErrorField(OPTION_ITEM_FIELD_ORDER, errors);
+const nameErrorId = `${idPrefix}-name-error`;
+const priceErrorId = `${idPrefix}-price-error`;
+---
+
+<!-- Compact row: the labels are for assistive tech, the column headers above say the same visually -->
+<div class="grid grid-cols-[1fr_7rem] items-start gap-2">
+  <div class="space-y-1">
+    <label for={`${idPrefix}-name`} class="sr-only">Nombre de la opción</label>
+    <input
+      id={`${idPrefix}-name`}
+      form={formId}
+      name="name"
+      value={values.name}
+      maxlength={MENU_LIMITS.NAME_MAX}
+      placeholder="Ej. Tres cuartos"
+      autocomplete="off"
+      required
+      aria-invalid={errors.name ? 'true' : undefined}
+      aria-describedby={errors.name ? nameErrorId : undefined}
+      autofocus={focusField === 'name'}
+      class={CONTROL_CLASSES}
+    />
+    {errors.name && <p id={nameErrorId} role="alert" class="text-[13px] text-danger">{errors.name}</p>}
+  </div>
+  <div class="space-y-1">
+    <label for={`${idPrefix}-price`} class="sr-only">Precio adicional en {currencySymbol}</label>
+    <input
+      id={`${idPrefix}-price`}
+      form={formId}
+      name="additionalPrice"
+      type="number"
+      inputmode="decimal"
+      min="0"
+      step="0.01"
+      value={values.additionalPrice}
+      placeholder="0.00"
+      aria-invalid={errors.additionalPrice ? 'true' : undefined}
+      aria-describedby={errors.additionalPrice ? priceErrorId : undefined}
+      autofocus={focusField === 'additionalPrice'}
+      class:list={[CONTROL_CLASSES, 'text-right tabular-nums']}
+    />
+    {
+      errors.additionalPrice && (
+        <p id={priceErrorId} role="alert" class="text-[13px] text-danger">
+          {errors.additionalPrice}
+        </p>
+      )
+    }
+  </div>
+</div>

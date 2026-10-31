@@ -1,0 +1,35 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { EMPTY_CATEGORY_VALUES, readCategoryFormValues } from '../../lib/menu/category-form';
+import { getFormErrors, resolveFormValues, type FormFeedback } from '../../lib/menu/studio-feedback';
+import { STUDIO_MESSAGES } from '../../lib/menu/studio-view';
+import CategoryForm from './CategoryForm.astro';
+import { SOFT_TEXT_CLASSES } from './menu.styles';
+
+interface Props {
+  createAction: string;
+  createFeedback?: FormFeedback;
+  // `?nuevo=1` with nothing to put the dish in: say why the form is not there
+  wantsNewDish: boolean;
+}
+
+const { createAction, createFeedback, wantsNewDish } = Astro.props;
+---
+
+<div class="mx-auto grid max-w-sm gap-5 px-4 py-12">
+  <div class="grid justify-items-center gap-2 text-center">
+    <span class="grid size-12 place-items-center rounded-xl bg-primary-soft text-primary">
+      <Icon name="utensils-crossed" size={22} />
+    </span>
+    <h2 class="text-lg font-bold">{STUDIO_MESSAGES.NO_CATEGORIES_TITLE}</h2>
+    <p class={SOFT_TEXT_CLASSES}>{wantsNewDish ? STUDIO_MESSAGES.NEED_CATEGORY : STUDIO_MESSAGES.NO_CATEGORIES_MESSAGE}</p>
+  </div>
+  <CategoryForm
+    idPrefix="category-first"
+    action={createAction}
+    submitLabel="Crear categoría"
+    values={resolveFormValues(createFeedback, readCategoryFormValues, EMPTY_CATEGORY_VALUES)}
+    errors={getFormErrors(createFeedback)}
+    alertMessage={createFeedback?.alertMessage}
+  />
+</div>

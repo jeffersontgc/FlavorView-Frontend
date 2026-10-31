@@ -18,6 +18,8 @@ export type CreateOwnerInput = {
 
 export type CreateRestaurantInput = {
   address?: string | null | undefined;
+  /** Brand accent color, #RRGGBB */
+  brandColor?: string | null | undefined;
   city?: string | null | undefined;
   country?: string | null | undefined;
   coverImageUrl?: string | null | undefined;
@@ -79,6 +81,8 @@ export type SignInInput = {
 
 export type UpdateRestaurantInput = {
   address?: string | null | undefined;
+  /** Brand accent color, #RRGGBB */
+  brandColor?: string | null | undefined;
   city?: string | null | undefined;
   country?: string | null | undefined;
   coverImageUrl?: string | null | undefined;

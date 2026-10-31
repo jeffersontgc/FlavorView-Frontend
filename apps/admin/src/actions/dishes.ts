@@ -1,0 +1,96 @@
+import { defineAction } from 'astro:actions';
+import { toValidationFailure } from '@flavorview/utils/form-errors';
+import { dishSchema } from '@flavorview/utils/schemas/dish.schema';
+import { CreateDishDocument, RemoveDishDocument, UpdateDishDocument } from '../../graphql/generated/graphql';
+import { apiRequest } from '../lib/api';
+import { requireOwner } from '../lib/auth/require-owner';
+import { setFlash } from '../lib/flash';
+import { buildDishCandidate, readDishFormValues, toDishUpdateArgs } from '../lib/menu/dish-form';
+import { fetchAllDishes } from '../lib/menu/load-studio';
+import { dishErrors, MENU_ERROR_MESSAGES, toMenuActionError } from '../lib/menu/menu-errors';
+import { planMove } from '../lib/menu/reorder';
+import {
+  CLOSE_INSPECTOR_PATCH,
+  readMoveDirection,
+  readUuidField,
+  writeSortOrders,
+  type StudioActionResult,
+} from '../lib/menu/studio-actions';
+
+const readDishUuid = (formData: FormData): string => readUuidField(formData, 'uuid', MENU_ERROR_MESSAGES.DISH_NOT_FOUND);
+
+const parseDish = (formData: FormData) => dishSchema.safeParse(buildDishCandidate(readDishFormValues(formData)));
+
+const create = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<StudioActionResult> => {
+    await requireOwner(context);
+    const parsed = parseDish(formData);
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    try {
+      const { data } = await apiRequest(CreateDishDocument, { args: parsed.data }, context);
+      setFlash(context.cookies, 'dishCreated');
+      return {
+        ok: true,
+        patch: { ...CLOSE_INSPECTOR_PATCH, categoryUuid: parsed.data.categoryUuid, dishUuid: data.createDish.uuid ?? null },
+      };
+    } catch (error) {
+      return dishErrors.toApiFailure(error);
+    }
+  },
+});
+
+// Also moves the dish when another category is chosen: the selection follows it
+const update = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<StudioActionResult> => {
+    await requireOwner(context);
+    const uuid = readDishUuid(formData);
+    const parsed = parseDish(formData);
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    try {
+      await apiRequest(UpdateDishDocument, { uuid, args: toDishUpdateArgs(parsed.data) }, context);
+      setFlash(context.cookies, 'dishSaved');
+      return { ok: true, patch: { categoryUuid: parsed.data.categoryUuid, dishUuid: uuid } };
+    } catch (error) {
+      return dishErrors.toApiFailure(error);
+    }
+  },
+});
+
+const move = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<StudioActionResult> => {
+    await requireOwner(context);
+    const uuid = readDishUuid(formData);
+    const categoryUuid = readUuidField(formData, 'categoryUuid', MENU_ERROR_MESSAGES.CATEGORY_NOT_FOUND);
+    const direction = readMoveDirection(formData);
+    try {
+      const updates = planMove(await fetchAllDishes(context, categoryUuid), uuid, direction);
+      await writeSortOrders(updates, ({ uuid: target, sortOrder }) =>
+        apiRequest(UpdateDishDocument, { uuid: target, args: { sortOrder } }, context),
+      );
+    } catch (error) {
+      throw toMenuActionError(error, dishErrors, MENU_ERROR_MESSAGES.DISH_SAVE_FAILED);
+    }
+    setFlash(context.cookies, 'orderSaved');
+    return { ok: true, patch: { categoryUuid, dishUuid: uuid } };
+  },
+});
+
+const remove = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<StudioActionResult> => {
+    await requireOwner(context);
+    const uuid = readDishUuid(formData);
+    try {
+      await apiRequest(RemoveDishDocument, { uuid }, context);
+    } catch (error) {
+      throw toMenuActionError(error, dishErrors, MENU_ERROR_MESSAGES.DISH_SAVE_FAILED);
+    }
+    setFlash(context.cookies, 'dishRemoved');
+    return { ok: true, patch: CLOSE_INSPECTOR_PATCH };
+  },
+});
+
+export const dishes = { create, update, move, remove };

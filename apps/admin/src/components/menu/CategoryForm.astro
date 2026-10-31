@@ -1,0 +1,56 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Textarea from '@flavorview/ui/Textarea.astro';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
+import { CATEGORY_FIELD_ORDER, type CategoryFormValues } from '../../lib/menu/category-form';
+
+interface Props {
+  // Unique per page: the create and the edit form can be on the same page
+  idPrefix: string;
+  action: string;
+  submitLabel: string;
+  values: CategoryFormValues;
+  errors: FieldErrors;
+  alertMessage?: string;
+  hiddenFields?: Record<string, string>;
+}
+
+const { idPrefix, action, submitLabel, values, errors, alertMessage, hiddenFields = {} } = Astro.props;
+const focusField = getFirstErrorField(CATEGORY_FIELD_ORDER, errors);
+---
+
+<form method="POST" action={action} class="space-y-4" novalidate>
+  {Object.entries(hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+  {alertMessage && <Alert>{alertMessage}</Alert>}
+  <FormField id={`${idPrefix}-name`} label="Nombre" required error={errors.name}>
+    <Input
+      id={`${idPrefix}-name`}
+      name="name"
+      value={values.name}
+      maxlength={MENU_LIMITS.NAME_MAX}
+      placeholder="Ej. Platos fuertes"
+      autocomplete="off"
+      required
+      autofocus={focusField === 'name'}
+    />
+  </FormField>
+  <FormField
+    id={`${idPrefix}-description`}
+    label="Descripción"
+    helpText="Opcional. Se muestra bajo el nombre en tu menú."
+    error={errors.description}
+  >
+    <Textarea
+      id={`${idPrefix}-description`}
+      name="description"
+      value={values.description}
+      rows={2}
+      autofocus={focusField === 'description'}
+    />
+  </FormField>
+  <Button type="submit" class="w-full">{submitLabel}</Button>
+</form>

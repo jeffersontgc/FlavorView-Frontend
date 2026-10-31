@@ -1,0 +1,15 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import EmptyState from '@flavorview/ui/EmptyState.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="QR y marca">
+  <h1 class="text-2xl font-extrabold tracking-tight text-foreground">QR y marca</h1>
+  <Card class="mt-5">
+    <EmptyState
+      title="Tu QR y tu marca llegan pronto"
+      message="Aquí vas a elegir el color de tu marca, tu logo y descargar tu QR para imprimir."
+    />
+  </Card>
+</AdminLayout>

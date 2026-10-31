@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@flavorview/utils/api-error';
-import { closeApiSession, resolveConsoleSession, type MeUser, type SessionDeps } from './session-guard';
+import { closeApiSession } from '@flavorview/auth/session-guard';
+import { resolveConsoleSession, type MeUser, type SessionDeps } from './session-guard';
 
 const ROOT_USER: MeUser = {
   uuid: 'root-uuid',

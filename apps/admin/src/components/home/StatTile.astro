@@ -1,0 +1,23 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import type { StatTileData } from '../../lib/home/home-view';
+import { STAT_TILE_CLASSES } from './home.styles';
+
+type Props = StatTileData;
+
+const { label, value, caption, tone, isCompact = false } = Astro.props;
+---
+
+<Card class={STAT_TILE_CLASSES}>
+  <p class="text-[13px] text-muted">{label}</p>
+  <p
+    class:list={[
+      'mt-1.5 font-extrabold tracking-tight tabular-nums',
+      isCompact ? 'text-2xl leading-9' : 'text-3xl',
+      tone === 'danger' ? 'text-danger' : 'text-foreground',
+    ]}
+  >
+    {value}
+  </p>
+  {caption && <p class="text-[13px] text-muted">{caption}</p>}
+</Card>

@@ -1,0 +1,56 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import type { DishCardView } from '../../lib/menu/studio-view';
+import { BADGE_ON_MEDIA_CLASSES, SOFT_TEXT_CLASSES } from './menu.styles';
+
+interface Props {
+  dish: DishCardView;
+}
+
+const { dish } = Astro.props;
+---
+
+<a
+  href={dish.href}
+  data-keep-scroll
+  aria-current={dish.isSelected ? 'true' : undefined}
+  class="group relative block h-full overflow-hidden rounded-xl border border-border bg-surface-2 transition duration-150 hover:-translate-y-px hover:border-input-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:translate-y-0 aria-[current=true]:border-primary aria-[current=true]:ring-3 aria-[current=true]:ring-primary-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+>
+  <span class:list={['block', !dish.isAvailable && 'opacity-55']}>
+    {
+      dish.imageUrl ? (
+        <img src={dish.imageUrl} alt="" loading="lazy" decoding="async" class="block aspect-4/3 w-full bg-raise object-cover" />
+      ) : (
+        <span class="grid aspect-4/3 w-full place-items-center bg-raise text-subtle">
+          <Icon name="image-plus" size={22} />
+          <span class="sr-only">Sin foto</span>
+        </span>
+      )
+    }
+    <span class="flex items-start justify-between gap-2 px-3 py-2.5">
+      <span class="min-w-0">
+        <span class="block truncate text-sm font-bold text-foreground">{dish.name}</span>
+        <span class={SOFT_TEXT_CLASSES}>{dish.optionsLabel}</span>
+      </span>
+      <span class="shrink-0 font-bold text-foreground tabular-nums">{dish.priceLabel}</span>
+    </span>
+  </span>
+  {
+    (dish.hasModel || !dish.isAvailable) && (
+      <span class={BADGE_ON_MEDIA_CLASSES}>
+        {dish.hasModel && (
+          <Badge tone="brand" size="md">
+            <Icon name="box" size={12} />
+            AR
+          </Badge>
+        )}
+        {!dish.isAvailable && (
+          <Badge tone="danger" size="md">
+            Agotado
+          </Badge>
+        )}
+      </span>
+    )
+  }
+</a>

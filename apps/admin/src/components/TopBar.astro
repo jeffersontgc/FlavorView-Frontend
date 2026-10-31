@@ -1,0 +1,41 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { NEW_DISH_PATH } from '../lib/navigation';
+
+interface Props {
+  restaurantName: string;
+  pageLabel: string;
+  // Undefined while the restaurant could not be loaded: no state is claimed
+  isLive?: boolean;
+}
+
+const { restaurantName, pageLabel, isLive } = Astro.props;
+---
+
+<header
+  class="sticky top-0 z-10 flex h-[60px] items-center gap-2.5 border-b border-border bg-background/88 px-4 backdrop-blur-[10px] rail:gap-3.5 rail:px-5"
+>
+  <nav aria-label="Ruta" class="min-w-0 overflow-hidden">
+    <ol class="flex items-center gap-2 text-muted">
+      <li class="min-w-0 truncate font-bold text-foreground">{restaurantName}</li>
+      <li aria-hidden="true" class="flex shrink-0 text-subtle"><Icon name="chevron-right" size={18} /></li>
+      <li aria-current="page" class="shrink-0">{pageLabel}</li>
+    </ol>
+  </nav>
+  {
+    isLive === true && (
+      <Badge tone="success" size="md" class="shrink-0">
+        <span aria-hidden="true" class="size-[7px] rounded-full bg-current" />
+        En vivo
+      </Badge>
+    )
+  }
+  {isLive === false && <Badge size="md" class="shrink-0">Menú oculto</Badge>}
+  <LinkButton href={NEW_DISH_PATH} class="ml-auto shrink-0">
+    <Icon name="plus" size={18} />
+    Plato
+  </LinkButton>
+  <slot name="account" />
+</header>

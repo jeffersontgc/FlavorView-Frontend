@@ -1,0 +1,17 @@
+mutation CreateCategory($args: CreateCategoryInput!) {
+  createCategory(args: $args) {
+    uuid
+  }
+}
+
+mutation UpdateCategory($uuid: String!, $args: UpdateCategoryInput!) {
+  updateCategory(uuid: $uuid, args: $args) {
+    uuid
+  }
+}
+
+mutation RemoveCategory($uuid: String!) {
+  removeCategory(uuid: $uuid) {
+    uuid
+  }
+}

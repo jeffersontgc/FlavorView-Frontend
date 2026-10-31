@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@astrojs/node": "11.1.9",
+    "@flavorview/auth": "*",
     "@flavorview/tailwind-config": "*",
     "@flavorview/ui": "*",
     "@flavorview/utils": "*",

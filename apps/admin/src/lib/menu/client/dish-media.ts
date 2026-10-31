@@ -1,0 +1,149 @@
+import { isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+
+// Typing a URL updates the preview once the owner pauses, not on every key
+const INPUT_SETTLE_MS = 400;
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+type ViewerState = 'model' | 'photo' | 'empty';
+
+type ViewerParts = {
+  viewer: HTMLElement;
+  model: HTMLElement;
+  photo: HTMLImageElement;
+  empty: HTMLElement;
+  error: HTMLElement;
+  kindLabel: HTMLElement;
+  formatsLabel: HTMLElement;
+  formatsBadge: HTMLElement;
+};
+
+const VIEWER_KIND_LABELS: Record<ViewerState, string> = { model: 'Vista 3D', photo: 'Foto', empty: 'Sin vista previa' };
+
+const readUrl = (input: HTMLInputElement | null, pattern?: RegExp): string | undefined => {
+  const value = input?.value.trim() ?? '';
+  return isHttpsUrl(value) && (!pattern || pattern.test(value)) ? value : undefined;
+};
+
+let modelViewerLoad: Promise<unknown> | undefined;
+
+// The 3D library is heavy: it is downloaded only on this page and only when a dish has a model
+const loadModelViewer = (): Promise<unknown> => {
+  modelViewerLoad ??= import('@google/model-viewer');
+  return modelViewerLoad;
+};
+
+const debounce = (callback: () => void): (() => void) => {
+  let timer: number | undefined;
+  return () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(callback, INPUT_SETTLE_MS);
+  };
+};
+
+const setOptionalAttribute = (element: Element, name: string, value: string | undefined): void => {
+  if (value) element.setAttribute(name, value);
+  else element.removeAttribute(name);
+};
+
+const findViewerParts = (viewer: HTMLElement): ViewerParts | undefined => {
+  const model = viewer.querySelector<HTMLElement>('[data-viewer-model]');
+  const photo = viewer.querySelector<HTMLImageElement>('img[data-viewer-photo]');
+  const empty = viewer.querySelector<HTMLElement>('[data-viewer-empty]');
+  const error = viewer.querySelector<HTMLElement>('[data-viewer-error]');
+  const kindLabel = viewer.querySelector<HTMLElement>('[data-viewer-kind]');
+  const formatsLabel = viewer.querySelector<HTMLElement>('[data-viewer-formats]');
+  const formatsBadge = viewer.querySelector<HTMLElement>('[data-viewer-formats-badge]');
+  if (!model || !photo || !empty || !error || !kindLabel || !formatsLabel || !formatsBadge) return undefined;
+  return { viewer, model, photo, empty, error, kindLabel, formatsLabel, formatsBadge };
+};
+
+const getInput = (id: string | undefined): HTMLInputElement | null => {
+  const element = id ? document.getElementById(id) : null;
+  return element instanceof HTMLInputElement ? element : null;
+};
+
+const initViewer = (parts: ViewerParts): void => {
+  const { viewer, model, photo, empty, error, kindLabel, formatsLabel, formatsBadge } = parts;
+  const imageInput = getInput(viewer.dataset.imageInput);
+  const glbInput = getInput(viewer.dataset.glbInput);
+  const usdzInput = getInput(viewer.dataset.usdzInput);
+  const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+
+  const applyMotionPreference = () => model.toggleAttribute('auto-rotate', !reducedMotion.matches);
+
+  const render = () => {
+    const imageUrl = readUrl(imageInput);
+    const glbUrl = readUrl(glbInput, MODEL_URL_PATTERNS.GLB);
+    const usdzUrl = readUrl(usdzInput, MODEL_URL_PATTERNS.USDZ);
+    const state: ViewerState = glbUrl ? 'model' : imageUrl ? 'photo' : 'empty';
+
+    if (glbUrl) {
+      void loadModelViewer();
+      if (model.getAttribute('src') !== glbUrl) error.hidden = true;
+      setOptionalAttribute(model, 'src', glbUrl);
+      setOptionalAttribute(model, 'ios-src', usdzUrl);
+      setOptionalAttribute(model, 'poster', imageUrl);
+    }
+    if (imageUrl && photo.getAttribute('src') !== imageUrl) photo.src = imageUrl;
+    model.hidden = state !== 'model';
+    photo.hidden = state !== 'photo';
+    empty.hidden = state !== 'empty';
+    if (state !== 'model') error.hidden = true;
+    viewer.dataset.state = state;
+    kindLabel.textContent = VIEWER_KIND_LABELS[state];
+    formatsLabel.textContent = [glbUrl && '.glb', usdzUrl && '.usdz'].filter(Boolean).join(' · ');
+    formatsBadge.hidden = !glbUrl;
+  };
+
+  // A model that cannot be read (bad link, blocked by its server) says so instead of spinning forever
+  model.addEventListener('error', () => {
+    error.hidden = false;
+  });
+  // A photo link that does not load falls back to the invitation to add one
+  photo.addEventListener('error', () => {
+    if (viewer.dataset.state !== 'photo') return;
+    photo.hidden = true;
+    empty.hidden = false;
+  });
+
+  const renderLater = debounce(render);
+  [imageInput, glbInput, usdzInput].forEach((input) => {
+    input?.addEventListener('input', renderLater);
+    input?.addEventListener('change', render);
+  });
+  reducedMotion.addEventListener('change', applyMotionPreference);
+  applyMotionPreference();
+  render();
+};
+
+// The small thumbnail next to the photo URL field
+const initImagePreview = (preview: HTMLElement): void => {
+  const input = getInput(preview.dataset.imagePreview);
+  const image = preview.querySelector('img');
+  const placeholder = preview.querySelector<HTMLElement>('[data-preview-placeholder]');
+  if (!input || !image || !placeholder) return;
+
+  const showPlaceholder = () => {
+    image.hidden = true;
+    placeholder.hidden = false;
+  };
+  const render = () => {
+    const url = readUrl(input);
+    if (!url) return showPlaceholder();
+    if (image.getAttribute('src') !== url) image.src = url;
+    image.hidden = false;
+    placeholder.hidden = true;
+  };
+
+  image.addEventListener('error', showPlaceholder);
+  input.addEventListener('input', debounce(render));
+  input.addEventListener('change', render);
+};
+
+export const initDishMedia = (): void => {
+  document.querySelectorAll<HTMLElement>('[data-dish-viewer]').forEach((viewer) => {
+    const parts = findViewerParts(viewer);
+    if (parts) initViewer(parts);
+  });
+  document.querySelectorAll<HTMLElement>('[data-image-preview]').forEach(initImagePreview);
+};

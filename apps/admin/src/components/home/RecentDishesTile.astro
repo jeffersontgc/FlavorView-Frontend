@@ -1,0 +1,47 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import { formatRelativeTime, HOME_MESSAGES, MENU_PATH, type RecentDish } from '../../lib/home/home-view';
+import { THUMB_CLASSES, TILE_ROW_CLASSES, WIDE_TILE_CLASSES } from './home.styles';
+
+interface Props {
+  dishes: RecentDish[];
+}
+
+const { dishes } = Astro.props;
+---
+
+<Card class={WIDE_TILE_CLASSES}>
+  <div class="flex items-center justify-between">
+    <h2 class="font-bold">Editados recientemente</h2>
+    <a href={MENU_PATH} class:list={[LINK_CLASSES, 'text-[13px]']}>Ver menú</a>
+  </div>
+  {
+    dishes.length === 0 ? (
+      <p class="py-3 text-muted">Todavía no has editado ningún plato.</p>
+    ) : (
+      <ul>
+        {dishes.map((dish) => (
+          <li class={TILE_ROW_CLASSES}>
+            <span class={THUMB_CLASSES}>
+              {dish.imageUrl ? (
+                <img src={dish.imageUrl} alt="" loading="lazy" class="size-full object-cover" />
+              ) : (
+                <Icon name="image" />
+              )}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate">{dish.name}</p>
+              <p class="truncate text-[13px] text-muted">
+                {dish.category?.name ?? HOME_MESSAGES.UNCATEGORIZED} · {formatRelativeTime(dish.updatedAt)}
+              </p>
+            </div>
+            {!dish.isAvailable && <Badge tone="danger">Agotado</Badge>}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Card>

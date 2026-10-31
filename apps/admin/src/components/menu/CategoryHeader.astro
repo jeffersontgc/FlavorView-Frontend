@@ -1,0 +1,99 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { readCategoryFormValues } from '../../lib/menu/category-form';
+import { SWITCH_ON_VALUE } from '../../lib/menu/form-values';
+import { getFormErrors, resolveFormValues, type FormFeedback } from '../../lib/menu/studio-feedback';
+import { buildRemoveCategoryMessage, describeDishesCount, STUDIO_MESSAGES, type CategoryView } from '../../lib/menu/studio-view';
+import CategoryForm from './CategoryForm.astro';
+import {
+  GHOST_ICON_BUTTON_CLASSES,
+  PANE_HEADER_CLASSES,
+  POPOVER_PANEL_CLASSES,
+  SOFT_TEXT_CLASSES,
+  SUMMARY_ICON_BUTTON_CLASSES,
+} from './menu.styles';
+import MoveButtons from './MoveButtons.astro';
+
+interface Props {
+  category: CategoryView;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  // Form actions, already pointing at the current selection
+  actions: { update: string; setVisibility: string; move: string; remove: string };
+  updateFeedback?: FormFeedback;
+}
+
+const { category, canMoveUp, canMoveDown, actions, updateFeedback } = Astro.props;
+const editValues = resolveFormValues(updateFeedback, readCategoryFormValues, {
+  name: category.name,
+  description: category.description ?? '',
+});
+const visibilityLabel = category.isActive ? `Ocultar ${category.name} del menú` : `Mostrar ${category.name} en el menú`;
+---
+
+<div class:list={[PANE_HEADER_CLASSES, 'relative flex-wrap items-start']}>
+  <div class="min-w-0 flex-1">
+    <h2 class="flex items-center gap-2 text-lg font-bold">
+      <span class="truncate">{category.name}</span>
+      {
+        !category.isActive && (
+          <Badge class="shrink-0 gap-1">
+            <Icon name="eye-off" size={12} />
+            {STUDIO_MESSAGES.HIDDEN_CATEGORY}
+          </Badge>
+        )
+      }
+    </h2>
+    <p class={SOFT_TEXT_CLASSES}>
+      {describeDishesCount(category.dishesCount)}{category.description && <> · {category.description}</>}
+    </p>
+  </div>
+  <div class="flex items-center gap-0.5">
+    <MoveButtons
+      action={actions.move}
+      hiddenFields={{ uuid: category.uuid }}
+      itemName={category.name}
+      canMoveUp={canMoveUp}
+      canMoveDown={canMoveDown}
+    />
+    <form method="POST" action={actions.setVisibility}>
+      <input type="hidden" name="uuid" value={category.uuid} />
+      <input type="hidden" name="isActive" value={category.isActive ? 'false' : SWITCH_ON_VALUE} />
+      <button type="submit" aria-label={visibilityLabel} title={visibilityLabel} class={GHOST_ICON_BUTTON_CLASSES}>
+        <Icon name={category.isActive ? 'eye' : 'eye-off'} size={18} />
+      </button>
+    </form>
+    <details data-popover open={Boolean(updateFeedback)}>
+      <summary aria-label={`Editar ${category.name}`} title="Editar" class:list={[SUMMARY_ICON_BUTTON_CLASSES, 'border-transparent! bg-transparent! text-muted! hover:bg-surface-2! hover:text-foreground!']}>
+        <Icon name="pencil" size={18} />
+      </summary>
+      <div class:list={[POPOVER_PANEL_CLASSES, 'right-3']}>
+        <p class="font-bold">Editar categoría</p>
+        <CategoryForm
+          idPrefix="category-edit"
+          action={actions.update}
+          submitLabel="Guardar categoría"
+          values={editValues}
+          errors={getFormErrors(updateFeedback)}
+          alertMessage={updateFeedback?.alertMessage}
+          hiddenFields={{ uuid: category.uuid }}
+        />
+      </div>
+    </details>
+    <ConfirmDialog
+      id="remove-category"
+      triggerLabel={`Eliminar ${category.name}`}
+      triggerVariant="secondary"
+      triggerClass="w-11 shrink-0 border-transparent! bg-transparent! px-0! text-muted hover:bg-danger-soft! hover:text-danger"
+      title={`Eliminar ${category.name}`}
+      message={buildRemoveCategoryMessage(category.name, category.dishesCount)}
+      confirmLabel="Eliminar categoría"
+      formAction={actions.remove}
+      hiddenFields={{ uuid: category.uuid }}
+    >
+      <Icon slot="trigger" name="trash" size={18} />
+    </ConfirmDialog>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { HOME_MESSAGES, type AttentionItem } from '../../lib/home/home-view';
+import { THUMB_CLASSES, TILE_ROW_CLASSES, WIDE_TILE_CLASSES } from './home.styles';
+
+interface Props {
+  items: AttentionItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<Card class={WIDE_TILE_CLASSES}>
+  <div class="flex items-baseline justify-between">
+    <h2 class="font-bold">Necesitan atención</h2>
+    {items.length > 0 && <span class="text-[13px] text-muted">{items.length}</span>}
+  </div>
+  {
+    items.length === 0 ? (
+      <div class="flex items-center gap-3 py-3">
+        <span class="grid size-10 flex-none place-items-center rounded-[10px] bg-success-soft text-success">
+          <Icon name="check-circle" size={20} />
+        </span>
+        <div>
+          <p class="font-semibold">{HOME_MESSAGES.ALL_GOOD_TITLE}</p>
+          <p class="text-[13px] text-muted">{HOME_MESSAGES.ALL_GOOD_MESSAGE}</p>
+        </div>
+      </div>
+    ) : (
+      <ul>
+        {items.map((item) => (
+          <li class={TILE_ROW_CLASSES}>
+            <span class={THUMB_CLASSES}>
+              <Icon name={item.icon} />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p>{item.title}</p>
+              <p class="text-[13px] text-muted">{item.hint}</p>
+            </div>
+            <LinkButton href={item.href} variant="secondary">
+              {item.actionLabel}
+            </LinkButton>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Card>

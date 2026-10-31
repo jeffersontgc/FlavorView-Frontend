@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "exports": {
+    "./admin.css": "./admin.css",
     "./console.css": "./console.css"
   }
 }

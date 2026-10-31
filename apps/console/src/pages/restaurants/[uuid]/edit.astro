@@ -2,11 +2,11 @@
 import { actions } from 'astro:actions';
 import Alert from '@flavorview/ui/Alert.astro';
 import { LINK_CLASSES } from '@flavorview/ui/control-classes';
-import ErrorRetry from '../../../components/ErrorRetry.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
 import RestaurantForm from '../../../components/RestaurantForm.astro';
 import ConsoleLayout from '../../../layouts/ConsoleLayout.astro';
 import { buildRestaurantPath } from '../../../lib/dashboard/dashboard-view';
-import { INVALID_FORM_STATUS } from '../../../lib/forms/read-form-post';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
 import { loadRestaurant } from '../../../lib/restaurants/load-restaurant';
 import {
   buildFormContext,

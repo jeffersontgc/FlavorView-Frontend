@@ -1,0 +1,42 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { GHOST_ICON_BUTTON_CLASSES } from './menu.styles';
+
+interface Props {
+  action: string;
+  hiddenFields: Record<string, string>;
+  // Name of the thing that moves, for the accessible labels ("Subir Entradas")
+  itemName: string;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  class?: string;
+}
+
+const { action, hiddenFields, itemName, canMoveUp, canMoveDown, class: className } = Astro.props;
+---
+
+<form method="POST" action={action} class:list={['flex items-center', className]}>
+  {Object.entries(hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+  <button
+    type="submit"
+    name="direction"
+    value="up"
+    disabled={!canMoveUp}
+    aria-label={`Subir ${itemName}`}
+    title="Subir"
+    class={GHOST_ICON_BUTTON_CLASSES}
+  >
+    <Icon name="arrow-up" size={18} />
+  </button>
+  <button
+    type="submit"
+    name="direction"
+    value="down"
+    disabled={!canMoveDown}
+    aria-label={`Bajar ${itemName}`}
+    title="Bajar"
+    class={GHOST_ICON_BUTTON_CLASSES}
+  >
+    <Icon name="arrow-down" size={18} />
+  </button>
+</form>

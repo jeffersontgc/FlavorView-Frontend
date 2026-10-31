@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto C · Vitrina — FlavorView Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{
+    --brand:#3F6B4E;            /* color de marca del owner: cambia en vivo */
+    --brand-ink:#FFFFFF;
+    --brand-soft:color-mix(in oklab,var(--brand) 12%,white);
+    --brand-line:color-mix(in oklab,var(--brand) 28%,white);
+    --bg:#F6F6F3; --surface:#FFFFFF; --line:#E6E5DF; --ink:#18181B; --ink-2:#52525B; --ink-3:#7C7C85;
+    --ok:#16794A; --bad:#B42318; --bad-soft:#FDECEA;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  h1,h2,h3{margin:0;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none} button{font:inherit;cursor:pointer;color:inherit}
+  .icon{width:18px;height:18px;stroke-width:1.75}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+  .num{font-variant-numeric:tabular-nums}
+  .soft{color:var(--ink-3);font-size:13px} .muted{color:var(--ink-2)}
+
+  header.top{position:sticky;top:0;z-index:20;background:rgba(246,246,243,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top-in{max-width:1280px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;gap:20px}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:800}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-family:"DM Serif Display";font-size:18px;transition:background .25s}
+  nav.main{display:flex;gap:4px}
+  nav.main a{padding:8px 14px;border-radius:999px;color:var(--ink-2);font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}
+  nav.main a:hover{background:var(--surface)}
+  nav.main a[aria-current="page"]{background:var(--ink);color:#fff}
+  .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;transition:background .15s,filter .15s}
+  .btn:hover{background:#FAFAF7}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)} .btn.primary:hover{filter:brightness(.92)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+  .status{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--ok)}
+  .status i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(22,121,74,.15)}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 64px}
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+  [data-screen]{display:none} [data-screen].on{display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px}
+  .pad{padding:22px}
+  h1{font-size:30px;font-weight:800}
+  .lead{margin:6px 0 22px}
+
+  /* Teléfono */
+  .phone-col{position:sticky;top:88px;display:grid;justify-items:center;gap:12px}
+  .phone{width:340px;height:690px;border-radius:44px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(24,24,27,.22)}
+  .screen{width:100%;height:100%;border-radius:34px;background:#FBFAF7;overflow:hidden;display:flex;flex-direction:column}
+  .m-hero{background:var(--brand);color:var(--brand-ink);padding:34px 18px 18px;transition:background .25s}
+  .m-hero .row{display:flex;gap:10px;align-items:center}
+  .m-logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-family:"DM Serif Display";font-size:20px}
+  .m-hero h2{font-family:"DM Serif Display";font-weight:400;font-size:24px}
+  .m-cur{margin-left:auto;display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:3px;font-size:12px;font-weight:700}
+  .m-cur span{padding:4px 9px;border-radius:999px} .m-cur .on{background:#fff;color:var(--ink)}
+  .m-cats{display:flex;gap:8px;padding:12px 14px;overflow:hidden;border-bottom:1px solid #eee}
+  .m-cats span{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e8e6e0;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .m-cats span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .m-list{padding:8px 14px;display:grid;gap:10px;overflow:hidden}
+  .m-dish{display:grid;grid-template-columns:1fr 78px;gap:10px;background:#fff;border:1px solid #eeece6;border-radius:16px;padding:10px;transition:box-shadow .2s}
+  .m-dish.hl{box-shadow:0 0 0 2px var(--brand)}
+  .m-dish b{font-size:14px;display:block}
+  .m-dish p{margin:2px 0 6px;font-size:12px;color:#6b6b72;line-height:1.35}
+  .m-dish .pr{font-weight:800;font-size:13.5px}
+  .m-dish img{width:78px;height:78px;border-radius:12px;object-fit:cover}
+  .m-ar{display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+
+  /* Inicio */
+  .steps{display:grid;gap:10px}
+  .step{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+  .step .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--brand-soft);color:var(--brand)}
+  .step.done .n{background:var(--brand);color:var(--brand-ink)}
+  .step.done b{color:var(--ink-3);text-decoration:line-through}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+  .kpi{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+  .kpi b{display:block;font-size:28px;font-weight:800}
+  .progress{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:60%;background:var(--brand);transition:background .25s}
+
+  /* Menú */
+  .catbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{display:inline-flex;gap:6px;align-items:center;padding:0 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+  .chip.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+  .chip.add{border-style:dashed;color:var(--ink-3)}
+  .items{display:grid;gap:10px}
+  .item{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);transition:border-color .15s}
+  .item:hover{border-color:var(--brand-line)}
+  .item img,.item .ph{width:72px;height:72px;border-radius:14px;object-fit:cover;background:#F0EFEA;display:grid;place-items:center;color:var(--ink-3)}
+  .item b{font-size:16px}
+  .tags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+  .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#F0EFEA;color:var(--ink-2);display:inline-flex;gap:4px;align-items:center}
+  .tag.brand{background:var(--brand-soft);color:var(--brand)} .tag.bad{background:var(--bad-soft);color:var(--bad)}
+  .item .end{display:flex;gap:14px;align-items:center}
+  .price{font-weight:800;font-size:17px}
+  .edit{grid-column:1/-1;display:none;border-top:1px solid var(--line);padding-top:14px;margin-top:4px;gap:12px;grid-template-columns:1fr 1fr 1fr}
+  .item.open{border-color:var(--brand)} .item.open .edit{display:grid}
+  label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+  .in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+  .in:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .switch{width:44px;height:26px;border-radius:999px;background:#D6D5CF;position:relative;border:0;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+  .switch[aria-checked="true"]{background:var(--brand)} .switch[aria-checked="true"]::after{transform:translateX(18px)}
+
+  /* Marca */
+  .palette{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .pal{width:48px;height:48px;border-radius:14px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .pal[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+  .custom{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .custom input[type=color]{width:48px;height:48px;border:1px solid var(--line);border-radius:14px;padding:4px;background:#fff}
+  .qrbox{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;margin-top:8px}
+  .qr{aspect-ratio:1;border-radius:18px;padding:12px;background:#fff;border:3px solid var(--brand);position:relative;transition:border-color .25s}
+  .qr::before{content:"";position:absolute;inset:12px;background:conic-gradient(from 90deg at 30% 30%,#18181B 25%,transparent 0) 0 0/12px 12px}
+  .qr::after{content:"C";position:absolute;inset:39%;background:var(--brand);color:var(--brand-ink);border-radius:10px;display:grid;place-items:center;font:20px "DM Serif Display";transition:background .25s}
+  .contrast{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;margin-top:10px}
+
+  @media (max-width:1060px){.layout{grid-template-columns:1fr}.phone-col{position:static}}
+  @media (max-width:720px){nav.main a span{display:none}.kpis{grid-template-columns:1fr}.item{grid-template-columns:56px 1fr}.item .end{grid-column:2}.edit{grid-template-columns:1fr}.qrbox{grid-template-columns:1fr}.phone{width:300px;height:600px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><div class="logo">C</div>La Casona</div>
+  <nav class="main" aria-label="Principal">
+    <a href="#" data-go="inicio" aria-current="page"><i data-lucide="home" class="icon"></i><span>Inicio</span></a>
+    <a href="#" data-go="menu"><i data-lucide="book-open" class="icon"></i><span>Menú</span></a>
+    <a href="#" data-go="marca"><i data-lucide="palette" class="icon"></i><span>Marca y QR</span></a>
+  </nav>
+  <div class="right"><span class="status"><i></i>Publicado</span><a class="btn sm" href="#"><i data-lucide="smartphone" class="icon"></i>Abrir menú</a></div>
+</div></header>
+
+<div class="wrap"><div class="layout">
+  <div>
+    <section data-screen="inicio" class="on">
+      <h1>Hola, Marcela</h1>
+      <p class="muted lead">A la derecha ves tu menú tal como lo ven tus clientes. Todo lo que cambies aquí aparece ahí al instante.</p>
+      <div class="card pad">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Deja tu menú impecable</b><span class="soft">3 de 5 listos</span></div>
+        <div class="progress"><i></i></div>
+        <div class="steps" style="margin-top:16px">
+          <div class="step done"><span class="n"><i data-lucide="check" class="icon"></i></span><div><b>Elige el color de tu marca</b></div></div>
+          <div class="step done"><span class="n"><i data-lucide="check" class="icon"></i></span><div><b>Crea tus categorías</b></div></div>
+          <div class="step done"><span class="n"><i data-lucide="check" class="icon"></i></span><div><b>Agrega tus primeros platos</b></div></div>
+          <div class="step"><span class="n">4</span><div><b>Ponle foto a 6 platos</b><div class="soft">Los clientes eligen con los ojos</div></div><button class="btn sm" data-go="menu">Hacerlo</button></div>
+          <div class="step"><span class="n">5</span><div><b>Imprime tu QR</b><div class="soft">Uno por mesa, nunca cambia</div></div><button class="btn sm" data-go="marca">Hacerlo</button></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span class="soft">Platos en el menú</span><b class="num">24</b></div>
+        <div class="kpi"><span class="soft">Con realidad aumentada</span><b class="num">7</b></div>
+        <div class="kpi"><span class="soft">Agotados hoy</span><b class="num" style="color:var(--bad)">2</b></div>
+      </div>
+    </section>
+
+    <section data-screen="menu">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px"><div><h1>Menú</h1><p class="muted" style="margin:4px 0 0">Toca un plato para editarlo aquí mismo.</p></div><button class="btn primary"><i data-lucide="plus" class="icon"></i>Nuevo plato</button></div>
+      <div class="catbar" role="tablist" aria-label="Categorías">
+        <button class="chip">Entradas <span class="soft">6</span></button>
+        <button class="chip on">Platos fuertes <span>9</span></button>
+        <button class="chip">Bebidas <span class="soft">7</span></button>
+        <button class="chip">Postres <span class="soft">4</span></button>
+        <button class="chip add"><i data-lucide="plus" class="icon"></i>Categoría</button>
+      </div>
+      <div class="items">
+        <div class="item open" data-hl="0">
+          <img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=160&q=60">
+          <div><b>Churrasco con chimichurri</b><div class="tags"><span class="tag brand"><i data-lucide="box" style="width:12px;height:12px"></i>3D y AR</span><span class="tag">2 opciones</span></div></div>
+          <div class="end"><span class="price num">C$ 480</span><button class="switch" role="switch" aria-checked="true" aria-label="Disponible"></button></div>
+          <div class="edit">
+            <div><label for="n1">Nombre</label><input class="in" id="n1" value="Churrasco con chimichurri" data-bind="name"></div>
+            <div><label for="p1">Precio C$</label><input class="in num" id="p1" value="480" inputmode="decimal" data-bind="price"></div>
+            <div><label>Modelo 3D</label><button class="btn" style="width:100%"><i data-lucide="box" class="icon"></i>churrasco.glb</button></div>
+          </div>
+        </div>
+        <div class="item" data-hl="1">
+          <img alt="" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=160&q=60">
+          <div><b>Vigorón</b><div class="tags"><span class="tag brand"><i data-lucide="box" style="width:12px;height:12px"></i>3D y AR</span></div></div>
+          <div class="end"><span class="price num">C$ 180</span><button class="switch" role="switch" aria-checked="true" aria-label="Disponible"></button></div>
+        </div>
+        <div class="item" data-hl="2">
+          <img alt="" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=160&q=60">
+          <div><b>Gallo pinto con huevo</b><div class="tags"><span class="tag">1 opción</span></div></div>
+          <div class="end"><span class="price num">C$ 190</span><button class="switch" role="switch" aria-checked="true" aria-label="Disponible"></button></div>
+        </div>
+        <div class="item">
+          <div class="ph"><i data-lucide="image-plus" class="icon"></i></div>
+          <div><b>Indio viejo</b><div class="tags"><span class="tag bad">Agotado · oculto</span><span class="tag">Sin foto</span></div></div>
+          <div class="end"><span class="price num">C$ 260</span><button class="switch" role="switch" aria-checked="false" aria-label="Disponible"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="marca">
+      <h1>Marca y QR</h1>
+      <p class="muted lead">Elige un color y mira cómo cambian tu menú y tu QR.</p>
+      <div class="card pad">
+        <b style="font-size:18px">Color de tu marca</b>
+        <div class="palette" role="group" aria-label="Colores sugeridos">
+          <button class="pal" aria-pressed="true" aria-label="Verde olivo" data-color="#3F6B4E" style="background:#3F6B4E"></button>
+          <button class="pal" aria-pressed="false" aria-label="Terracota" data-color="#B4441F" style="background:#B4441F"></button>
+          <button class="pal" aria-pressed="false" aria-label="Azul petróleo" data-color="#1F4E5F" style="background:#1F4E5F"></button>
+          <button class="pal" aria-pressed="false" aria-label="Vino" data-color="#7A2E52" style="background:#7A2E52"></button>
+          <button class="pal" aria-pressed="false" aria-label="Carbón" data-color="#27272A" style="background:#27272A"></button>
+        </div>
+        <div class="custom"><input type="color" value="#3F6B4E" aria-label="Color personalizado" id="pick"><span class="muted">O elige el tuyo</span></div>
+        <div class="contrast" id="contrast"><i data-lucide="check-circle-2" class="icon" style="color:var(--ok)"></i><span>Buen contraste con texto blanco</span></div>
+      </div>
+      <div class="card pad" style="margin-top:16px">
+        <b style="font-size:18px">Tu QR</b>
+        <div class="qrbox">
+          <div class="qr" aria-label="Vista previa del QR"></div>
+          <div style="display:grid;gap:12px">
+            <div><label for="cap">Texto bajo el QR</label><input class="in" id="cap" value="Escanea y mira nuestros platos en 3D"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary"><i data-lucide="download" class="icon"></i>Descargar PNG</button><button class="btn"><i data-lucide="printer" class="icon"></i>PDF para mesas</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="phone-col" aria-label="Vista previa del menú público">
+    <span class="soft"><i data-lucide="eye" style="width:14px;height:14px;vertical-align:-2px"></i> Así lo ven tus clientes</span>
+    <div class="phone"><div class="screen">
+      <div class="m-hero"><div class="row"><div class="m-logo">C</div><div><h2>La Casona</h2><div style="font-size:12px;opacity:.85">Cocina nica · Granada</div></div><div class="m-cur"><span class="on">C$</span><span>US$</span></div></div></div>
+      <div class="m-cats"><span>Entradas</span><span class="on">Platos fuertes</span><span>Bebidas</span><span>Postres</span></div>
+      <div class="m-list">
+        <div class="m-dish hl" id="m0"><div><b><span data-out="name">Churrasco con chimichurri</span><span class="m-ar">AR</span></b><p>Corte de res a la parrilla, chimichurri de la casa.</p><span class="pr num">C$ <span data-out="price">480</span></span></div><img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=200&q=60"></div>
+        <div class="m-dish" id="m1"><div><b>Vigorón<span class="m-ar">AR</span></b><p>Yuca, chicharrón y ensalada de repollo.</p><span class="pr num">C$ 180</span></div><img alt="" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=60"></div>
+        <div class="m-dish" id="m2"><div><b>Gallo pinto con huevo</b><p>Arroz, frijoles, huevo y maduro.</p><span class="pr num">C$ 190</span></div><img alt="" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&q=60"></div>
+      </div>
+    </div></div>
+  </div>
+</div></div>
+
+<script>
+  lucide.createIcons();
+  const show = (name) => {
+    document.querySelectorAll('[data-screen]').forEach((s) => s.classList.toggle('on', s.dataset.screen === name));
+    document.querySelectorAll('nav.main [data-go]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.go === name));
+  };
+  document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); show(el.dataset.go); }));
+
+  const luminance = (hex) => {
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const setBrand = (hex) => {
+    document.documentElement.style.setProperty('--brand', hex);
+    const ratio = 1.05 / (luminance(hex) + 0.05);
+    document.querySelector('#contrast span').textContent = ratio >= 4.5 ? `Buen contraste con texto blanco (${ratio.toFixed(1)}:1)` : `Poco contraste (${ratio.toFixed(1)}:1): usaremos texto oscuro`;
+    document.documentElement.style.setProperty('--brand-ink', ratio >= 4.5 ? '#FFFFFF' : '#18181B');
+    document.querySelectorAll('.pal').forEach((p) => p.setAttribute('aria-pressed', p.dataset.color === hex));
+    document.getElementById('pick').value = hex;
+  };
+  document.querySelectorAll('.pal').forEach((p) => p.addEventListener('click', () => setBrand(p.dataset.color)));
+  document.getElementById('pick').addEventListener('input', (e) => setBrand(e.target.value.toUpperCase()));
+
+  document.querySelectorAll('[data-bind]').forEach((input) => input.addEventListener('input', () => {
+    document.querySelectorAll(`[data-out="${input.dataset.bind}"]`).forEach((out) => { out.textContent = input.value; });
+  }));
+  document.querySelectorAll('.item[data-hl]').forEach((item) => item.addEventListener('click', (e) => {
+    if (e.target.closest('.edit,.switch')) return;
+    document.querySelectorAll('.item').forEach((x) => x.classList.toggle('open', x === item));
+    document.querySelectorAll('.m-dish').forEach((d) => d.classList.toggle('hl', d.id === `m${item.dataset.hl}`));
+  }));
+  document.querySelectorAll('.switch').forEach((s) => s.addEventListener('click', () => s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true')));
+</script>
+</body>
+</html>

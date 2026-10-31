@@ -1,0 +1,195 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { buildEmptyDishValues, readDishFormValues, toDishFormValues } from '../../lib/menu/dish-form';
+import { getCurrencySymbol, type CurrencySettings } from '../../lib/menu/money';
+import { getFormErrors, pickFeedback, resolveFormValues } from '../../lib/menu/studio-feedback';
+import type { StudioFeedback } from '../../lib/menu/studio-outcome';
+import type { StudioFormActions } from '../../lib/menu/studio-form-actions';
+import { buildRemoveDishMessage, STUDIO_MESSAGES, type InspectorState } from '../../lib/menu/studio-view';
+import DishForm from './DishForm.astro';
+import DishOptionsEditor from './DishOptionsEditor.astro';
+import DishViewer from './DishViewer.astro';
+import { GHOST_ICON_BUTTON_CLASSES, SOFT_TEXT_CLASSES } from './menu.styles';
+import MoveButtons from './MoveButtons.astro';
+
+interface Props {
+  inspector: InspectorState;
+  categoryName: string;
+  // Where the back link (sheet) and the close button (desktop) go: the category without the dish
+  closeHref: string;
+  retryHref: string;
+  currency: CurrencySettings;
+  categoryOptions: { value: string; label: string }[];
+  // Position of the edited dish in its category, for the up/down buttons
+  dishMove: { canMoveUp: boolean; canMoveDown: boolean };
+  openOptionUuid?: string;
+  actions: StudioFormActions;
+  feedback?: StudioFeedback;
+  // A rejected move or remove of the dish or its options
+  areaAlert?: string;
+}
+
+const {
+  inspector,
+  categoryName,
+  closeHref,
+  retryHref,
+  currency,
+  categoryOptions,
+  dishMove,
+  openOptionUuid,
+  actions,
+  feedback,
+  areaAlert,
+} = Astro.props;
+
+const isOpen = inspector.kind !== 'closed';
+const dish = inspector.kind === 'edit' ? inspector.dish : undefined;
+const createFeedback = pickFeedback(feedback, 'dishCreate');
+const updateFeedback = dish ? pickFeedback(feedback, 'dishUpdate', { field: 'uuid', uuid: dish.uuid }) : undefined;
+const formValues =
+  inspector.kind === 'new'
+    ? resolveFormValues(createFeedback, readDishFormValues, buildEmptyDishValues(inspector.categoryUuid))
+    : dish
+      ? resolveFormValues(updateFeedback, readDishFormValues, toDishFormValues(dish))
+      : undefined;
+const title = dish?.name ?? STUDIO_MESSAGES.NEW_DISH;
+const closeLabel = `Cerrar y volver a ${categoryName}`;
+---
+
+<aside
+  aria-labelledby="inspector-title"
+  data-studio-sheet={isOpen ? '' : undefined}
+  class:list={[
+    'studio:sticky studio:top-[76px] studio:right-auto studio:bottom-auto studio:left-auto studio:z-auto studio:block studio:max-h-[calc(100dvh-92px)] studio:overflow-y-auto studio:overscroll-contain studio:rounded-2xl studio:border studio:border-border studio:bg-surface',
+    isOpen ? 'fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-surface' : 'hidden',
+  ]}
+>
+  <div class="mx-auto max-w-xl studio:max-w-none">
+    {
+      isOpen ? (
+        <div class="sticky top-0 z-10 flex min-h-15 items-center gap-1 border-b border-border bg-surface/95 px-2 backdrop-blur-[10px] studio:min-h-0 studio:border-0 studio:px-3.5 studio:pt-3 studio:pb-2">
+          <a
+            href={closeHref}
+            data-sheet-back
+            data-keep-scroll
+            aria-label={closeLabel}
+            title={closeLabel}
+            class:list={[GHOST_ICON_BUTTON_CLASSES, 'studio:order-last']}
+          >
+            <Icon name="arrow-left" size={20} class="studio:hidden" />
+            <Icon name="x" size={20} class="hidden studio:block" />
+          </a>
+          <div class="min-w-0 flex-1">
+            <h2 id="inspector-title" data-sheet-title tabindex="-1" class="truncate font-bold focus:outline-none">
+              {title}
+            </h2>
+            <p class:list={[SOFT_TEXT_CLASSES, 'truncate']}>{categoryName}</p>
+          </div>
+          {dish && dish.category && (
+            <MoveButtons
+              action={actions.dish.move}
+              hiddenFields={{ uuid: dish.uuid, categoryUuid: dish.category.uuid }}
+              itemName={dish.name}
+              {...dishMove}
+            />
+          )}
+        </div>
+      ) : (
+        <h2 id="inspector-title" class="sr-only">
+          Editor de platos
+        </h2>
+      )
+    }
+
+    {areaAlert && <Alert class="mx-3.5 mt-3">{areaAlert}</Alert>}
+
+    {
+      inspector.kind === 'closed' && (
+        <div class="grid justify-items-center gap-2 px-6 py-16 text-center">
+          <span class="grid size-12 place-items-center rounded-xl bg-surface-2 text-subtle">
+            <Icon name="utensils-crossed" size={22} />
+          </span>
+          <p class="font-semibold">{STUDIO_MESSAGES.INSPECTOR_EMPTY_TITLE}</p>
+          <p class:list={[SOFT_TEXT_CLASSES, 'max-w-[32ch]']}>{STUDIO_MESSAGES.INSPECTOR_EMPTY_MESSAGE}</p>
+        </div>
+      )
+    }
+    {
+      inspector.kind === 'missing' && (
+        <div class="p-3.5">
+          <Alert tone="warning">{STUDIO_MESSAGES.DISH_NOT_FOUND}</Alert>
+        </div>
+      )
+    }
+    {
+      inspector.kind === 'error' && (
+        <div class="p-3.5">
+          <ErrorRetry message={inspector.errorMessage} retryHref={retryHref} />
+        </div>
+      )
+    }
+    {
+      formValues && (
+        <>
+          <div class="pt-3.5">
+            <DishViewer values={formValues} dishName={dish?.name ?? STUDIO_MESSAGES.NEW_DISH} />
+          </div>
+          <DishForm
+            action={dish ? actions.dish.update : actions.dish.create}
+            submitLabel={dish ? 'Guardar cambios' : 'Crear plato'}
+            values={formValues}
+            errors={getFormErrors(dish ? updateFeedback : createFeedback)}
+            alertMessage={(dish ? updateFeedback : createFeedback)?.alertMessage}
+            currency={currency}
+            categoryOptions={categoryOptions}
+            dishUuid={dish?.uuid}
+          />
+        </>
+      )
+    }
+    {
+      inspector.kind === 'new' && (
+        <p class:list={[SOFT_TEXT_CLASSES, 'flex items-start gap-2 border-t border-border px-3.5 py-4']}>
+          <Icon name="info" size={16} class="mt-0.5 shrink-0" />
+          Al crear el plato podrás agregarle opciones: tamaños, términos, acompañamientos…
+        </p>
+      )
+    }
+    {
+      dish && (
+        <>
+          <DishOptionsEditor
+            dish={dish}
+            openOptionUuid={openOptionUuid}
+            currencySymbol={getCurrencySymbol(currency.currency)}
+            actions={actions}
+            feedback={feedback}
+          />
+          <div class="flex justify-center border-t border-border px-3.5 py-4">
+            <ConfirmDialog
+              id="remove-dish"
+              triggerLabel="Eliminar plato"
+              triggerVariant="secondary"
+              triggerClass="border-transparent! bg-transparent! text-danger hover:bg-danger-soft!"
+              title={`Eliminar ${dish.name}`}
+              message={buildRemoveDishMessage(dish.name)}
+              confirmLabel="Eliminar plato"
+              formAction={actions.dish.remove}
+              hiddenFields={{ uuid: dish.uuid }}
+            />
+          </div>
+        </>
+      )
+    }
+  </div>
+</aside>
+
+<script>
+  import { initStudioSheet } from '../../lib/menu/client/studio-sheet';
+
+  initStudioSheet();
+</script>

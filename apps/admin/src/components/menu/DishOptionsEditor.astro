@@ -1,0 +1,80 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import type { DishDetail } from '../../lib/menu/load-studio';
+import { EMPTY_OPTION_VALUES, OPTIONS_ACCORDION_NAME, readOptionFormValues } from '../../lib/menu/option-form';
+import { getMoveAvailability } from '../../lib/menu/reorder';
+import { getFormErrors, pickFeedback, resolveFormValues } from '../../lib/menu/studio-feedback';
+import type { StudioFeedback } from '../../lib/menu/studio-outcome';
+import type { StudioFormActions } from '../../lib/menu/studio-form-actions';
+import { describeOptionsCount } from '../../lib/menu/studio-view';
+import DishOptionGroup from './DishOptionGroup.astro';
+import { SOFT_TEXT_CLASSES } from './menu.styles';
+import OptionRulesFields from './OptionRulesFields.astro';
+
+interface Props {
+  dish: DishDetail;
+  // The group expanded on load: the one in the URL, or the one whose form was rejected
+  openOptionUuid?: string;
+  currencySymbol: string;
+  actions: Pick<StudioFormActions, 'option' | 'item'>;
+  feedback?: StudioFeedback;
+}
+
+const { dish, openOptionUuid, currencySymbol, actions, feedback } = Astro.props;
+const options = dish.options ?? [];
+const createFeedback = pickFeedback(feedback, 'optionCreate');
+---
+
+<section aria-labelledby="dish-options-title" class="space-y-3 border-t border-border px-3.5 pt-4 pb-5">
+  <div class="flex items-baseline justify-between gap-2">
+    <h3 id="dish-options-title" class="font-bold">Opciones del plato</h3>
+    <span class={SOFT_TEXT_CLASSES}>{describeOptionsCount(options.length)}</span>
+  </div>
+  <p class={SOFT_TEXT_CLASSES}>Tamaños, términos, acompañamientos… Agrúpalas y di cuántas puede elegir el cliente.</p>
+
+  {
+    options.length > 0 && (
+      <ul class="space-y-2">
+        {options.map((option, index) => (
+          <li>
+            <DishOptionGroup
+              option={option}
+              dishUuid={dish.uuid}
+              isOpen={option.uuid === openOptionUuid}
+              {...getMoveAvailability(index, options.length)}
+              currencySymbol={currencySymbol}
+              optionActions={actions.option}
+              itemActions={actions.item}
+              feedback={feedback}
+            />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <details
+    name={OPTIONS_ACCORDION_NAME}
+    open={Boolean(createFeedback)}
+    class="group/new-option rounded-xl border border-dashed border-input-border open:border-solid"
+  >
+    <summary
+      class="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-xl px-3 font-semibold text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open/new-option:justify-start group-open/new-option:text-foreground [&::-webkit-details-marker]:hidden"
+    >
+      <Icon name="plus" size={18} />
+      Agregar grupo de opciones
+    </summary>
+    <form method="POST" action={actions.option.create} novalidate class="space-y-3 border-t border-border p-3">
+      <input type="hidden" name="dishUuid" value={dish.uuid} />
+      {createFeedback?.alertMessage && <Alert>{createFeedback.alertMessage}</Alert>}
+      <OptionRulesFields
+        idPrefix="option-new"
+        values={resolveFormValues(createFeedback, readOptionFormValues, EMPTY_OPTION_VALUES)}
+        errors={getFormErrors(createFeedback)}
+      />
+      <Button type="submit" class="w-full">Agregar grupo</Button>
+    </form>
+  </details>
+</section>

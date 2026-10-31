@@ -1,0 +1,71 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import type { DishOptionItemDetail } from '../../lib/menu/load-studio';
+import { readOptionItemFormValues, toOptionItemFormValues } from '../../lib/menu/option-form';
+import { getFormErrors, pickFeedback, resolveFormValues } from '../../lib/menu/studio-feedback';
+import type { StudioFeedback } from '../../lib/menu/studio-outcome';
+import type { StudioFormActions } from '../../lib/menu/studio-form-actions';
+import { GHOST_ICON_BUTTON_CLASSES } from './menu.styles';
+import MoveButtons from './MoveButtons.astro';
+import OptionItemFields from './OptionItemFields.astro';
+
+interface Props {
+  item: DishOptionItemDetail;
+  optionUuid: string;
+  dishUuid: string;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  currencySymbol: string;
+  actions: StudioFormActions['item'];
+  feedback?: StudioFeedback;
+}
+
+const { item, optionUuid, dishUuid, canMoveUp, canMoveDown, currencySymbol, actions, feedback } = Astro.props;
+const picked = pickFeedback(feedback, 'itemUpdate', { field: 'uuid', uuid: item.uuid });
+const formId = `item-${item.uuid}`;
+---
+
+<li class="space-y-1.5 rounded-xl border border-border bg-background p-2">
+  <form id={formId} method="POST" action={actions.update} novalidate>
+    <input type="hidden" name="uuid" value={item.uuid} />
+    <input type="hidden" name="optionUuid" value={optionUuid} />
+  </form>
+  <OptionItemFields
+    idPrefix={formId}
+    formId={formId}
+    values={resolveFormValues(picked, readOptionItemFormValues, toOptionItemFormValues(item))}
+    errors={getFormErrors(picked)}
+    currencySymbol={currencySymbol}
+  />
+  {picked?.alertMessage && <p role="alert" class="text-[13px] text-danger">{picked.alertMessage}</p>}
+  <div class="flex items-center justify-end">
+    <MoveButtons
+      action={actions.move}
+      hiddenFields={{ uuid: item.uuid, optionUuid, dishUuid }}
+      itemName={item.name}
+      canMoveUp={canMoveUp}
+      canMoveDown={canMoveDown}
+    />
+    <form method="POST" action={actions.remove}>
+      <input type="hidden" name="uuid" value={item.uuid} />
+      <input type="hidden" name="optionUuid" value={optionUuid} />
+      <button
+        type="submit"
+        aria-label={`Eliminar ${item.name}`}
+        title="Eliminar"
+        class:list={[GHOST_ICON_BUTTON_CLASSES, 'hover:bg-danger-soft hover:text-danger']}
+      >
+        <Icon name="trash" size={18} />
+      </button>
+    </form>
+    <button
+      type="submit"
+      form={formId}
+      aria-label={`Guardar ${item.name}`}
+      title="Guardar"
+      class:list={[GHOST_ICON_BUTTON_CLASSES, 'text-primary hover:bg-primary-soft hover:text-primary']}
+    >
+      <Icon name="check" size={18} />
+    </button>
+  </div>
+</li>

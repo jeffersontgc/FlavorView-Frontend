@@ -1,0 +1,41 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { isActiveNavItem } from '@flavorview/utils/navigation';
+import { NAV_ITEMS } from '../lib/navigation';
+
+const currentPath = Astro.url.pathname;
+---
+
+<!-- Icon rail on desktop; under the rail breakpoint it becomes the bottom bar -->
+<nav
+  aria-label="Principal"
+  class="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-border bg-surface rail:sticky rail:inset-x-auto rail:top-0 rail:bottom-auto rail:h-dvh rail:flex-col rail:justify-start rail:gap-1.5 rail:border-t-0 rail:border-r rail:py-3.5"
+>
+  <span
+    aria-hidden="true"
+    class="mb-3 hidden size-10 place-items-center rounded-xl bg-primary font-extrabold text-on-primary rail:grid"
+  >
+    FV
+  </span>
+  {
+    NAV_ITEMS.map((item) => (
+      <a
+        href={item.href}
+        aria-label={item.label}
+        aria-current={isActiveNavItem(item.href, currentPath) ? 'page' : undefined}
+        class="group relative grid size-12 cursor-pointer place-items-center rounded-xl text-subtle transition-colors duration-150 hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
+      >
+        <Icon name={item.icon} size={18} />
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute left-[58px] z-30 hidden rounded-lg border border-input-border bg-foreground px-2 py-1 text-xs whitespace-nowrap text-surface opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none rail:block"
+        >
+          {item.label}
+        </span>
+      </a>
+    ))
+  }
+  <div class="mt-auto hidden rail:block">
+    <slot name="account" />
+  </div>
+</nav>

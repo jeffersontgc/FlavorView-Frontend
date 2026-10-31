@@ -1,0 +1,39 @@
+{
+  "name": "@flavorview/auth",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./auth-actions": "./src/auth-actions.ts",
+    "./auth-middleware": "./src/auth-middleware.ts",
+    "./constants": "./src/constants.ts",
+    "./login-page": "./src/login-page.ts",
+    "./read-form-post": "./src/read-form-post.ts",
+    "./request-session": "./src/request-session.ts",
+    "./require-session": "./src/require-session.ts",
+    "./safe-next-path": "./src/safe-next-path.ts",
+    "./session-api": "./src/session-api.ts",
+    "./session-cookies": "./src/session-cookies.ts",
+    "./session-error-response": "./src/session-error-response.ts",
+    "./session-guard": "./src/session-guard.ts",
+    "./sign-in-error": "./src/sign-in-error.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@flavorview/utils": "*",
+    "@graphql-typed-document-node/core": "3.2.0",
+    "cookie": "^2.0.1"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.4"
+  },
+  "devDependencies": {
+    "@flavorview/typescript-config": "*",
+    "astro": "^7.4.4",
+    "typescript": "^5.9.0",
+    "vitest": "5.0.5"
+  }
+}

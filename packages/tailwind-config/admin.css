@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Tailwind must scan the shared components, which live outside the app folder */
+@source "../../packages/ui";
+
+/* Owner panel theme: layout "B · Cocina" with the palette of "A · Mesa" */
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  /* Below this width the icon rail becomes the bottom bar */
+  --breakpoint-rail: 53.75rem;
+  /* From this width the menu studio shows its inspector as a third column; below, as a full-screen sheet */
+  --breakpoint-studio: 73.75rem;
+
+  --color-primary: #b4441f;
+  --color-primary-hover: #9c3a19;
+  --color-primary-soft: #f8e6dd;
+  --color-on-primary: #ffffff;
+  --color-ring: #b4441f;
+  --color-background: #faf7f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4efe7;
+  --color-raise: #eee7dc;
+  --color-foreground: #1f1a16;
+  /* Secondary text (ink-2): keeps 4.5:1 on every surface */
+  --color-muted: #5c5249;
+  /* Icons and hints (ink-3): non-text contrast only */
+  --color-subtle: #8a7f74;
+  --color-border: #e8e0d4;
+  --color-input-border: #d9cebf;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+  --color-success: #2f6b3a;
+  --color-success-soft: #e3f0e2;
+  --color-warning: #8a5a00;
+  /* Not in the palette: a soft tone for warning alerts and badges, derived from warning */
+  --color-warning-soft: #f7ecd6;
+
+  /* Radii of the mockup (10–14px) */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+}
+
+@layer base {
+  /* Lucide icons of the owner panel use a slightly heavier stroke than the console */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+}

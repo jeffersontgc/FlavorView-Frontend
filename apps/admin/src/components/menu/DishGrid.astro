@@ -1,0 +1,51 @@
+---
+import EmptyState from '@flavorview/ui/EmptyState.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { STUDIO_MESSAGES, type DishCardView } from '../../lib/menu/studio-view';
+import DishCard from './DishCard.astro';
+
+interface Props {
+  categoryName: string;
+  dishes: DishCardView[];
+  newDishHref: string;
+  isNewDishOpen: boolean;
+}
+
+const { categoryName, dishes, newDishHref, isNewDishOpen } = Astro.props;
+---
+
+{
+  dishes.length === 0 ? (
+    <EmptyState title={STUDIO_MESSAGES.EMPTY_CATEGORY_TITLE} message={STUDIO_MESSAGES.EMPTY_CATEGORY_MESSAGE}>
+      <LinkButton href={newDishHref} data-keep-scroll aria-current={isNewDishOpen ? 'true' : undefined}>
+        <Icon name="plus" size={18} />
+        {STUDIO_MESSAGES.EMPTY_CATEGORY_ACTION}
+      </LinkButton>
+    </EmptyState>
+  ) : (
+    <ul
+      aria-label={`Platos de ${categoryName}`}
+      class="grid grid-cols-2 gap-3 p-3 rail:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]"
+    >
+      {dishes.map((dish) => (
+        <li>
+          <DishCard dish={dish} />
+        </li>
+      ))}
+      <li>
+        <a
+          href={newDishHref}
+          data-keep-scroll
+          aria-current={isNewDishOpen ? 'true' : undefined}
+          class="grid h-full min-h-[200px] place-items-center rounded-xl border border-dashed border-input-border text-muted transition-colors duration-150 hover:border-subtle hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-raise aria-[current=true]:border-primary aria-[current=true]:bg-primary-soft aria-[current=true]:text-primary"
+        >
+          <span class="grid justify-items-center gap-1.5 font-semibold">
+            <Icon name="plus" size={20} />
+            {STUDIO_MESSAGES.NEW_DISH}
+          </span>
+        </a>
+      </li>
+    </ul>
+  )
+}

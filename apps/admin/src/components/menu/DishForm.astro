@@ -1,0 +1,223 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Switch from '@flavorview/ui/Switch.astro';
+import Textarea from '@flavorview/ui/Textarea.astro';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
+import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import { DISH_FIELD_IDS, DISH_FIELD_ORDER, type DishFormValues } from '../../lib/menu/dish-form';
+import { SWITCH_ON_VALUE } from '../../lib/menu/form-values';
+import {
+  formatTypedConversion,
+  getCurrencySymbol,
+  getSecondaryCurrency,
+  type CurrencySettings,
+} from '../../lib/menu/money';
+import { SOFT_TEXT_CLASSES, SWITCH_ROW_CLASSES } from './menu.styles';
+
+interface Props {
+  action: string;
+  submitLabel: string;
+  values: DishFormValues;
+  errors: FieldErrors;
+  alertMessage?: string;
+  currency: CurrencySettings;
+  categoryOptions: { value: string; label: string }[];
+  // Edit only: the dish being saved
+  dishUuid?: string;
+}
+
+const { action, submitLabel, values, errors, alertMessage, currency, categoryOptions, dishUuid } = Astro.props;
+const ids = DISH_FIELD_IDS;
+const focusField = getFirstErrorField(DISH_FIELD_ORDER, errors);
+const mainSymbol = getCurrencySymbol(currency.currency);
+const secondaryCurrency = getSecondaryCurrency(currency);
+const hasImagePreview = isHttpsUrl(values.imageUrl);
+const availabilityHelpId = `${ids.isAvailable}-help`;
+---
+
+<form method="POST" action={action} novalidate class="space-y-4 px-3.5 pt-4 pb-5">
+  {dishUuid && <input type="hidden" name="uuid" value={dishUuid} />}
+  {alertMessage && <Alert>{alertMessage}</Alert>}
+
+  <FormField id={ids.name} label="Nombre" required error={errors.name}>
+    <Input
+      id={ids.name}
+      name="name"
+      value={values.name}
+      maxlength={MENU_LIMITS.NAME_MAX}
+      placeholder="Ej. Churrasco con chimichurri"
+      autocomplete="off"
+      required
+      autofocus={focusField === 'name'}
+    />
+  </FormField>
+
+  <div class:list={['grid gap-2.5', secondaryCurrency && 'grid-cols-2']}>
+    <FormField id={ids.price} label={`Precio ${mainSymbol}`} required error={errors.price}>
+      <Input
+        id={ids.price}
+        name="price"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        step="0.01"
+        value={values.price}
+        placeholder="0.00"
+        required
+        class="tabular-nums"
+        data-convert-rate={secondaryCurrency ? String(currency.exchangeRate) : undefined}
+        data-convert-output={secondaryCurrency ? ids.convertedPrice : undefined}
+        autofocus={focusField === 'price'}
+      />
+    </FormField>
+    {
+      secondaryCurrency && (
+        <div class="space-y-1">
+          <label for={ids.convertedPrice} class="block text-sm font-medium text-foreground">
+            En {getCurrencySymbol(secondaryCurrency)}
+          </label>
+          <output
+            id={ids.convertedPrice}
+            for={ids.price}
+            class:list={[CONTROL_CLASSES, 'flex items-center bg-surface-2 text-muted tabular-nums']}
+          >
+            {formatTypedConversion(values.price, currency.exchangeRate)}
+          </output>
+        </div>
+      )
+    }
+  </div>
+
+  <FormField id={ids.categoryUuid} label="Categoría" required error={errors.categoryUuid}>
+    <Select
+      id={ids.categoryUuid}
+      name="categoryUuid"
+      options={categoryOptions}
+      value={values.categoryUuid}
+      required
+      autofocus={focusField === 'categoryUuid'}
+    />
+  </FormField>
+
+  <FormField id={ids.description} label="Descripción" error={errors.description}>
+    <Textarea
+      id={ids.description}
+      name="description"
+      value={values.description}
+      rows={3}
+      placeholder="Ingredientes, tamaño de la porción…"
+      autofocus={focusField === 'description'}
+    />
+  </FormField>
+
+  <FormField id={ids.imageUrl} label="Foto (URL)" helpText="Enlace https a la foto del plato" error={errors.imageUrl}>
+    <div class="flex items-center gap-2">
+      <Input
+        id={ids.imageUrl}
+        name="imageUrl"
+        type="url"
+        value={values.imageUrl}
+        maxlength={MENU_LIMITS.URL_MAX}
+        placeholder="https://"
+        autocomplete="off"
+        autofocus={focusField === 'imageUrl'}
+      />
+      <span
+        data-image-preview={ids.imageUrl}
+        class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-2 text-subtle"
+      >
+        <img src={hasImagePreview ? values.imageUrl : undefined} alt="" hidden={!hasImagePreview} class="size-full object-cover" />
+        <span data-preview-placeholder hidden={hasImagePreview}><Icon name="image" size={18} /></span>
+      </span>
+    </div>
+  </FormField>
+
+  <fieldset class="space-y-3 rounded-xl border border-border p-3">
+    <legend class="px-1 text-sm font-bold">Modelo 3D</legend>
+    <p class:list={[SOFT_TEXT_CLASSES, 'flex items-start gap-1.5 -mt-1']}>
+      <Icon name="box" size={16} class="mt-0.5 shrink-0 text-primary" />
+      Así tus clientes lo ven en su mesa con AR.
+    </p>
+    <FormField id={ids.modelGlbUrl} label="Archivo .glb" helpText="Android y navegador" error={errors.modelGlbUrl}>
+      <Input
+        id={ids.modelGlbUrl}
+        name="modelGlbUrl"
+        type="url"
+        value={values.modelGlbUrl}
+        maxlength={MENU_LIMITS.URL_MAX}
+        placeholder="https://…/plato.glb"
+        autocomplete="off"
+        autofocus={focusField === 'modelGlbUrl'}
+      />
+    </FormField>
+    <FormField id={ids.modelUsdzUrl} label="Archivo .usdz" helpText="iPhone y iPad" error={errors.modelUsdzUrl}>
+      <Input
+        id={ids.modelUsdzUrl}
+        name="modelUsdzUrl"
+        type="url"
+        value={values.modelUsdzUrl}
+        maxlength={MENU_LIMITS.URL_MAX}
+        placeholder="https://…/plato.usdz"
+        autocomplete="off"
+        autofocus={focusField === 'modelUsdzUrl'}
+      />
+    </FormField>
+  </fieldset>
+
+  <div class={SWITCH_ROW_CLASSES}>
+    <div>
+      <p class="font-bold">Disponible hoy</p>
+      <p id={availabilityHelpId} class={SOFT_TEXT_CLASSES}>Si lo apagas, se muestra como agotado.</p>
+    </div>
+    <Switch
+      id={ids.isAvailable}
+      name="isAvailable"
+      value={SWITCH_ON_VALUE}
+      label="Disponible"
+      checked={values.isAvailable}
+      aria-describedby={availabilityHelpId}
+      class="[&>span:last-child]:sr-only"
+    />
+  </div>
+
+  <details open={Boolean(errors.slug)} class="group/advanced rounded-xl border border-border">
+    <summary
+      class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-semibold text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+    >
+      Avanzado
+      <Icon name="chevron-down" size={18} class="transition-transform duration-150 group-open/advanced:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <div class="px-3 pb-3">
+      <FormField
+        id={ids.slug}
+        label="Slug"
+        helpText="Parte final del enlace del plato. Si lo dejas vacío se genera del nombre."
+        error={errors.slug}
+      >
+        <Input
+          id={ids.slug}
+          name="slug"
+          value={values.slug}
+          maxlength={MENU_LIMITS.SLUG_MAX}
+          autocomplete="off"
+          autofocus={focusField === 'slug'}
+        />
+      </FormField>
+    </div>
+  </details>
+
+  <Button type="submit" class="w-full">{submitLabel}</Button>
+</form>
+
+<script>
+  import { initPriceConversion } from '../../lib/menu/client/price-conversion';
+
+  initPriceConversion();
+</script>

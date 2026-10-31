@@ -1,0 +1,33 @@
+query HomeSummary {
+  myMenuStats {
+    dishesCount
+    availableDishesCount
+    unavailableDishesCount
+    dishesWithModelCount
+    dishesWithoutImageCount
+    categoriesCount
+    hiddenCategoriesCount
+    recentDishes {
+      uuid
+      name
+      imageUrl
+      isAvailable
+      updatedAt
+      category {
+        name
+      }
+    }
+  }
+  myRestaurant {
+    uuid
+    name
+    slug
+    logoUrl
+    brandColor
+    isActive
+    status
+    exchangeRate
+    currency
+    supportedCurrencies
+  }
+}

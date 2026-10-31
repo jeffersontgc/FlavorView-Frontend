@@ -1,11 +1,18 @@
 import { isInputError, type ActionError } from 'astro:actions';
-import { readFormPost } from '../forms/read-form-post';
-import { AUTH_MESSAGES, FORBIDDEN_LOGIN_ERROR, LOGIN_ERROR_PARAM, NEXT_PARAM } from './constants';
+import { FORBIDDEN_LOGIN_ERROR, LOGIN_ERROR_PARAM, NEXT_PARAM, SHARED_AUTH_MESSAGES } from './constants';
+import { readFormPost } from './read-form-post';
 import { toSafeNextPath } from './safe-next-path';
 
 type SignInSubmission = { email: string; next: string | null; isMalformed: boolean };
 
-type LoginAlertSources = { signInError?: ActionError; signOutError?: ActionError; url: URL; isMalformed?: boolean };
+type LoginAlertSources = {
+  signInError?: ActionError;
+  signOutError?: ActionError;
+  url: URL;
+  isMalformed?: boolean;
+  // Shown when the guard sent a session of the wrong role back to the login page
+  forbiddenMessage: string;
+};
 
 const readTextField = (formData: FormData, name: string): string | null => {
   const value = formData.get(name);
@@ -23,10 +30,16 @@ export const resolveNextPath = (submittedNext: string | null, url: URL): string 
   toSafeNextPath(submittedNext ?? url.searchParams.get(NEXT_PARAM));
 
 // Field errors are shown under their field; everything else is the form alert
-export const pickLoginAlert = ({ signInError, signOutError, url, isMalformed }: LoginAlertSources): string | undefined => {
-  if (isMalformed) return AUTH_MESSAGES.INVALID_REQUEST;
+export const pickLoginAlert = ({
+  signInError,
+  signOutError,
+  url,
+  isMalformed,
+  forbiddenMessage,
+}: LoginAlertSources): string | undefined => {
+  if (isMalformed) return SHARED_AUTH_MESSAGES.INVALID_REQUEST;
   if (signInError && !isInputError(signInError)) return signInError.message;
   if (signOutError) return signOutError.message;
-  if (url.searchParams.get(LOGIN_ERROR_PARAM) === FORBIDDEN_LOGIN_ERROR) return AUTH_MESSAGES.FORBIDDEN;
+  if (url.searchParams.get(LOGIN_ERROR_PARAM) === FORBIDDEN_LOGIN_ERROR) return forbiddenMessage;
   return undefined;
 };

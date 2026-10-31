@@ -4,7 +4,7 @@ import { HOME_PATH, NEXT_PATH_MAX_LENGTH } from './constants';
 const UNSAFE_PATH_PATTERN = /^\/\/|[\u0000-\u001f\u007f\\]/;
 
 // Placeholder origin: only used to parse the path and to prove it stays on the same site
-const PARSING_ORIGIN = 'http://console.local';
+const PARSING_ORIGIN = 'http://app.local';
 
 // Returns an internal, percent-encoded path (a Location header only carries Latin-1), or the home page
 export const toSafeNextPath = (next: string | null): string => {

@@ -1,0 +1,94 @@
+---
+import { actions } from 'astro:actions';
+import { LOGIN_PATH } from '@flavorview/auth/constants';
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import type { MeUser } from '../lib/auth/session-guard';
+import { getFullName, getInitials } from '../lib/user-display';
+import { PANEL_PLACEMENT_CLASSES, type UserMenuPlacement } from './user-menu.styles';
+
+interface Props {
+  user: MeUser;
+  // Unique per instance: the rail (desktop) and the top bar (mobile) each render one
+  id: string;
+  placement: UserMenuPlacement;
+  class?: string;
+}
+
+const { user, id, placement, class: className } = Astro.props;
+const fullName = getFullName(user);
+const panelId = `${id}-panel`;
+// The sign out result is handled on the login page, which redirects after the cookies are cleared
+const signOutAction = `${LOGIN_PATH}${actions.auth.signOut}`;
+---
+
+<div class:list={['relative', className]} data-user-menu>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-haspopup="true"
+    aria-controls={panelId}
+    aria-label={`Cuenta de ${fullName}`}
+    data-user-menu-toggle
+    class="grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <span
+      aria-hidden="true"
+      class="grid size-9 place-items-center rounded-full bg-linear-135 from-primary to-warning text-[13px] font-bold text-on-primary"
+    >
+      {getInitials(user)}
+    </span>
+  </button>
+  <div
+    id={panelId}
+    hidden
+    class:list={[
+      'absolute z-30 w-64 rounded-xl border border-border bg-surface p-4 shadow-lg',
+      PANEL_PLACEMENT_CLASSES[placement],
+    ]}
+  >
+    <p class="font-semibold text-foreground">{fullName}</p>
+    <p class="truncate text-sm text-muted">{user.email}</p>
+    <form method="POST" action={signOutAction} class="mt-4">
+      <Button type="submit" variant="secondary" class="w-full">
+        <Icon name="log-out" size={18} />
+        Cerrar sesión
+      </Button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const menus = document.querySelectorAll<HTMLElement>('[data-user-menu]');
+
+  const setOpen = (menu: HTMLElement, isOpen: boolean) => {
+    const toggle = menu.querySelector<HTMLButtonElement>('[data-user-menu-toggle]');
+    const panelId = toggle?.getAttribute('aria-controls');
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!toggle || !panel) return;
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    panel.hidden = !isOpen;
+  };
+
+  const isOpen = (menu: HTMLElement) =>
+    menu.querySelector('[data-user-menu-toggle]')?.getAttribute('aria-expanded') === 'true';
+
+  menus.forEach((menu) => {
+    menu.querySelector('[data-user-menu-toggle]')?.addEventListener('click', () => setOpen(menu, !isOpen(menu)));
+  });
+
+  document.addEventListener('click', (event) => {
+    menus.forEach((menu) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) setOpen(menu, false);
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus.forEach((menu) => {
+      if (!isOpen(menu)) return;
+      setOpen(menu, false);
+      menu.querySelector<HTMLButtonElement>('[data-user-menu-toggle]')?.focus();
+    });
+  });
+</script>

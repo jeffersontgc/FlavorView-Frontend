@@ -1,9 +1,13 @@
 ---
 import Button from './Button.astro';
+import type { ButtonVariant } from './button-classes';
 
 interface Props {
   id: string;
+  // Visible text of the trigger; its accessible name when the `trigger` slot replaces the text (an icon)
   triggerLabel: string;
+  triggerVariant?: ButtonVariant;
+  triggerClass?: string;
   title: string;
   message: string;
   confirmLabel: string;
@@ -12,12 +16,32 @@ interface Props {
   hiddenFields?: Record<string, string>;
 }
 
-const { id, triggerLabel, title, message, confirmLabel, formAction, hiddenFields = {} } = Astro.props;
+const {
+  id,
+  triggerLabel,
+  triggerVariant = 'danger',
+  triggerClass,
+  title,
+  message,
+  confirmLabel,
+  formAction,
+  hiddenFields = {},
+} = Astro.props;
 const titleId = `${id}-title`;
 const messageId = `${id}-message`;
+const hasCustomTrigger = Astro.slots.has('trigger');
 ---
 
-<Button variant="danger" data-dialog-open={id}>{triggerLabel}</Button>
+<Button
+  variant={triggerVariant}
+  class={triggerClass}
+  data-dialog-open={id}
+  aria-haspopup="dialog"
+  aria-label={hasCustomTrigger ? triggerLabel : undefined}
+  title={hasCustomTrigger ? triggerLabel : undefined}
+>
+  {hasCustomTrigger ? <slot name="trigger" /> : triggerLabel}
+</Button>
 
 <dialog
   id={id}

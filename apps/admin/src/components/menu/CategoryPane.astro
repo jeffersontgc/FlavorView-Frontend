@@ -1,0 +1,73 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import type { FormFeedback } from '../../lib/menu/studio-feedback';
+import { getFormErrors, resolveFormValues } from '../../lib/menu/studio-feedback';
+import { EMPTY_CATEGORY_VALUES, readCategoryFormValues } from '../../lib/menu/category-form';
+import { describeDishesCount, STUDIO_MESSAGES, type CategoryView } from '../../lib/menu/studio-view';
+import CategoryForm from './CategoryForm.astro';
+import { PANE_CLASSES, PANE_HEADER_CLASSES, POPOVER_PANEL_CLASSES, SUMMARY_ICON_BUTTON_CLASSES } from './menu.styles';
+
+interface Props {
+  categories: CategoryView[];
+  createAction: string;
+  createFeedback?: FormFeedback;
+}
+
+const { categories, createAction, createFeedback } = Astro.props;
+const createValues = resolveFormValues(createFeedback, readCategoryFormValues, EMPTY_CATEGORY_VALUES);
+// With no categories yet the studio shows this form in its main pane instead (see NoCategoriesState)
+const isCreateOpen = Boolean(createFeedback) && categories.length > 0;
+---
+
+<nav aria-labelledby="categories-title" class={PANE_CLASSES}>
+  <div class:list={[PANE_HEADER_CLASSES, 'relative']}>
+    <h2 id="categories-title" class="font-bold">Categorías</h2>
+    <details data-popover open={isCreateOpen} class="group/create">
+      <summary aria-label="Nueva categoría" title="Nueva categoría" class={SUMMARY_ICON_BUTTON_CLASSES}>
+        <Icon name="plus" size={18} class="transition-transform duration-150 group-open/create:rotate-45 motion-reduce:transition-none" />
+      </summary>
+      <div class:list={[POPOVER_PANEL_CLASSES, 'left-3']}>
+        <p class="font-bold">Nueva categoría</p>
+        <CategoryForm
+          idPrefix="category-new"
+          action={createAction}
+          submitLabel="Crear categoría"
+          values={createValues}
+          errors={getFormErrors(createFeedback)}
+          alertMessage={createFeedback?.alertMessage}
+        />
+      </div>
+    </details>
+  </div>
+  {
+    categories.length === 0 ? (
+      <p class="px-3.5 pb-4 text-[13px] text-muted">{STUDIO_MESSAGES.NO_CATEGORIES_YET}</p>
+    ) : (
+      <ul class="relative flex gap-1.5 overflow-x-auto px-3 pb-3 rail:block rail:space-y-0.5 rail:overflow-visible rail:px-1.5 rail:pb-2">
+        {categories.map((category) => (
+          <li class="shrink-0">
+            <a
+              href={category.href}
+              data-keep-scroll
+              aria-current={category.isSelected ? 'page' : undefined}
+              class:list={[
+                'flex min-h-11 items-center justify-between gap-3 rounded-full border border-border px-3.5 py-2 text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-transparent aria-[current=page]:bg-raise aria-[current=page]:font-bold aria-[current=page]:text-foreground rail:rounded-[10px] rail:border-0 rail:px-3',
+                !category.isActive && 'opacity-60',
+              ]}
+            >
+              <span class="flex min-w-0 items-center gap-1.5">
+                {!category.isActive && <Icon name="eye-off" size={14} class="shrink-0" />}
+                <span class="truncate whitespace-nowrap">{category.name}</span>
+                {!category.isActive && <span class="sr-only">({STUDIO_MESSAGES.HIDDEN_CATEGORY.toLowerCase()})</span>}
+              </span>
+              <span aria-hidden="true" class="text-[13px] font-medium text-muted tabular-nums">
+                {category.dishesCount}
+              </span>
+              <span class="sr-only">, {describeDishesCount(category.dishesCount)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</nav>

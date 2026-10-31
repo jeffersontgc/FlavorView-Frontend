@@ -1,0 +1,36 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { formatMenuUrlLabel, HOME_QR_ID as QR_ID, HOME_QR_STATUS_ID as STATUS_ID } from '../../lib/home/home-view';
+import MenuQr from '../qr/MenuQr.astro';
+import { QR_TILE_CLASSES } from './home.styles';
+
+interface Props {
+  menuUrl: string;
+  slug: string;
+  brandColor?: string | null;
+  logoUrl?: string | null;
+}
+
+
+const { menuUrl, slug, brandColor, logoUrl } = Astro.props;
+---
+
+<Card class={QR_TILE_CLASSES}>
+  <MenuQr id={QR_ID} menuUrl={menuUrl} brandColor={brandColor} logoUrl={logoUrl} />
+  <div class="max-w-full">
+    <p class="font-bold break-all text-foreground">{formatMenuUrlLabel(menuUrl)}</p>
+    <p class="text-[13px] text-muted">El QR nunca cambia</p>
+  </div>
+  <div class="flex flex-wrap justify-center gap-2">
+    <Button variant="secondary" data-qr-download={QR_ID} data-file-name={slug} data-status-id={STATUS_ID}>
+      <Icon name="download" size={18} />
+      Descargar
+    </Button>
+    <Button variant="secondary" class="w-11 px-0!" data-copy-link={menuUrl} data-status-id={STATUS_ID}>
+      <Icon name="copy" size={18} label="Copiar enlace" />
+    </Button>
+  </div>
+  <p id={STATUS_ID} role="status" aria-live="polite" class="min-h-5 text-[13px] font-semibold text-success"></p>
+</Card>

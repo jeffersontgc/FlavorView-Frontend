@@ -3,7 +3,7 @@ import { actions } from 'astro:actions';
 import RestaurantForm from '../../components/RestaurantForm.astro';
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import { buildRestaurantPath } from '../../lib/dashboard/dashboard-view';
-import { INVALID_FORM_STATUS } from '../../lib/forms/read-form-post';
+import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
 import { buildFormContext, EMPTY_FORM_VALUES, readSubmittedValues } from '../../lib/restaurants/restaurant-form';
 import { RESTAURANTS_PATH, SEE_OTHER_STATUS } from '../../lib/restaurants/restaurants-view';
 

@@ -1,0 +1,17 @@
+mutation CreateDish($args: CreateDishInput!) {
+  createDish(args: $args) {
+    uuid
+  }
+}
+
+mutation UpdateDish($uuid: String!, $args: UpdateDishInput!) {
+  updateDish(uuid: $uuid, args: $args) {
+    uuid
+  }
+}
+
+mutation RemoveDish($uuid: String!) {
+  removeDish(uuid: $uuid) {
+    uuid
+  }
+}

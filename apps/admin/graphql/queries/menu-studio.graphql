@@ -1,0 +1,78 @@
+query MenuRestaurant {
+  myRestaurant {
+    uuid
+    currency
+    supportedCurrencies
+    exchangeRate
+  }
+}
+
+query MenuCategories($pagination: PaginationInput) {
+  myCategories(pagination: $pagination) {
+    items {
+      uuid
+      name
+      description
+      isActive
+      sortOrder
+    }
+    pageInfo {
+      lastPage
+    }
+  }
+}
+
+query MenuDishes($filter: DishesFilterInput, $pagination: PaginationInput) {
+  myDishes(filter: $filter, pagination: $pagination) {
+    items {
+      uuid
+      name
+      price
+      imageUrl
+      modelGlbUrl
+      isAvailable
+      sortOrder
+      category {
+        uuid
+      }
+      options {
+        uuid
+      }
+    }
+    pageInfo {
+      lastPage
+    }
+  }
+}
+
+query MenuDish($uuid: String!) {
+  myDish(uuid: $uuid) {
+    uuid
+    name
+    slug
+    description
+    price
+    imageUrl
+    modelGlbUrl
+    modelUsdzUrl
+    isAvailable
+    sortOrder
+    category {
+      uuid
+    }
+    options {
+      uuid
+      name
+      isRequired
+      minSelections
+      maxSelections
+      sortOrder
+      items {
+        uuid
+        name
+        additionalPrice
+        sortOrder
+      }
+    }
+  }
+}

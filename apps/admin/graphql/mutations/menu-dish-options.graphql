@@ -1,0 +1,35 @@
+mutation CreateDishOption($dishUuid: String!, $args: CreateDishOptionInput!) {
+  createDishOption(dishUuid: $dishUuid, args: $args) {
+    uuid
+  }
+}
+
+mutation UpdateDishOption($uuid: String!, $args: UpdateDishOptionInput!) {
+  updateDishOption(uuid: $uuid, args: $args) {
+    uuid
+  }
+}
+
+mutation RemoveDishOption($uuid: String!) {
+  removeDishOption(uuid: $uuid) {
+    uuid
+  }
+}
+
+mutation CreateDishOptionItem($optionUuid: String!, $args: CreateDishOptionItemInput!) {
+  createDishOptionItem(optionUuid: $optionUuid, args: $args) {
+    uuid
+  }
+}
+
+mutation UpdateDishOptionItem($uuid: String!, $args: UpdateDishOptionItemInput!) {
+  updateDishOptionItem(uuid: $uuid, args: $args) {
+    uuid
+  }
+}
+
+mutation RemoveDishOptionItem($uuid: String!) {
+  removeDishOptionItem(uuid: $uuid) {
+    uuid
+  }
+}

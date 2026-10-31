@@ -1,20 +1,15 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { BUTTON_BASE_CLASSES, BUTTON_VARIANT_CLASSES, type ButtonVariant } from './button-classes';
 import { SUBMITTING_CLASSES } from './control-classes';
 import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: ButtonVariant;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   loading?: boolean;
 }
-
-const VARIANT_CLASSES = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'border border-input-border bg-surface text-foreground hover:bg-background',
-  danger: 'bg-danger text-white hover:opacity-90',
-} as const;
 
 const { variant = 'primary', type = 'button', disabled = false, loading = false, class: className, ...rest } = Astro.props;
 ---
@@ -24,8 +19,8 @@ const { variant = 'primary', type = 'button', disabled = false, loading = false,
   disabled={disabled || loading}
   aria-busy={loading ? 'true' : undefined}
   class:list={[
-    'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
-    VARIANT_CLASSES[variant],
+    BUTTON_BASE_CLASSES,
+    BUTTON_VARIANT_CLASSES[variant],
     SUBMITTING_CLASSES,
     className,
   ]}
@@ -49,7 +44,11 @@ const { variant = 'primary', type = 'button', disabled = false, loading = false,
     if (event.defaultPrevented || !(submitter instanceof HTMLButtonElement)) return;
     submitter.setAttribute(SUBMITTING_ATTRIBUTE, '');
     submitter.setAttribute('aria-busy', 'true');
-    submitter.disabled = true;
+    // Disabled after this task: the browser builds the form data right after the event, and a disabled
+    // submitter would drop its own name/value (e.g. direction=up)
+    window.setTimeout(() => {
+      submitter.disabled = true;
+    });
   });
 
   // Coming back through the history restores the page as it was left: the button must work again

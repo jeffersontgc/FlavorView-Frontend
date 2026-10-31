@@ -1,0 +1,57 @@
+---
+import { QR_ARIA_LABEL, QR_CAPTION, DEFAULT_QR_SIZE } from '../../lib/qr/qr-constants';
+import { QR_CARD_CLASSES, QR_CAPTION_CLASSES, QR_NAME_CLASSES, QR_SURFACE_CLASSES } from './menu-qr.styles';
+
+interface Props {
+  // Unique per page: download buttons point to it with `data-qr-download`
+  id: string;
+  menuUrl: string;
+  // Falls back to the primary color token when the owner has not chosen one
+  brandColor?: string | null;
+  logoUrl?: string | null;
+  size?: number;
+  // `card` adds the restaurant name and the fixed caption (the printable card)
+  variant?: 'plain' | 'card';
+  // Name shown under the QR in the card variant
+  name?: string;
+  class?: string;
+}
+
+const { id, menuUrl, brandColor, logoUrl, size = DEFAULT_QR_SIZE, variant = 'plain', name, class: className } = Astro.props;
+const isCard = variant === 'card';
+---
+
+<div class:list={[isCard && QR_CARD_CLASSES, className]}>
+  <div
+    id={id}
+    data-menu-qr
+    data-state="loading"
+    data-menu-url={menuUrl}
+    data-brand-color={brandColor ?? ''}
+    data-logo-url={logoUrl ?? ''}
+    data-size={size}
+    role="img"
+    aria-label={QR_ARIA_LABEL}
+    aria-busy="true"
+    class={QR_SURFACE_CLASSES}
+    style={`width:${size}px;height:${size}px`}
+  >
+    <span class="sr-only">Generando el código QR…</span>
+  </div>
+  {
+    isCard && (
+      <>
+        <p class={QR_NAME_CLASSES} style={brandColor ? `color:${brandColor}` : undefined}>
+          {name}
+        </p>
+        <p class={QR_CAPTION_CLASSES}>{QR_CAPTION}</p>
+      </>
+    )
+  }
+</div>
+
+<script>
+  import { initMenuQrs } from '../../lib/qr/init-menu-qrs';
+
+  initMenuQrs();
+</script>

@@ -1,0 +1,52 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import EmptyState from '@flavorview/ui/EmptyState.astro';
+import ErrorRetry from '@flavorview/ui/ErrorRetry.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import AttentionTile from '../components/home/AttentionTile.astro';
+import HeroTile from '../components/home/HeroTile.astro';
+import QrTile from '../components/home/QrTile.astro';
+import RecentDishesTile from '../components/home/RecentDishesTile.astro';
+import StatTile from '../components/home/StatTile.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
+import { buildAttentionItems, buildPublicMenuUrl, buildStatTiles, HOME_MESSAGES } from '../lib/home/home-view';
+import { loadHome } from '../lib/home/load-home';
+import { NEW_DISH_PATH } from '../lib/navigation';
+
+const { user } = Astro.locals;
+const { summary, errorMessage } = await loadHome(Astro.cookies);
+const stats = summary?.myMenuStats;
+const restaurant = summary?.myRestaurant;
+const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
+const isMenuEmpty = stats?.dishesCount === 0;
+---
+
+<AdminLayout title="Inicio">
+  <h1 class="mb-4 text-2xl font-extrabold tracking-tight text-foreground">
+    Hola{user ? `, ${user.firstName}` : ''}
+  </h1>
+  {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
+  {
+    stats && restaurant && isMenuEmpty && (
+      <Card>
+        <EmptyState title={HOME_MESSAGES.EMPTY_TITLE} message={HOME_MESSAGES.EMPTY_MESSAGE}>
+          <LinkButton href={NEW_DISH_PATH}>{HOME_MESSAGES.EMPTY_ACTION}</LinkButton>
+        </EmptyState>
+      </Card>
+    )
+  }
+  {
+    stats && restaurant && !isMenuEmpty && (
+      <div class="grid auto-rows-[minmax(120px,auto)] gap-3.5 rail:grid-cols-12">
+        <HeroTile modelsCount={stats.dishesWithModelCount} menuUrl={menuUrl} />
+        <QrTile menuUrl={menuUrl} slug={restaurant.slug} brandColor={restaurant.brandColor} logoUrl={restaurant.logoUrl} />
+        {buildStatTiles(stats, restaurant).map((tile) => (
+          <StatTile {...tile} />
+        ))}
+        <AttentionTile items={buildAttentionItems(stats)} />
+        <RecentDishesTile dishes={stats.recentDishes} />
+      </div>
+    )
+  }
+</AdminLayout>
