@@ -24,7 +24,7 @@
 
 **Rules and scope**
 - User rules: `C:\Users\jeffersondev\.claude\rules\frontend.md` (arrow functions, English identifiers and Spanish copy, no static consts in components or frontmatter, tokens only, a11y, 44 px targets).
-- Tests and reviews cover ONLY the menu work (`apps/web` and the `PublicMenu.brandColor` change). Full suites run only as a final regression check.
+- Tests and reviews cover ONLY the menu work (`apps/web` and the `PublicMenu.brandColor` change). Do not review, test or modify `apps/admin` or `apps/console` (the user is reviewing them manually); if a shared package must change, keep it backward compatible and say so.
 - Never run state-changing git commands. Never touch ports 3000, 3011, 4322 or 4324.
 
 **Port and URL**
@@ -158,4 +158,4 @@
   - slow 4G plus blocked images → the splash leaves by 2.5 s;
   - the eye button shown or hidden depending on AR support (stub `canActivateAR`).
 - **Lighthouse-style check:** LCP and CLS within budget on 4G emulation.
-- **Review:** one reviewer on the menu diff only, then one fix round. Afterwards, full `yarn typecheck/test/build` as a regression check.
+- **Review:** one reviewer on the menu diff only (apps/web + the PublicMenu.brandColor change), then one fix round. Regression check limited to `apps/web` and any shared package it touched (`turbo run typecheck test build --filter=web...`) — NOT admin or console: the user is reviewing those two manually.
