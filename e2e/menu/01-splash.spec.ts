@@ -16,8 +16,10 @@ const TIMING_TOLERANCE_MS = 150;
 // One frame (and rounding) between the painted frame and the mark the page script takes in it
 const FRAME_TOLERANCE_MS = 20;
 const IMAGE_DELAY_MS = 1200;
-// Render-blocking CSS held back: the first paint comes after it, as on a slow phone network
-const LATE_PAINT_CSS_DELAY_MS = 1000;
+// Render-blocking CSS held back: the first paint comes after it, as on a slow phone network. Late enough that a
+// minimum counted from the navigation would already be over (the old rule flashed the splash, or never painted it),
+// early enough that a busy test machine (slower HTML) still paints before the 1.65 s skip point
+const LATE_PAINT_CSS_DELAY_MS = 700;
 const TOO_LATE_CSS_DELAY_MS = 2000;
 
 type SplashTimes = { shownAt: number | null; leavingAt: number | null; goneAt: number | null };
@@ -104,8 +106,6 @@ test.describe('splash', () => {
     await page.goto(menuUrl(menus.carta), { waitUntil: 'commit' });
 
     const times = await waitUntilSplashGone(page);
-    const diag = await page.evaluate(() => ({ mark: performance.getEntriesByName("fv-splash-painted").map((e) => e.startTime), paints: performance.getEntriesByType("paint").map((e) => e.name + "@" + Math.round(e.startTime)), nav: (() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { resp: Math.round(n.responseEnd), dcl: Math.round(n.domContentLoadedEventEnd) } : null; })(), css: performance.getEntriesByType("resource").filter((e) => e.name.endsWith(".css")).map((e) => Math.round(e.startTime) + "-" + Math.round(e.responseEnd)) }));
-    console.log("[diag-late]", JSON.stringify({ times, diag }));
     expect(times.shownAt ?? 0).toBeGreaterThanOrEqual(LATE_PAINT_CSS_DELAY_MS);
     expectSplashSeenInBounds(times);
   });

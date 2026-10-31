@@ -7,6 +7,8 @@ import { CURRENCY_STORAGE_PREFIX, expect, test } from './support/menu-test';
 
 const CHURRASCO = 'Churrasco con chimichurri';
 const BUNDLED_SCRIPTS = '**/_astro/*.js';
+// --color-paper: the page background, and the text of the pressed currency button
+const PAPER_COLOR = 'rgb(251, 248, 243)';
 
 const getCurrencyButton = (page: Page, label: 'C$' | 'US$') =>
   page.getByRole('group', { name: 'Moneda de los precios' }).getByRole('button', { name: label, exact: true });
@@ -54,10 +56,12 @@ test.describe('currency', () => {
     });
 
     await page.reload({ waitUntil: 'commit' });
+    // The stylesheet is render-blocking: nothing is painted before it applies, so that is when to look
+    await expect(page.locator('body')).toHaveCSS('background-color', PAPER_COLOR);
     await expect(getVisiblePrice(page, CHURRASCO)).toHaveText('US$ 13.11');
     await expect(page.locator('html')).toHaveAttribute('data-currency', 'USD');
     // Pressed look from CSS alone
-    await expect(getCurrencyButton(page, 'US$')).toHaveCSS('color', 'rgb(251, 248, 243)');
+    await expect(getCurrencyButton(page, 'US$')).toHaveCSS('color', PAPER_COLOR);
     await expect.poll(() => heldScripts).toBeGreaterThan(0);
 
     releaseScripts();
