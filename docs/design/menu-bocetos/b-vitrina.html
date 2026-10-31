@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú B · Vitrina — FlavorView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{--brand:#E0703F;--bg:#121110;--card:#1C1A18;--line:#2C2926;--ink:#F5F1EC;--ink-2:#BDB5AB;--ink-3:#8C847A}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font:15px/1.5 Manrope,system-ui,sans-serif;background:#0A0908;color:var(--ink);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p{margin:0} button{font:inherit;cursor:pointer;color:inherit}
+  .icon{width:18px;height:18px;stroke-width:1.75}
+  .page{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  .page>header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .page>header h1{font-weight:800;font-size:26px;letter-spacing:-.02em} .page>header p{color:var(--ink-2);max-width:70ch}
+  .swatches{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .swatches button{width:28px;height:28px;border-radius:50%;border:2px solid #0A0908;box-shadow:0 0 0 1px #444}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .cap{font-weight:700;margin-bottom:10px} .note{color:var(--ink-3);font-size:12.5px;margin-top:10px;max-width:300px}
+  .phone{width:320px;height:680px;border-radius:42px;background:#000;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px #2a2a2a}
+  .scr{position:relative;height:100%;border-radius:33px;overflow:hidden;background:var(--bg)}
+  .scroll{height:100%;overflow:auto;scrollbar-width:none}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#000;z-index:20}
+
+  .hdr{padding:44px 16px 12px;display:flex;align-items:center;gap:10px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;place-items:center;font-weight:800;color:#fff}
+  .hdr b{font-size:18px;display:block} .hdr small{color:var(--ink-3)}
+  .cur{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .cur span{padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;color:var(--ink-2)} .cur .on{background:var(--ink);color:#111}
+  .hero{margin:4px 16px 14px;height:190px;border-radius:22px;overflow:hidden;position:relative;background:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=70') center/cover}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
+  .hero div{position:absolute;left:14px;right:14px;bottom:12px;z-index:2}
+  .hero span{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+  .hero h3{font-size:20px;font-weight:800}
+  .pills{display:flex;gap:8px;padding:0 16px 12px;overflow:hidden}
+  .pill{padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap;color:var(--ink-2)}
+  .pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 20px}
+  .card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);text-align:left;padding:0;position:relative}
+  .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+  .card .t{padding:9px 10px 11px} .card b{font-size:13.5px;display:block;line-height:1.25}
+  .card .pr{font-weight:800;font-size:14px;margin-top:4px;display:block}
+  .b3d{position:absolute;top:8px;left:8px;display:flex;gap:4px;align-items:center;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);border-radius:999px;padding:4px 8px}
+  .card.out{opacity:.45}
+
+  /* detalle pantalla completa */
+  .full .stage{height:330px;background:radial-gradient(60% 55% at 50% 55%,#2E2A26,#121110);display:grid;place-items:center;position:relative}
+  .full .stage img{width:66%;border-radius:50%;box-shadow:0 40px 50px rgba(0,0,0,.7)}
+  .topbtn{position:absolute;top:42px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;border:1px solid rgba(255,255,255,.15)}
+  .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#555} .dots i.on{width:18px;border-radius:3px;background:var(--ink)}
+  .info{padding:16px;display:grid;gap:12px}
+  .info h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .ctas{position:absolute;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:1fr auto;gap:10px}
+  .cta{min-height:54px;border-radius:16px;border:0;background:var(--brand);color:#fff;font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
+  .sq{width:54px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg span{padding:7px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2)}
+  .seg span.on{border-color:var(--brand);color:var(--ink)}
+
+  .arscr{background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&q=60') center/cover}
+  .arscr .plate{position:absolute;left:50%;top:56%;width:190px;transform:translate(-50%,-50%) perspective(400px) rotateX(48deg);border-radius:50%;box-shadow:0 40px 30px rgba(0,0,0,.45)}
+  .round{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2)}
+  .arbar{position:absolute;left:14px;right:14px;bottom:18px;display:flex;justify-content:space-between;align-items:center}
+  .artip{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div><h1>B · Vitrina</h1><p>Oscuro e inmersivo: la comida es la protagonista. Cuadrícula de fotos grandes; el plato se abre a pantalla completa con el 3D como héroe y el botón AR siempre fijo abajo.</p></div>
+    <div class="swatches">Color de marca:
+      <button style="background:#E0703F" data-c="#E0703F" aria-label="Naranja"></button><button style="background:#2DB39A" data-c="#2DB39A" aria-label="Turquesa"></button><button style="background:#D9A441" data-c="#D9A441" aria-label="Dorado"></button><button style="background:#C2477A" data-c="#C2477A" aria-label="Frambuesa"></button></div>
+  </header>
+  <div class="row">
+    <div><div class="cap">1 · El menú</div>
+      <div class="phone"><div class="scr"><div class="notch"></div><div class="scroll">
+        <div class="hdr"><div class="logo">C</div><div><b>La Casona</b><small>Granada · abierto</small></div><div class="cur"><span class="on">C$</span><span>US$</span></div></div>
+        <div class="hero"><div><span>Míralo en tu mesa</span><h3>Churrasco con chimichurri</h3></div></div>
+        <div class="pills"><span class="pill on">Todo</span><span class="pill">Entradas</span><span class="pill">Fuertes</span><span class="pill">Bebidas</span></div>
+        <div class="grid">
+          <button class="card"><img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=300&q=60"><span class="b3d"><i data-lucide="box" style="width:12px;height:12px"></i>3D</span><div class="t"><b>Churrasco</b><span class="pr">C$ 480</span></div></button>
+          <button class="card"><img alt="" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&q=60"><span class="b3d"><i data-lucide="box" style="width:12px;height:12px"></i>3D</span><div class="t"><b>Vigorón</b><span class="pr">C$ 180</span></div></button>
+          <button class="card"><img alt="" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=300&q=60"><div class="t"><b>Gallo pinto con huevo</b><span class="pr">C$ 190</span></div></button>
+          <button class="card out"><img alt="" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=300&q=60"><div class="t"><b>Indio viejo</b><span class="pr">Agotado</span></div></button>
+        </div>
+      </div></div></div>
+      <p class="note">Destacado arriba (un plato con 3D). Cuadrícula de 2 columnas con fotos cuadradas grandes y la marca 3D sobre la foto. Ideal para restaurantes con buena fotografía.</p>
+    </div>
+
+    <div><div class="cap">2 · El plato</div>
+      <div class="phone"><div class="scr full"><div class="notch"></div>
+        <div class="stage"><span class="topbtn" style="left:14px"><i data-lucide="arrow-left" class="icon"></i></span><span class="topbtn" style="right:14px"><i data-lucide="share-2" class="icon"></i></span>
+          <img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=60"><div class="dots"><i class="on"></i><i></i></div></div>
+        <div class="info">
+          <div><h3>Churrasco con chimichurri</h3><p style="color:var(--ink-2);margin-top:4px">Corte de res a la parrilla, chimichurri de la casa y gallo pinto.</p></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:800;font-size:22px">C$ 480</span><span style="color:var(--ink-3);font-size:13px">≈ US$ 13.11</span></div>
+          <div><b style="font-size:13px">Término</b><div class="seg" style="margin-top:6px"><span>Medio</span><span class="on">Tres cuartos</span><span>Bien cocido</span></div></div>
+        </div>
+        <div class="ctas"><button class="cta"><i data-lucide="scan-eye" class="icon"></i>Ver en mi mesa</button><button class="sq" aria-label="Girar en 3D"><i data-lucide="rotate-3d" class="icon"></i></button></div>
+      </div></div>
+      <p class="note">El 3D ocupa la mitad de la pantalla (se gira con el dedo; deslizar cambia a la foto). "Ver en mi mesa" queda fijo abajo, al alcance del pulgar.</p>
+    </div>
+
+    <div><div class="cap">3 · En tu mesa (AR)</div>
+      <div class="phone"><div class="scr arscr"><div class="notch"></div>
+        <span class="artip">Apunta a la mesa</span>
+        <img class="plate" alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=60">
+        <div class="arbar"><span class="round"><i data-lucide="x" class="icon"></i></span><span class="round"><i data-lucide="camera" class="icon"></i></span></div>
+      </div></div>
+      <p class="note">Mismo AR nativo del teléfono, a tamaño real.</p>
+    </div>
+  </div>
+</div>
+<script>
+  lucide.createIcons();
+  document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => document.documentElement.style.setProperty('--brand', b.dataset.c)));
+</script>
+</body>
+</html>

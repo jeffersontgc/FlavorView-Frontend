@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú A · Carta — FlavorView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{--brand:#B4441F;--brand-soft:color-mix(in oklab,var(--brand) 12%,white);--paper:#FBF8F3;--ink:#1F1A16;--ink-2:#5C5249;--ink-3:#8A7F74;--line:#EAE2D6}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font:15px/1.5 Inter,system-ui,sans-serif;background:#EFE9E0;color:var(--ink);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p{margin:0} button{font:inherit;cursor:pointer;color:inherit}
+  .icon{width:18px;height:18px;stroke-width:1.75}
+  .page{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  .page>header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .page>header h1{font:600 26px Fraunces} .page>header p{color:var(--ink-2);max-width:70ch}
+  .swatches{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .swatches button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .cap{font-weight:600;margin-bottom:10px} .note{color:var(--ink-3);font-size:12.5px;margin-top:10px;max-width:300px}
+  .phone{width:320px;height:680px;border-radius:42px;background:#111;padding:10px;box-shadow:0 24px 50px rgba(31,26,22,.2)}
+  .scr{position:relative;height:100%;border-radius:33px;overflow:hidden;background:var(--paper)}
+  .scroll{height:100%;overflow:auto;scrollbar-width:none}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#111;z-index:20}
+
+  /* portada */
+  .cover{height:170px;background:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&q=60') center/cover;position:relative}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.35))}
+  .id{margin:-34px 18px 0;position:relative;z-index:2;text-align:center}
+  .logo{width:68px;height:68px;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;font:600 30px Fraunces;margin:0 auto;border:4px solid var(--paper)}
+  .id h2{font:600 26px Fraunces;margin-top:8px}
+  .id p{color:var(--ink-2);font-size:13px}
+  .meta{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:500}
+  .cur{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px}
+  .cur span{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .cur .on{background:var(--ink);color:#fff}
+  .tabs{position:sticky;top:0;z-index:10;background:rgba(251,248,243,.94);backdrop-filter:blur(8px);display:flex;gap:18px;padding:14px 18px 0;border-bottom:1px solid var(--line);overflow:hidden;margin-top:14px}
+  .tabs a{padding-bottom:10px;font-weight:500;color:var(--ink-3);white-space:nowrap;border-bottom:2px solid transparent}
+  .tabs a.on{color:var(--ink);border-color:var(--brand)}
+  .sec{padding:18px 18px 4px} .sec h3{font:600 20px Fraunces;display:flex;align-items:baseline;gap:10px}
+  .sec h3::after{content:"";flex:1;border-bottom:1px dotted var(--line)}
+  .sec p.d{color:var(--ink-3);font-size:12.5px;margin-top:2px}
+  .dish{display:grid;grid-template-columns:1fr 92px;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+  .dish b{font-weight:600;font-size:15px}
+  .dish .desc{color:var(--ink-2);font-size:13px;line-height:1.4;margin:3px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dish .pr{font:600 15px Fraunces}
+  .dish img{width:92px;height:92px;border-radius:14px;object-fit:cover}
+  .ar{display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  .out{opacity:.5} .out .pr{text-decoration:line-through}
+
+  /* detalle: hoja */
+  .dim{position:absolute;inset:0;background:rgba(31,26,22,.35)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:26px 26px 0 0;max-height:88%;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+  .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto}
+  .viewer{margin:6px 14px 0;height:250px;border-radius:20px;background:radial-gradient(60% 55% at 50% 60%,#fff,#EFE7DB);position:relative;display:grid;place-items:center;overflow:hidden}
+  .viewer img{width:68%;border-radius:50%;box-shadow:0 24px 30px rgba(31,26,22,.25)}
+  .viewer .tag{position:absolute;top:10px;left:10px}
+  .viewer .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink-3)}
+  .body{padding:14px 18px 18px;display:grid;gap:12px}
+  .body h3{font:600 24px Fraunces}
+  .cta{display:flex;gap:8px;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-weight:600;font-size:15px;width:100%}
+  .opt{border-top:1px solid var(--line);padding-top:12px}
+  .opt h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+  .opt h4 span{font-size:11.5px;font-weight:600;color:var(--ink-3);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  .o{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;color:var(--ink-2)}
+  .close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+
+  /* splash */
+  .splash{display:grid;place-items:center}
+  .splash-in{display:grid;justify-items:center;gap:14px;animation:rise .5s ease-out both}
+  .splash-logo{width:104px;height:104px;border-radius:26px;background:var(--brand);color:#fff;display:grid;place-items:center;font:600 46px Fraunces;box-shadow:0 18px 40px color-mix(in oklab,var(--brand) 30%,transparent)}
+  .splash-name{font:600 26px Fraunces;letter-spacing:-.01em}
+  .loader{width:96px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+  .loader i{display:block;width:40%;height:100%;border-radius:2px;background:var(--brand);animation:load 1.1s ease-in-out infinite}
+  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.splash-in,.loader i{animation:none}}
+
+  /* AR */
+  .arscr{background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&q=60') center/cover}
+  .arscr .plate{position:absolute;left:50%;top:56%;width:190px;transform:translate(-50%,-50%) perspective(400px) rotateX(48deg);border-radius:50%;box-shadow:0 40px 30px rgba(0,0,0,.45)}
+  .arbar{position:absolute;left:14px;right:14px;bottom:18px;display:flex;justify-content:space-between;align-items:center}
+  .round{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2)}
+  .artip{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div><h1>A · Carta</h1><p>Elegante y editorial, como una carta impresa de restaurante. Lista para leer con calma; el plato se abre en una hoja desde abajo con el visor 3D.</p></div>
+    <div class="swatches">Color de marca del restaurante:
+      <button style="background:#B4441F" data-c="#B4441F" aria-label="Terracota"></button><button style="background:#1F4E5F" data-c="#1F4E5F" aria-label="Petróleo"></button><button style="background:#2F6B3A" data-c="#2F6B3A" aria-label="Verde"></button><button style="background:#7A2E52" data-c="#7A2E52" aria-label="Vino"></button></div>
+  </header>
+  <div class="row">
+    <div><div class="cap">0 · Splash (al escanear el QR)</div>
+      <div class="phone"><div class="scr splash"><div class="notch"></div>
+        <div class="splash-in">
+          <div class="splash-logo">C</div>
+          <p class="splash-name">La Casona</p>
+          <div class="loader" role="progressbar" aria-label="Cargando el menú"><i></i></div>
+        </div>
+      </div></div>
+      <p class="note">Aparece apenas se abre el enlace del QR: logo centrado y debajo el nombre, sobre el fondo de la carta. Una línea fina en el color de marca indica que carga. Cuando los datos están listos, el splash se desvanece y aparece el menú.</p>
+    </div>
+
+    <div><div class="cap">1 · El menú</div>
+      <div class="phone"><div class="scr"><div class="notch"></div><div class="scroll">
+        <div class="cover"></div>
+        <div class="id"><div class="logo">C</div><h2>La Casona</h2><p>Cocina nica · Granada</p>
+          <div class="meta"><span class="cur"><span class="on">C$</span><span>US$</span></span><span class="chip"><i data-lucide="box" style="width:14px;height:14px"></i>Platos en 3D</span></div></div>
+        <nav class="tabs"><a class="on">Entradas</a><a>Platos fuertes</a><a>Bebidas</a><a>Postres</a></nav>
+        <div class="sec"><h3>Entradas</h3><p class="d">Para compartir mientras llega lo bueno.</p>
+          <button class="dish"><div><b>Vigorón</b><span class="ar"><i data-lucide="box" style="width:11px;height:11px"></i>3D</span><p class="desc">Yuca, chicharrón crujiente y ensalada de repollo con chile.</p><span class="pr">C$ 180</span></div><img alt="" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=60"></button>
+          <button class="dish"><div><b>Tostones con queso</b><p class="desc">Plátano verde frito con queso de hoja.</p><span class="pr">C$ 140</span></div><img alt="" src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=200&q=60"></button>
+        </div>
+        <div class="sec"><h3>Platos fuertes</h3>
+          <button class="dish"><div><b>Churrasco con chimichurri</b><span class="ar"><i data-lucide="box" style="width:11px;height:11px"></i>3D</span><p class="desc">Corte de res a la parrilla, chimichurri de la casa, gallo pinto.</p><span class="pr">C$ 480</span></div><img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=200&q=60"></button>
+          <button class="dish out"><div><b>Indio viejo</b><p class="desc">Agotado por hoy</p><span class="pr">C$ 260</span></div><img alt="" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=60"></button>
+        </div>
+      </div></div></div>
+      <p class="note">Portada con foto, logo y nombre en el color de marca. Pestañas fijas al bajar. Selector C$/US$ siempre a mano. Los platos agotados se ven apagados.</p>
+    </div>
+
+    <div><div class="cap">2 · El plato</div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="cover" style="height:200px"></div><div class="dim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <button class="close" aria-label="Cerrar"><i data-lucide="x" class="icon"></i></button>
+          <div class="viewer"><span class="chip tag"><i data-lucide="rotate-3d" style="width:14px;height:14px"></i>Gíralo con el dedo</span><img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=60"><span class="hint">Vista 3D del plato real</span></div>
+          <div class="body">
+            <div><h3>Churrasco con chimichurri</h3><p style="color:var(--ink-2);margin-top:4px">Corte de res a la parrilla, chimichurri de la casa y gallo pinto.</p></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 22px Fraunces">C$ 480</span><span style="color:var(--ink-3);font-size:13px">≈ US$ 13.11</span></div>
+            <button class="cta"><i data-lucide="scan-eye" class="icon"></i>Ver en mi mesa</button>
+            <div class="opt"><h4>Término <span>Elige 1</span></h4><div class="o"><span>Medio</span></div><div class="o"><span>Tres cuartos</span></div><div class="o"><span>Bien cocido</span></div></div>
+            <div class="opt"><h4>Acompañamiento <span>Opcional</span></h4><div class="o"><span>Tajadas</span><span>+ C$ 40</span></div><div class="o"><span>Ensalada</span><span>+ C$ 30</span></div></div>
+          </div>
+        </div>
+      </div></div>
+      <p class="note">Hoja desde abajo: no se pierde el menú. El 3D va arriba, el botón "Ver en mi mesa" bien visible. Las opciones informan precios extra (el menú es para ver, no para pedir).</p>
+    </div>
+
+    <div><div class="cap">3 · En tu mesa (AR)</div>
+      <div class="phone"><div class="scr arscr"><div class="notch"></div>
+        <span class="artip">Mueve el teléfono para encontrar la mesa</span>
+        <img class="plate" alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=60">
+        <div class="arbar"><span class="round"><i data-lucide="x" class="icon"></i></span><span class="chip" style="background:rgba(255,255,255,.92)">Tamaño real · 27 cm</span><span class="round"><i data-lucide="camera" class="icon"></i></span></div>
+      </div></div>
+      <p class="note">Lo abre el sistema del teléfono (Scene Viewer en Android, Quick Look en iPhone): el plato aparece en la mesa a tamaño real.</p>
+    </div>
+  </div>
+</div>
+<script>
+  lucide.createIcons();
+  document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => document.documentElement.style.setProperty('--brand', b.dataset.c)));
+</script>
+</body>
+</html>

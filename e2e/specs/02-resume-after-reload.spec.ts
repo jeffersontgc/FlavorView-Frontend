@@ -54,6 +54,33 @@ const letUploadsThrough = async (gate: UploadGate, count: number): Promise<void>
   await lostAnswer.abort('connectionreset');
 };
 
+// A shot can still land just after the sweep stops (the last sector fills once a frame settles): the count is
+// read only once it stopped moving and every photo shown is in IndexedDB
+const SETTLE_MS = 2_000;
+const SETTLE_POLL_MS = 250;
+const SETTLE_TIMEOUT_MS = 30_000;
+
+const waitForSettledPhotoCount = async (page: Page): Promise<number> => {
+  let lastCount = -1;
+  let stableSinceMs = 0;
+  await expect
+    .poll(
+      async () => {
+        const shownCount = await readPhotoCount(page);
+        const storedCount = await countStoredPhotos(page);
+        if (shownCount !== lastCount || storedCount !== shownCount) {
+          lastCount = shownCount;
+          stableSinceMs = Date.now();
+          return false;
+        }
+        return Date.now() - stableSinceMs >= SETTLE_MS;
+      },
+      { timeout: SETTLE_TIMEOUT_MS, intervals: [SETTLE_POLL_MS] },
+    )
+    .toBe(true);
+  return lastCount;
+};
+
 const countStoredPhotoFiles = (scanUuid: string): number => {
   try {
     return readdirSync(join(getRuntime().storageDir, 'scans', scanUuid, 'photos')).length;
@@ -73,8 +100,7 @@ test('a reload mid-capture and mid-upload resumes without losing or duplicating 
   await test.step('capture the low ring and part of the middle one', async () => {
     let alpha = (await sweepOrientation(page, { beta: RING_BETA.low, degrees: 500, untilRingDone: 'low' })).endAlpha;
     alpha = (await sweepOrientation(page, { beta: RING_BETA.mid, degrees: 120, startAlpha: alpha })).endAlpha;
-    await expect.poll(() => countStoredPhotos(page)).toBe(await readPhotoCount(page));
-    photosBeforeCaptureReload = await readPhotoCount(page);
+    photosBeforeCaptureReload = await waitForSettledPhotoCount(page);
     expect(photosBeforeCaptureReload).toBeGreaterThan(20);
   });
 

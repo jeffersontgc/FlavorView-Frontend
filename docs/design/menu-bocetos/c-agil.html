@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú C · Ágil — FlavorView</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{--brand:#2F6B3A;--brand-soft:color-mix(in oklab,var(--brand) 11%,white);--bg:#F5F5F2;--ink:#18181B;--ink-2:#52525B;--ink-3:#7C7C85;--line:#E5E4DE}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:#E9E8E2;color:var(--ink);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p{margin:0} button{font:inherit;cursor:pointer;color:inherit}
+  .icon{width:18px;height:18px;stroke-width:1.75}
+  .page{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  .page>header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .page>header h1{font-weight:800;font-size:26px;letter-spacing:-.02em} .page>header p{color:var(--ink-2);max-width:70ch}
+  .swatches{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .swatches button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .cap{font-weight:700;margin-bottom:10px} .note{color:var(--ink-3);font-size:12.5px;margin-top:10px;max-width:300px}
+  .phone{width:320px;height:680px;border-radius:42px;background:#111;padding:10px;box-shadow:0 24px 50px rgba(24,24,27,.18)}
+  .scr{position:relative;height:100%;border-radius:33px;overflow:hidden;background:var(--bg)}
+  .scroll{height:100%;overflow:auto;scrollbar-width:none;padding-bottom:80px}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#111;z-index:20}
+
+  .bar{background:var(--brand);color:#fff;padding:42px 16px 14px;position:sticky;top:0;z-index:5}
+  .bar .r{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800}
+  .bar b{font-size:17px}
+  .search{margin-top:12px;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink-3);border-radius:12px;padding:0 12px;min-height:42px;font-size:14px}
+  .filters{display:flex;gap:8px;padding:12px 16px;overflow:hidden}
+  .f{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;white-space:nowrap}
+  .f.on{background:var(--brand-soft);border-color:color-mix(in oklab,var(--brand) 30%,white);color:var(--brand)}
+  .grp{padding:4px 16px 0}
+  .grp h3{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:10px 0 6px}
+  .it{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-align:left;width:100%}
+  .it img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+  .it b{font-size:14px;display:block;line-height:1.25}
+  .it small{color:var(--ink-3);font-size:12px}
+  .it .pr{font-weight:800;font-size:14px;text-align:right}
+  .it .pr em{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--brand)}
+  .it.out{opacity:.5}
+  .bottom{position:absolute;left:12px;right:12px;bottom:14px;background:var(--ink);color:#fff;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:6}
+  .bottom .cur{display:flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px}
+  .bottom .cur span{padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700} .bottom .cur .on{background:#fff;color:var(--ink)}
+
+  .det .img{height:240px;background:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=70') center/cover;position:relative}
+  .back{position:absolute;top:42px;left:14px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .mode{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;background:rgba(255,255,255,.95);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .mode span{padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;display:flex;gap:5px;align-items:center} .mode .on{background:var(--ink);color:#fff}
+  .dbody{padding:16px;display:grid;gap:12px}
+  .dbody h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .cta{min-height:52px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center;width:100%}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .card h4{margin:0 0 6px;font-size:13.5px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap} .chips span{padding:6px 10px;border-radius:10px;background:var(--bg);font-size:12.5px;font-weight:600}
+  .arscr{background:url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&q=60') center/cover}
+  .arscr .plate{position:absolute;left:50%;top:56%;width:190px;transform:translate(-50%,-50%) perspective(400px) rotateX(48deg);border-radius:50%;box-shadow:0 40px 30px rgba(0,0,0,.45)}
+  .round{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
+  .arbar{position:absolute;left:14px;right:14px;bottom:18px;display:flex;justify-content:space-between}
+  .artip{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div><h1>C · Ágil</h1><p>Rápido de recorrer cuando el cliente ya tiene hambre: buscador, filtros ("Con 3D", "Disponibles"), lista compacta y la barra de moneda fija abajo. El color de marca va en la cabecera.</p></div>
+    <div class="swatches">Color de marca:
+      <button style="background:#2F6B3A" data-c="#2F6B3A" aria-label="Verde"></button><button style="background:#B4441F" data-c="#B4441F" aria-label="Terracota"></button><button style="background:#1F4E5F" data-c="#1F4E5F" aria-label="Petróleo"></button><button style="background:#5B3FB0" data-c="#5B3FB0" aria-label="Morado"></button></div>
+  </header>
+  <div class="row">
+    <div><div class="cap">1 · El menú</div>
+      <div class="phone"><div class="scr"><div class="notch"></div><div class="scroll">
+        <div class="bar"><div class="r"><div class="logo">C</div><b>La Casona</b><i data-lucide="info" class="icon" style="margin-left:auto"></i></div>
+          <div class="search"><i data-lucide="search" class="icon"></i>Buscar en el menú</div></div>
+        <div class="filters"><span class="f on"><i data-lucide="box" style="width:13px;height:13px"></i>Con 3D</span><span class="f">Disponibles</span><span class="f">Entradas</span><span class="f">Fuertes</span></div>
+        <div class="grp"><h3>Entradas</h3>
+          <button class="it"><img alt="" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150&q=60"><div><b>Vigorón</b><small>Yuca, chicharrón, repollo</small></div><div class="pr">C$ 180<em>3D</em></div></button>
+          <button class="it"><img alt="" src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=150&q=60"><div><b>Tostones con queso</b><small>Plátano verde, queso de hoja</small></div><div class="pr">C$ 140</div></button>
+        </div>
+        <div class="grp"><h3>Platos fuertes</h3>
+          <button class="it"><img alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=150&q=60"><div><b>Churrasco con chimichurri</b><small>Res a la parrilla · 2 opciones</small></div><div class="pr">C$ 480<em>3D</em></div></button>
+          <button class="it"><img alt="" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=150&q=60"><div><b>Gallo pinto con huevo</b><small>Arroz, frijoles, maduro</small></div><div class="pr">C$ 190</div></button>
+          <button class="it out"><img alt="" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=150&q=60"><div><b>Indio viejo</b><small>Agotado por hoy</small></div><div class="pr">C$ 260</div></button>
+        </div>
+      </div>
+      <div class="bottom"><span style="font-size:13px;font-weight:600">Ver precios en</span><span class="cur"><span class="on">C$</span><span>US$</span></span></div>
+      </div></div>
+      <p class="note">Lista densa para muchos platos. El filtro "Con 3D" muestra solo lo que se puede ver en la mesa. La moneda vive en una barra fija abajo.</p>
+    </div>
+
+    <div><div class="cap">2 · El plato</div>
+      <div class="phone"><div class="scr det"><div class="notch"></div>
+        <div class="img"><span class="back"><i data-lucide="arrow-left" class="icon"></i></span><div class="mode"><span>Foto</span><span class="on"><i data-lucide="box" style="width:13px;height:13px"></i>3D</span></div></div>
+        <div class="dbody">
+          <div><h3>Churrasco con chimichurri</h3><p style="color:var(--ink-2);margin-top:4px">Corte de res a la parrilla, chimichurri de la casa y gallo pinto.</p></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:800;font-size:22px">C$ 480</span><span style="color:var(--ink-3);font-size:13px">≈ US$ 13.11</span></div>
+          <button class="cta"><i data-lucide="scan-eye" class="icon"></i>Ver en mi mesa</button>
+          <div class="card"><h4>Término · elige 1</h4><div class="chips"><span>Medio</span><span>Tres cuartos</span><span>Bien cocido</span></div></div>
+          <div class="card"><h4>Acompañamiento · opcional</h4><div class="chips"><span>Tajadas +C$ 40</span><span>Ensalada +C$ 30</span></div></div>
+        </div>
+      </div></div>
+      <p class="note">Interruptor Foto / 3D sobre la imagen: la foto carga primero (rápido con datos móviles) y el 3D solo si el cliente lo pide.</p>
+    </div>
+
+    <div><div class="cap">3 · En tu mesa (AR)</div>
+      <div class="phone"><div class="scr arscr"><div class="notch"></div>
+        <span class="artip">Apunta a la mesa</span>
+        <img class="plate" alt="" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=60">
+        <div class="arbar"><span class="round"><i data-lucide="x" class="icon"></i></span><span class="round"><i data-lucide="camera" class="icon"></i></span></div>
+      </div></div>
+      <p class="note">Mismo AR nativo del teléfono, a tamaño real.</p>
+    </div>
+  </div>
+</div>
+<script>
+  lucide.createIcons();
+  document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => document.documentElement.style.setProperty('--brand', b.dataset.c)));
+</script>
+</body>
+</html>
