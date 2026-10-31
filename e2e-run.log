@@ -1,7 +1,0 @@
-
-Running 2 tests using 2 workers
-
-  ✓  1 [iphone-14] › e2e\specs\04-camera-denied.spec.ts:11:1 › a denied camera permission shows the recovery screen, and retry recovers @mobile (11.5s)
-  ✓  2 [pixel-7] › e2e\specs\04-camera-denied.spec.ts:11:1 › a denied camera permission shows the recovery screen, and retry recovers @mobile (11.6s)
-
-  2 passed (33.1s)

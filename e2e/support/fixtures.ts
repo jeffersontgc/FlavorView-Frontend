@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test as base, devices, expect, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test';
 import { AR_LIMIT, E2E_EMAIL_DOMAIN, E2E_PREFIX, OWNER_PASSWORD } from './constants';
@@ -8,11 +8,14 @@ import { getRuntime } from './runtime';
 import { readRootCredentials } from './web-be-env';
 
 // Test data and signed-in browsers.
-// - Each worker owns two restaurants (A and B), each with its owner and a category. They are created once per
-//   worker and every test starts from a clean slate: no dishes, AR active, limit 2.
-// - Sessions are created once per worker (admin login per owner, console login for root) and reused through
+// - Each worker slot (Playwright's parallelIndex: never two live workers at once) owns two restaurants (A and B),
+//   each with its owner and a category. They are created once per run and slot, recorded under e2e/.cache/auth so
+//   a restarted worker reuses them, and every test starts from a clean slate: no dishes, AR active, limit 2.
+// - Sessions are created once per slot (admin login per owner, console login for root) and reused through
 //   storageState. After each test the possibly refreshed cookies are saved back, so a rotated refresh token is
 //   never replayed; a session older than SESSION_MAX_AGE_MS is renewed before the access token expires.
+// - The API allows 20 sign-ins per minute per IP (all of the suite is localhost): reusing sessions keeps the
+//   suite far below it, and a throttled sign-in waits and retries instead of failing.
 
 export type DeviceName = 'Pixel 7' | 'iPhone 14' | 'Desktop Chrome';
 
@@ -26,7 +29,8 @@ export type Tenant = {
   api: OwnerApi;
 };
 
-type SavedSession = { path: string; createdAtMs: number };
+type TenantRecord = Omit<Tenant, 'api'>;
+type SessionMeta = { createdAtMs: number };
 
 type SessionStore = {
   ownerSession: (tenant: Tenant) => Promise<string>;
@@ -53,15 +57,29 @@ type TestFixtures = {
 const SENSOR_PERMISSIONS = ['camera', 'accelerometer', 'gyroscope', 'magnetometer'];
 const SESSION_MAX_AGE_MS = 10 * 60 * 1000;
 const LOGIN_TIMEOUT_MS = 30_000;
+const LOGIN_ATTEMPTS = 6;
+const LOGIN_RETRY_MS = 15_000;
 
 export const buildContextOptions = (device: DeviceName, overrides: BrowserContextOptions = {}): BrowserContextOptions => {
   const { defaultBrowserType: _browserType, ...descriptor } = devices[device];
   return { ...descriptor, permissions: SENSOR_PERMISSIONS, locale: 'es-NI', ...overrides };
 };
 
-const createTenant = async (key: string, workerIndex: number): Promise<Tenant> => {
+const buildSlotFile = (slot: number, name: string): string => join(AUTH_DIR, `p${slot}-${name}.json`);
+
+const readJson = <Value>(path: string): Value | null => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Value) : null);
+
+const toTenant = (record: TenantRecord, slot: number): Tenant => ({
+  ...record,
+  api: createOwnerApi(record.ownerEmail, OWNER_PASSWORD, buildSlotFile(slot, `token-${record.key}`)),
+});
+
+const createTenant = async (key: string, slot: number): Promise<Tenant> => {
+  const recordFile = buildSlotFile(slot, `tenant-${key}`);
+  const existing = readJson<TenantRecord>(recordFile);
+  if (existing) return toTenant(existing, slot);
   const { runId } = getRuntime();
-  const stamp = `${runId}-w${workerIndex}-${key}`;
+  const stamp = `${runId}-p${slot}-${key}`;
   const name = `${E2E_PREFIX}${stamp}`;
   const ownerEmail = `${E2E_PREFIX}${stamp}@${E2E_EMAIL_DOMAIN}`;
   const restaurantUuid = await createRestaurantWithOwner({
@@ -71,9 +89,11 @@ const createTenant = async (key: string, workerIndex: number): Promise<Tenant> =
     arDishesActive: true,
     arDishesLimit: AR_LIMIT,
   });
-  const api = createOwnerApi(ownerEmail, OWNER_PASSWORD);
+  const api = createOwnerApi(ownerEmail, OWNER_PASSWORD, buildSlotFile(slot, `token-${key}`));
   const categoryUuid = await api.createCategory('Platos fuertes');
-  return { key, restaurantUuid, name, slug: await api.getSlug(), ownerEmail, categoryUuid, api };
+  const record: TenantRecord = { key, restaurantUuid, name, slug: await api.getSlug(), ownerEmail, categoryUuid };
+  writeFileSync(recordFile, JSON.stringify(record, null, 2));
+  return { ...record, api };
 };
 
 // Clean slate: every dish of the tenant is deleted (which frees its 3D slot) and AR is back to active / 2
@@ -87,12 +107,20 @@ const loginThroughForm = async (browser: Browser, url: string, email: string, pa
   try {
     const page = await context.newPage();
     await page.goto(`${url}/login`);
-    await page.locator('input[name="email"]').fill(email);
-    await page.locator('input[name="password"]').fill(password);
-    await Promise.all([
-      page.waitForURL((target) => !target.pathname.startsWith('/login'), { timeout: LOGIN_TIMEOUT_MS }),
-      page.locator('button[type="submit"]').click(),
-    ]);
+    for (let attempt = 1; ; attempt++) {
+      await page.locator('input[name="email"]').fill(email);
+      await page.locator('input[name="password"]').fill(password);
+      await page.locator('button[type="submit"]').click();
+      await page.waitForLoadState('load');
+      const isSignedIn = await page
+        .waitForURL((target) => !target.pathname.startsWith('/login'), { timeout: LOGIN_TIMEOUT_MS })
+        .then(() => true, () => false);
+      if (isSignedIn) break;
+      // Still on the login page: the sign-in throttle (or a slow API); try again once the window moved
+      if (attempt >= LOGIN_ATTEMPTS) throw new Error(`Could not sign in at ${url} after ${attempt} attempts`);
+      await page.waitForTimeout(LOGIN_RETRY_MS);
+      await page.goto(`${url}/login`);
+    }
     await context.storageState({ path: statePath });
   } finally {
     await context.close();
@@ -107,7 +135,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       const tenants = new Map<string, Promise<Tenant>>();
       await use({
         get: (key) => {
-          if (!tenants.has(key)) tenants.set(key, createTenant(key, workerInfo.workerIndex));
+          if (!tenants.has(key)) tenants.set(key, createTenant(key, workerInfo.parallelIndex));
           return tenants.get(key) as Promise<Tenant>;
         },
       });
@@ -117,13 +145,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   sessions: [
     async ({ browser }, use, workerInfo) => {
-      const saved = new Map<string, SavedSession>();
       const ensure = async (key: string, login: (path: string) => Promise<void>): Promise<string> => {
-        const current = saved.get(key);
-        if (current && existsSync(current.path) && Date.now() - current.createdAtMs < SESSION_MAX_AGE_MS) return current.path;
-        const path = join(AUTH_DIR, `${getRuntime().runId}-w${workerInfo.workerIndex}-${key}.json`);
+        const path = buildSlotFile(workerInfo.parallelIndex, `session-${key}`);
+        const metaFile = buildSlotFile(workerInfo.parallelIndex, `session-${key}-meta`);
+        const meta = readJson<SessionMeta>(metaFile);
+        if (meta && existsSync(path) && Date.now() - meta.createdAtMs < SESSION_MAX_AGE_MS) return path;
         await login(path);
-        saved.set(key, { path, createdAtMs: Date.now() });
+        writeFileSync(metaFile, JSON.stringify({ createdAtMs: Date.now() } satisfies SessionMeta));
         return path;
       };
       await use({

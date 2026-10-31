@@ -101,8 +101,8 @@ export const readPublicMenuDish = async (slug: string, dishUuid: string): Promis
 
 export type OwnerApi = ReturnType<typeof createOwnerApi>;
 
-export const createOwnerApi = (email: string, password: string) => {
-  const call = createGraphqlCaller(email, password);
+export const createOwnerApi = (email: string, password: string, tokenCacheFile?: string) => {
+  const call = createGraphqlCaller(email, password, tokenCacheFile);
 
   const createCategory = async (name: string): Promise<string> =>
     (await call<{ createCategory: { uuid: string } }>('mutation C($args: CreateCategoryInput!) { createCategory(args: $args) { uuid } }', {

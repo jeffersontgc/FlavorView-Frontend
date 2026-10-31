@@ -4,6 +4,7 @@ import {
   PHOTO_COUNT_SHUTTER_INTERVAL_MS,
   RING_DONE_VIBRATION_MS,
   SCAN_RINGS,
+  SOFT_HINT_GRACE_MS,
   type ScanRing,
 } from './capture-constants';
 import {
@@ -29,7 +30,7 @@ import type {
   RestoredPhoto,
   UploadStopReason,
 } from './capture-session-types';
-import { evaluateQuality, QUALITY_THRESHOLDS, type FrameMetrics, type PoseSignals, type QualityHint, type QualityVerdict } from './quality-check';
+import { evaluateQuality, isSoftHint, QUALITY_THRESHOLDS, type FrameMetrics, type PoseSignals, type QualityHint, type QualityVerdict } from './quality-check';
 import {
   checkOrientationTimeout,
   createRingTracker,
@@ -64,12 +65,22 @@ const getMsSinceLastShot = (session: CaptureSession, nowMs: number): number =>
 
 const getShutterInterval = (mode: TrackerMode): number => (mode === 'photo_count' ? PHOTO_COUNT_SHUTTER_INTERVAL_MS : MIN_SHUTTER_INTERVAL_MS);
 
-// Auto-capture rule: capturing, a known mode, a good frame, an empty sector, the shutter rested
+// The soft hint shown now has stayed the same for the grace period
+const hasSoftHintSettled = (session: CaptureSession, nowMs: number): boolean =>
+  isSoftHint(session.hint) && session.softHintSinceMs !== null && nowMs - session.softHintSinceMs >= SOFT_HINT_GRACE_MS;
+
+// A good frame, or one whose only problem is a framing hint that has persisted for the grace period
+// (a patterned table must not block auto-capture). Exposure, blur and tilt always block.
+// `session` already carries this frame's hint and its softHintSinceMs
+export const isFrameAcceptable = (session: CaptureSession, quality: QualityVerdict, nowMs: number): boolean =>
+  quality.ok || (quality.hint === session.hint && hasSoftHintSettled(session, nowMs));
+
+// Auto-capture rule: capturing, a known mode, an acceptable frame, an empty sector, the shutter rested
 // (350 ms; 1.2 s in photo-count mode), room under the cap, and the current ring still incomplete
-export const shouldCapture = (session: CaptureSession, isSectorFilled: boolean, quality: QualityVerdict, msSinceLast: number): boolean =>
+export const shouldCapture = (session: CaptureSession, isSectorFilled: boolean, isFrameAccepted: boolean, msSinceLast: number): boolean =>
   session.status === 'capturing' &&
   session.tracker.mode !== 'waiting' &&
-  quality.ok &&
+  isFrameAccepted &&
   !isSectorFilled &&
   msSinceLast >= getShutterInterval(session.tracker.mode) &&
   session.photos.length < MAX_SCAN_PHOTOS &&
@@ -85,6 +96,7 @@ export const createCaptureSession = (scanUuid: string, nowMs: number): CaptureSe
   lastShotAtMs: null,
   tracker: createRingTracker(nowMs),
   hint: 'ok',
+  softHintSinceMs: null,
   notice: null,
 });
 
@@ -153,12 +165,19 @@ const getPoseSignals = (session: CaptureSession): PoseSignals | undefined => {
   return hasPose(session) && pose ? { isTilted: isPoseTilted(pose, session.ring), degreesPerSecond } : undefined;
 };
 
+// The grace period of a soft hint runs while that same hint stays; any other hint restarts it
+const getSoftHintSince = (session: CaptureSession, hint: QualityHint, nowMs: number): number | null => {
+  if (!isSoftHint(hint)) return null;
+  return hint === session.hint && session.softHintSinceMs !== null ? session.softHintSinceMs : nowMs;
+};
+
 const handleFrame = (session: CaptureSession, metrics: FrameMetrics, nowMs: number): CaptureTransition => {
   if (session.status !== 'capturing') return unchanged(session);
   const timed = withTracker(session, checkOrientationTimeout(session.tracker, nowMs));
   const quality = evaluateQuality(metrics, QUALITY_THRESHOLDS, getPoseSignals(timed));
-  const next = { ...timed, hint: quality.hint };
-  if (!shouldCapture(next, isCurrentSectorFilled(next), quality, getMsSinceLastShot(next, nowMs))) return unchanged(next);
+  const next = { ...timed, hint: quality.hint, softHintSinceMs: getSoftHintSince(timed, quality.hint, nowMs) };
+  const isFrameAccepted = isFrameAcceptable(next, quality, nowMs);
+  if (!shouldCapture(next, isCurrentSectorFilled(next), isFrameAccepted, getMsSinceLastShot(next, nowMs))) return unchanged(next);
   return takePhoto(next, nowMs);
 };
 
@@ -185,12 +204,12 @@ const getStartNotice = (tracker: RingTrackerState): CaptureNotice | null => {
   return tracker.mode === 'photo_count' ? 'fallback_mode' : null;
 };
 
-const handlePermissions =(session: CaptureSession, event: Extract<CaptureEvent, { type: 'permissions_resolved' }>): CaptureTransition => {
+const handlePermissions = (session: CaptureSession, event: Extract<CaptureEvent, { type: 'permissions_resolved' }>): CaptureTransition => {
   if (session.status !== 'permission') return unchanged(session);
   if (event.camera !== 'granted') return unchanged({ ...session, notice: 'camera_denied' });
   const isMotionGranted = event.motion === 'granted';
   const tracker = getStartTracker(session, isMotionGranted, event.nowMs);
-  return unchanged({ ...session, status: 'capturing', tracker, notice: getStartNotice(tracker), lastShotAtMs: null });
+  return unchanged({ ...session, status: 'capturing', tracker, notice: getStartNotice(tracker), lastShotAtMs: null, softHintSinceMs: null });
 };
 
 const removePhoto = (session: CaptureSession, index: number): CaptureSession => ({
@@ -288,7 +307,8 @@ export const transition = (session: CaptureSession, event: CaptureEvent): Captur
     case 'pause':
       return moveStatus(session, 'capturing', 'paused');
     case 'resume':
-      return moveStatus(session, 'paused', 'capturing');
+      // The grace period only counts frames actually seen: a long pause must not pre-approve a soft hint
+      return session.status === 'paused' ? unchanged({ ...session, status: 'capturing', softHintSinceMs: null }) : unchanged(session);
     case 'select_ring':
       return unchanged(isActiveCapture(session) ? { ...session, ring: event.ring } : session);
     case 'finish':

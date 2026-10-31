@@ -23,6 +23,10 @@ export const MIN_SHUTTER_INTERVAL_MS = 350;
 // Photo-count mode has no sectors, so shots are spaced in time to make the owner walk between them
 export const PHOTO_COUNT_SHUTTER_INTERVAL_MS = 1200;
 
+// A framing hint (off center, too close, too far) that stays the same this long stops blocking auto-capture:
+// a patterned table can keep it on forever. The hint stays visible while photos are taken
+export const SOFT_HINT_GRACE_MS = 3000;
+
 // Sensor fallback (photo-count mode)
 export const ORIENTATION_TIMEOUT_MS = 1500;
 export const ORIENTATION_JITTER_DEGREES = 25;

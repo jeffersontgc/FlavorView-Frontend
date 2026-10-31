@@ -197,6 +197,8 @@ export const createUploadQueue = (options: UploadQueueOptions): UploadQueue => {
   const halt = (reason: UploadHaltReason): void => {
     if (haltReason) return;
     haltReason = reason;
+    // A rescan asked for before the halt must not restart the run; only a start() after it does
+    needsRescan = false;
     controller?.abort();
     emit({ type: 'halted', reason });
   };
@@ -323,9 +325,10 @@ export const createUploadQueue = (options: UploadQueueOptions): UploadQueue => {
     run(signal)
       .then(() => {
         isRunning = false;
-        if (isHalted(signal)) return undefined;
-        // start() arrived after the last read: go again instead of missing those photos
+        // start() arrived after the last read, or after a stop()/halt while this run was still unwinding:
+        // go again instead of dropping it
         if (needsRescan) return launch();
+        if (isHalted(signal)) return undefined;
         return reportIdle();
       })
       .catch((error: unknown) => {
@@ -345,6 +348,7 @@ export const createUploadQueue = (options: UploadQueueOptions): UploadQueue => {
   return {
     start,
     stop: () => {
+      needsRescan = false;
       controller?.abort();
     },
     subscribe: (listener) => {

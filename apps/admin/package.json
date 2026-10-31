@@ -12,6 +12,7 @@
     "preview": "astro preview --port 4324",
     "astro": "astro",
     "typecheck": "astro check",
+    "test": "vitest run",
     "codegen": "graphql-codegen --config ../../codegen.ts"
   },
   "dependencies": {
@@ -33,6 +34,8 @@
     "@emnapi/runtime": "^1.7.1",
     "@flavorview/typescript-config": "*",
     "@tailwindcss/vite": "4.3.3",
-    "typescript": "^5.9.0"
+    "fake-indexeddb": "^6.2.7",
+    "typescript": "^5.9.0",
+    "vitest": "5.0.5"
   }
 }

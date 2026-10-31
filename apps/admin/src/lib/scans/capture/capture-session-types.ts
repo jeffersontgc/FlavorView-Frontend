@@ -35,6 +35,8 @@ export type CaptureSession = {
   lastShotAtMs: number | null;
   tracker: RingTrackerState;
   hint: QualityHint;
+  // When the current soft (framing) hint first showed up; null when the hint is not soft
+  softHintSinceMs: number | null;
   notice: CaptureNotice | null;
 };
 

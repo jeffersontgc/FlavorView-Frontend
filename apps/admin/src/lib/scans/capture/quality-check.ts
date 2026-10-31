@@ -27,6 +27,13 @@ export type QualityHint = 'too_dark' | 'too_bright' | 'blurry' | 'off_center' | 
 
 export type QualityVerdict = { ok: boolean; hint: QualityHint };
 
+// Framing hints are advice: edge geometry cannot tell a patterned tablecloth from a plate that overflows the
+// reticle, so they only hold auto-capture back for a grace period (capture-session). Exposure, blur and tilt
+// always block
+export const SOFT_QUALITY_HINTS: readonly QualityHint[] = ['off_center', 'too_close', 'too_far'];
+
+export const isSoftHint = (hint: QualityHint): boolean => SOFT_QUALITY_HINTS.includes(hint);
+
 // What the ring tracker knows about the phone's motion when the frame was taken
 export type PoseSignals = {
   isTilted: boolean;
@@ -43,9 +50,12 @@ export const QUALITY_THRESHOLDS = {
   // 28.6°/s), so sectors would be skipped: "Más despacio"
   maxDegreesPerSecond: 30,
   maxCenterOffset: 0.45,
-  minCenterContrast: 1.15,
-  // Edges spilling past the reticle: the plate fills the frame
-  maxEdgeSpread: 1.15,
+  // Low and mid ring frames show the wall behind the table outside the reticle, so a centered plate measures
+  // 0.8-0.9 here (synthetic renders, Task 10); 1.15 blocked the whole low ring as "off_center"
+  minCenterContrast: 0.7,
+  // Edges spilling past the reticle: the plate fills the frame. A plate filling the reticle measured
+  // 0.9-1.42 and a too-close one 1.55-1.98 (Task 10)
+  maxEdgeSpread: 1.5,
   maxEdgeDensity: 0.35,
   // Edges bunched in the middle of the reticle: the plate is small
   minEdgeSpread: 0.35,
@@ -222,7 +232,8 @@ const getFramingHint = (metrics: FrameMetrics, thresholds: QualityThresholds): Q
   return null;
 };
 
-// One hint at a time, by priority: exposure > blur/speed > centering > distance > tilt > ok
+// One hint at a time, by priority: exposure > blur/speed > tilt > centering > distance > ok.
+// The blocking hints come first, so a soft (framing) hint always means nothing else is wrong
 export const evaluateQuality = (
   metrics: FrameMetrics,
   thresholds: QualityThresholds = QUALITY_THRESHOLDS,
@@ -232,8 +243,8 @@ export const evaluateQuality = (
   if (exposureHint) return { ok: false, hint: exposureHint };
   const isMovingTooFast = (pose?.degreesPerSecond ?? 0) > thresholds.maxDegreesPerSecond;
   if (metrics.sharpness < thresholds.minSharpness || isMovingTooFast) return { ok: false, hint: 'blurry' };
+  if (pose?.isTilted) return { ok: false, hint: 'tilted' };
   const framingHint = getFramingHint(metrics, thresholds);
   if (framingHint) return { ok: false, hint: framingHint };
-  if (pose?.isTilted) return { ok: false, hint: 'tilted' };
   return { ok: true, hint: 'ok' };
 };
