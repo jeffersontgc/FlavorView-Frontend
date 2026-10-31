@@ -1,4 +1,5 @@
 import { ActionError, defineAction, type ActionAPIContext } from 'astro:actions';
+import { PUBLIC_ORIGIN } from 'astro:env/server';
 import { z } from 'astro/zod';
 import { validate as isUuid } from 'uuid';
 import {
@@ -36,7 +37,7 @@ const scanUuidInput = z.object({ uuid: uuidSchema });
 
 // Astro's checkOrigin only covers form content types: these JSON actions check it themselves
 const requireScanOwner = async (context: ActionAPIContext) => {
-  if (!isSameOriginRequest(context.request, context.url, { isMutation: true })) throw new ActionError({ code: 'FORBIDDEN' });
+  if (!isSameOriginRequest(context.request, context.url, { isMutation: true, publicOrigin: PUBLIC_ORIGIN })) throw new ActionError({ code: 'FORBIDDEN' });
   return requireOwner(context);
 };
 

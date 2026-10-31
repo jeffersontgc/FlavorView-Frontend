@@ -5,7 +5,7 @@ import {
   ownerRestaurantDetailsSchema,
   ownerSlugSchema,
 } from '@flavorview/utils/schemas/restaurant.schema';
-import { UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
+import { MyRestaurantDocument, UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
 import { setFlash } from '../lib/flash';
@@ -77,11 +77,12 @@ const updateSlug = defineAction({
     await requireOwner(context);
     const parsed = ownerSlugSchema.safeParse(readSlugFormValues(formData));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
-    const { hasChanged, isConfirmed } = readSlugChange(formData, parsed.data.slug);
-    if (hasChanged && !isConfirmed) {
-      return { ok: false, fieldErrors: { slug: RESTAURANT_ERROR_MESSAGES.SLUG_NEEDS_CONFIRMATION } };
-    }
     try {
+      const savedSlug = (await apiRequest(MyRestaurantDocument, {}, context)).data.myRestaurant.slug;
+      const { hasChanged, isConfirmed } = readSlugChange(formData, parsed.data.slug, savedSlug);
+      if (hasChanged && !isConfirmed) {
+        return { ok: false, fieldErrors: { slug: RESTAURANT_ERROR_MESSAGES.SLUG_NEEDS_CONFIRMATION } };
+      }
       if (hasChanged) await apiRequest(UpdateMyRestaurantDocument, { args: { slug: parsed.data.slug } }, context);
       setFlash(context.cookies, hasChanged ? 'slugSaved' : 'restaurantSaved');
       return { ok: true };

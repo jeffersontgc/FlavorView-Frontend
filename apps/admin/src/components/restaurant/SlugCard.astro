@@ -49,7 +49,6 @@ const menuUrlPrefix = formatMenuUrlLabel(menuUrl).slice(0, -savedSlug.length);
       data-confirm-dialog={SLUG_DIALOG_ID}
       class="space-y-4 px-3 pb-3"
     >
-      <input type="hidden" name="currentSlug" value={savedSlug} />
       {alertMessage && <Alert>{alertMessage}</Alert>}
       <Alert tone="warning">
         Si cambias el enlace, los QR que ya imprimiste dejarán de funcionar.
@@ -89,7 +88,7 @@ const menuUrlPrefix = formatMenuUrlLabel(menuUrl).slice(0, -savedSlug.length);
     message="Los QR que ya imprimiste dejarán de funcionar y tendrás que imprimir los nuevos. Tus clientes no podrán abrir el enlace anterior."
     confirmLabel="Sí, cambiar el enlace"
     formAction={action}
-    hiddenFields={{ slug: '', confirmSlugChange: 'true', currentSlug: savedSlug }}
+    hiddenFields={{ slug: '', confirmSlugChange: 'true' }}
   />
 </Card>
 

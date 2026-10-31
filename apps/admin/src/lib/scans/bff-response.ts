@@ -46,10 +46,20 @@ export const toBffAuthResponse = (response: Response): Response => {
   return errorResponse(location.includes('error=forbidden') ? 403 : 401);
 };
 
+type OriginCheck = {
+  isMutation: boolean;
+  // PUBLIC_ORIGIN: behind a TLS proxy the request URL is the internal one (http://host:port), not what the browser sent
+  publicOrigin?: string;
+};
+
+// The origin the browser must state: the configured public one, else the request URL's (development)
+const resolveExpectedOrigin = (requestUrl: URL, publicOrigin: string | undefined): string =>
+  publicOrigin ? new URL(publicOrigin).origin : requestUrl.origin;
+
 // A request that states another origin is rejected. Mutations must state their own origin;
 // a GET only needs to not state a foreign one (SameSite=strict cookies already keep it out)
-export const isSameOriginRequest = (request: Request, requestUrl: URL, { isMutation }: { isMutation: boolean }): boolean => {
+export const isSameOriginRequest = (request: Request, requestUrl: URL, { isMutation, publicOrigin }: OriginCheck): boolean => {
   const origin = request.headers.get('origin');
   if (origin === null) return !isMutation && request.headers.get('sec-fetch-site') !== 'cross-site';
-  return origin === requestUrl.origin;
+  return origin === resolveExpectedOrigin(requestUrl, publicOrigin);
 };

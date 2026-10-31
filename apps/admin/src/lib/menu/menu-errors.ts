@@ -10,6 +10,8 @@ export const MENU_ERROR_MESSAGES = {
   DISH_NOT_FOUND: 'Este plato ya no existe. Recarga la página.',
   DISH_SLUG_TAKEN: 'Otro plato de esta categoría ya usa este slug',
   DISH_SAVE_FAILED: 'No se pudo guardar el plato. Inténtalo de nuevo.',
+  DISH_CHANGED: 'Este plato cambió mientras lo editabas. Recarga para ver los cambios.',
+  MODEL_REMOVAL_NEEDS_CONFIRMATION: 'Se quitará el modelo 3D y se liberará su cupo. Confirma para guardar.',
   OPTION_NOT_FOUND: 'Este grupo de opciones ya no existe. Recarga la página.',
   OPTION_SAVE_FAILED: 'No se pudo guardar el grupo de opciones. Inténtalo de nuevo.',
   ITEM_NOT_FOUND: 'Esta opción ya no existe. Recarga la página.',
@@ -21,6 +23,7 @@ export const MENU_ERROR_MESSAGES = {
 const API_MESSAGES = {
   CATEGORY_NOT_FOUND: 'Category not found',
   DISH_SLUG_TAKEN: 'Slug already in use by another dish of this category',
+  DISH_CHANGED: 'The dish changed since it was read',
   MIN_ABOVE_MAX: 'minSelections cannot be greater than maxSelections',
   REQUIRED_WITHOUT_MIN: 'A required option needs minSelections of at least 1',
   MIN_WITHOUT_REQUIRED: 'An option with minSelections above 0 must be required',
@@ -37,6 +40,7 @@ export const dishErrors = createApiErrorMapper({
     [API_MESSAGES.DISH_SLUG_TAKEN]: { field: 'slug', message: MENU_ERROR_MESSAGES.DISH_SLUG_TAKEN },
     [API_MESSAGES.CATEGORY_NOT_FOUND]: { field: 'categoryUuid', message: MENU_ERROR_MESSAGES.CATEGORY_GONE },
   },
+  alertMessages: { [API_MESSAGES.DISH_CHANGED]: MENU_ERROR_MESSAGES.DISH_CHANGED },
   notFoundMessage: MENU_ERROR_MESSAGES.DISH_NOT_FOUND,
   saveFailedMessage: MENU_ERROR_MESSAGES.DISH_SAVE_FAILED,
 });

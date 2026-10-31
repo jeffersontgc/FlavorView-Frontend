@@ -58,6 +58,7 @@ query MenuDish($uuid: String!) {
     arSlotConsumed
     isAvailable
     sortOrder
+    updatedAt
     category {
       uuid
     }

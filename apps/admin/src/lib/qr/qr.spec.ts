@@ -114,9 +114,10 @@ describe('brand contrast', () => {
     ['   ', 'default', BRAND_CONTRAST_MESSAGES.DEFAULT],
     ['rojo', 'invalid', BRAND_CONTRAST_MESSAGES.INVALID],
     ['#12345', 'invalid', BRAND_CONTRAST_MESSAGES.INVALID],
-    ['#767676', 'ok', `${BRAND_CONTRAST_MESSAGES.OK} (4.5:1)`],
-    ['#777777', 'low', `${BRAND_CONTRAST_MESSAGES.LOW} (4.5:1)`],
-    ['#FFFFFF', 'low', `${BRAND_CONTRAST_MESSAGES.LOW} (1.0:1)`],
+    ['#767676', 'ok', `${BRAND_CONTRAST_MESSAGES.OK} (4.54:1)`],
+    // 4.478: below the threshold, and never labeled as if it reached it
+    ['#777777', 'low', `${BRAND_CONTRAST_MESSAGES.LOW} (4.47:1)`],
+    ['#FFFFFF', 'low', `${BRAND_CONTRAST_MESSAGES.LOW} (1.00:1)`],
   ])('describes "%s" as %s', (typed, kind, message) => {
     expect(describeBrandContrast(typed)).toEqual({ kind, message });
   });

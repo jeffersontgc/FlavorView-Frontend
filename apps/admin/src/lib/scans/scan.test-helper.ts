@@ -35,6 +35,7 @@ export const buildScanContext = (overrides: Partial<DishScanContext> = {}, dishO
     arSlotConsumed: false,
     isAvailable: true,
     sortOrder: 1,
+    updatedAt: '2026-10-31T11:00:00.000Z',
     category: null,
     options: null,
     ...dishOverrides,

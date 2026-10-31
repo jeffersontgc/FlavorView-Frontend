@@ -1,3 +1,4 @@
+import { buildForwardingHeaders } from '@flavorview/utils/forwarded-client';
 import { errorResponse, jsonResponse } from './bff-response';
 import { MAX_PHOTO_BODY_BYTES, MULTIPART_CONTENT_TYPE } from './scan-constants';
 
@@ -77,6 +78,7 @@ export const relayPhoto = async ({ request, apiPhotosUrl, accessToken }: RelayPh
     apiResponse = await fetch(apiPhotosUrl, {
       method: 'POST',
       headers: {
+        ...buildForwardingHeaders(),
         authorization: `Bearer ${accessToken}`,
         'content-type': contentType,
         ...(contentLength === undefined ? {} : { 'content-length': String(contentLength) }),

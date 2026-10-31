@@ -6,7 +6,14 @@ import { CreateDishDocument, RemoveDishDocument, UpdateDishDocument } from '../.
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
 import { setFlash } from '../lib/flash';
-import { buildDishCandidate, readDishFormValues, toDishUpdateArgs } from '../lib/menu/dish-form';
+import {
+  buildDishCandidate,
+  isModelRemovalConfirmed,
+  isRemovingModel,
+  readDishFormValues,
+  toDishUpdateArgs,
+  type DishFormValues,
+} from '../lib/menu/dish-form';
 import { fetchAllDishes } from '../lib/menu/load-studio';
 import { dishErrors, MENU_ERROR_MESSAGES, toMenuActionError } from '../lib/menu/menu-errors';
 import {
@@ -20,7 +27,9 @@ import {
 
 const readDishUuid = (formData: FormData): string => readUuidField(formData, 'uuid', MENU_ERROR_MESSAGES.DISH_NOT_FOUND);
 
-const parseDish = (formData: FormData) => buildDishSchema(FLAVORVIEW_FILES_URL).safeParse(buildDishCandidate(readDishFormValues(formData)));
+const parseDishValues = (values: DishFormValues) => buildDishSchema(FLAVORVIEW_FILES_URL).safeParse(buildDishCandidate(values));
+
+const parseDish = (formData: FormData) => parseDishValues(readDishFormValues(formData));
 
 const create = defineAction({
   accept: 'form',
@@ -47,10 +56,15 @@ const update = defineAction({
   handler: async (formData, context): Promise<StudioActionResult> => {
     await requireOwner(context);
     const uuid = readDishUuid(formData);
-    const parsed = parseDish(formData);
+    const values = readDishFormValues(formData);
+    const parsed = parseDishValues(values);
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    // Emptying the model frees its 3D slot: only with the owner's explicit confirmation (dialog, or checkbox without JS)
+    if (isRemovingModel(values) && !isModelRemovalConfirmed(formData)) {
+      return { ok: false, fieldErrors: { modelGlbUrl: MENU_ERROR_MESSAGES.MODEL_REMOVAL_NEEDS_CONFIRMATION } };
+    }
     try {
-      await apiRequest(UpdateDishDocument, { uuid, args: toDishUpdateArgs(parsed.data) }, context);
+      await apiRequest(UpdateDishDocument, { uuid, args: toDishUpdateArgs(parsed.data, values) }, context);
       setFlash(context.cookies, 'dishSaved');
       return { ok: true, patch: { categoryUuid: parsed.data.categoryUuid, dishUuid: uuid } };
     } catch (error) {

@@ -33,6 +33,9 @@ const requireValue = (name: string): string => {
   return value;
 };
 
+// Shared by the API and the Astro servers so the API trusts the end-user IP they forward
+export const readInternalSecret = (): string => requireValue('FLAVORVIEW_INTERNAL_SECRET');
+
 export type RootCredentials = { email: string; password: string };
 
 export const readRootCredentials = (): RootCredentials => ({

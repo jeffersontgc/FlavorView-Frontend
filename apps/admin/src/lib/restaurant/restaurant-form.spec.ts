@@ -52,22 +52,29 @@ describe('brand form', () => {
 
 describe('readSlugChange (the slug-change confirm rule)', () => {
   it('asks for confirmation when the slug changes', () => {
-    expect(readSlugChange(formWith({ currentSlug: 'la-terraza' }), 'terraza-nueva')).toEqual({ hasChanged: true, isConfirmed: false });
+    expect(readSlugChange(formWith({}), 'terraza-nueva', 'la-terraza')).toEqual({ hasChanged: true, isConfirmed: false });
   });
 
   it('accepts a change confirmed in the dialog or the checkbox', () => {
-    expect(readSlugChange(formWith({ currentSlug: 'la-terraza', confirmSlugChange: 'true' }), 'terraza-nueva')).toEqual({
+    expect(readSlugChange(formWith({ confirmSlugChange: 'true' }), 'terraza-nueva', 'la-terraza')).toEqual({
       hasChanged: true,
       isConfirmed: true,
     });
   });
 
   it('needs no confirmation when the slug stays the same', () => {
-    expect(readSlugChange(formWith({ currentSlug: 'la-terraza' }), 'la-terraza').hasChanged).toBe(false);
+    expect(readSlugChange(formWith({}), 'la-terraza', 'la-terraza').hasChanged).toBe(false);
   });
 
   it('does not take any other value as a confirmation', () => {
-    expect(readSlugChange(formWith({ currentSlug: 'a', confirmSlugChange: 'on' }), 'b').isConfirmed).toBe(false);
+    expect(readSlugChange(formWith({ confirmSlugChange: 'on' }), 'b', 'a').isConfirmed).toBe(false);
+  });
+
+  it('compares with the saved slug, not a posted currentSlug (a stale or forged form cannot skip the confirm)', () => {
+    expect(readSlugChange(formWith({ currentSlug: 'terraza-nueva' }), 'terraza-nueva', 'la-terraza')).toEqual({
+      hasChanged: true,
+      isConfirmed: false,
+    });
   });
 });
 

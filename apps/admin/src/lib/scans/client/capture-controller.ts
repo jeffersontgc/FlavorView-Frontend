@@ -8,7 +8,7 @@ import { attachCamera, requestCameraStream, type CameraHandle, type CameraReques
 import { createHeldBackStore } from './held-back-store';
 import { createScreenWakeLock, enterImmersive, exitImmersive } from './immersive-screen';
 import { listenToOrientation, requestMotionPermission } from './motion-sensor';
-import { grabPhoto, startFrameSampler } from './photo-capture';
+import { createPhotoGrabber, startFrameSampler } from './photo-capture';
 import { isLandscape, watchLandscape } from './scan-device';
 
 // Runs the capture state machine (capture-session) against the real world: camera, motion sensor, IndexedDB,
@@ -72,6 +72,7 @@ export const createCaptureController = (
   const listeners = new Set<(session: CaptureSession) => void>();
   const uploadListeners = new Set<(event: UploadQueueEvent) => void>();
   const wakeLock = createScreenWakeLock();
+  const photoGrabber = createPhotoGrabber();
   const { scanUuid } = initialSession;
 
   const isCapturing = (): boolean => ACTIVE_STATUSES.includes(session.status);
@@ -88,6 +89,7 @@ export const createCaptureController = (
     stopOrientation = null;
     camera?.stop();
     camera = null;
+    photoGrabber.release();
     wakeLock.release();
     exitImmersive();
   };
@@ -96,7 +98,7 @@ export const createCaptureController = (
 
   const capturePhoto = async (photo: CapturedPhoto): Promise<void> => {
     try {
-      const grabbed = await grabPhoto(hooks.video);
+      const grabbed = await photoGrabber.grab(hooks.video);
       if (evaluateQuality(grabbed.metrics).hint === 'blurry') return dispatch({ type: 'photo_discarded', index: photo.index, reason: 'blurry' });
       await store.putPhoto({ scanUuid, ...photo, blob: grabbed.blob, createdAt: photo.capturedAtMs });
       // Undone while it was being saved: the delete already ran, so it is removed again here

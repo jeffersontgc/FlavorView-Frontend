@@ -40,11 +40,12 @@ describe('dish form → schema', () => {
   });
 
   it('clears emptied optional fields on update with null', () => {
-    expect(toDishUpdateArgs({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 1, isAvailable: true })).toMatchObject({
+    const values = { ...buildEmptyDishValues(CATEGORY_UUID), originalModelGlbUrl: 'https://cdn.example.com/a.glb' };
+
+    expect(toDishUpdateArgs({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 1, isAvailable: true }, values)).toMatchObject({
       description: null,
       imageUrl: null,
       modelGlbUrl: null,
-      modelUsdzUrl: null,
     });
   });
 });

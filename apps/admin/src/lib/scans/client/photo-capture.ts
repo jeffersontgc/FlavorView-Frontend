@@ -30,6 +30,27 @@ const createContext = (size: Size, willReadFrequently = false): CanvasRenderingC
   return context;
 };
 
+// iOS Safari counts every canvas backing store against a fixed budget and frees them late: a canvas is
+// reused for the whole session (resized only when the size changes) and shrunk to 0x0 when released
+const resizeOrCreate = (
+  context: CanvasRenderingContext2D | null,
+  size: Size,
+  willReadFrequently = false,
+): CanvasRenderingContext2D => {
+  if (!context) return createContext(size, willReadFrequently);
+  if (context.canvas.width !== size.width || context.canvas.height !== size.height) {
+    context.canvas.width = size.width;
+    context.canvas.height = size.height;
+  }
+  return context;
+};
+
+const releaseCanvas = (context: CanvasRenderingContext2D | null): void => {
+  if (!context) return;
+  context.canvas.width = 0;
+  context.canvas.height = 0;
+};
+
 const readMetrics = (source: CanvasImageSource, context: CanvasRenderingContext2D): FrameMetrics => {
   const { width, height } = context.canvas;
   context.drawImage(source, 0, 0, width, height);
@@ -49,13 +70,35 @@ const encodeWithinLimit = async (canvas: HTMLCanvasElement): Promise<Blob> => {
   return blob;
 };
 
-// The exact pixels stored are also checked: a shot taken mid-movement is caught here even when the
-// preview frame before it was sharp
-export const grabPhoto = async (video: HTMLVideoElement): Promise<GrabbedPhoto> => {
-  const photoContext = createContext(getPhotoSize(video.videoWidth, video.videoHeight));
-  photoContext.drawImage(video, 0, 0, photoContext.canvas.width, photoContext.canvas.height);
-  const metrics = readMetrics(photoContext.canvas, createContext(getAnalysisSize(photoContext.canvas.width, photoContext.canvas.height), true));
-  return { blob: await encodeWithinLimit(photoContext.canvas), metrics };
+export type PhotoGrabber = {
+  // The exact pixels stored are also checked: a shot taken mid-movement is caught here even when the
+  // preview frame before it was sharp
+  grab: (video: HTMLVideoElement) => Promise<GrabbedPhoto>;
+  // Shrinks both canvases to 0x0 and drops them; the next grab creates them again
+  release: () => void;
+};
+
+// One photo canvas and one analysis canvas for the whole capture session
+export const createPhotoGrabber = (): PhotoGrabber => {
+  let photoContext: CanvasRenderingContext2D | null = null;
+  let analysisContext: CanvasRenderingContext2D | null = null;
+
+  return {
+    grab: async (video) => {
+      photoContext = resizeOrCreate(photoContext, getPhotoSize(video.videoWidth, video.videoHeight));
+      const { canvas } = photoContext;
+      photoContext.drawImage(video, 0, 0, canvas.width, canvas.height);
+      analysisContext = resizeOrCreate(analysisContext, getAnalysisSize(canvas.width, canvas.height), true);
+      const metrics = readMetrics(canvas, analysisContext);
+      return { blob: await encodeWithinLimit(canvas), metrics };
+    },
+    release: () => {
+      releaseCanvas(photoContext);
+      releaseCanvas(analysisContext);
+      photoContext = null;
+      analysisContext = null;
+    },
+  };
 };
 
 const HAVE_CURRENT_DATA = 2;
@@ -69,7 +112,7 @@ export const startFrameSampler = (video: HTMLVideoElement, onMetrics: (metrics: 
 
   const getContext = (): CanvasRenderingContext2D => {
     const size = getAnalysisSize(video.videoWidth, video.videoHeight);
-    if (!context || context.canvas.width !== size.width || context.canvas.height !== size.height) context = createContext(size, true);
+    context = resizeOrCreate(context, size, true);
     return context;
   };
 
@@ -85,5 +128,7 @@ export const startFrameSampler = (video: HTMLVideoElement, onMetrics: (metrics: 
   return () => {
     isRunning = false;
     cancelAnimationFrame(frameId);
+    releaseCanvas(context);
+    context = null;
   };
 };

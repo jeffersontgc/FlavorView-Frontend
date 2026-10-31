@@ -25,6 +25,21 @@ describe('isSameOriginRequest', () => {
     expect(isSameOriginRequest(requestWith({ 'sec-fetch-site': 'cross-site' }, 'GET'), URL_ON_ADMIN, { isMutation: false })).toBe(false);
   });
 
+  it('accepts the configured public origin behind a proxy (the request URL is the internal one)', () => {
+    const internalUrl = new URL('/api/scans/x/photos', 'http://127.0.0.1:4324');
+    const fromBrowser = requestWith({ origin: 'https://admin.flavorview.app' });
+
+    expect(isSameOriginRequest(fromBrowser, internalUrl, { isMutation: true, publicOrigin: 'https://admin.flavorview.app' })).toBe(true);
+    // Without the setting the same request is refused: this is the bug the setting fixes
+    expect(isSameOriginRequest(fromBrowser, internalUrl, { isMutation: true })).toBe(false);
+  });
+
+  it('rejects the internal origin once a public origin is configured', () => {
+    expect(
+      isSameOriginRequest(requestWith({ origin: ORIGIN }), URL_ON_ADMIN, { isMutation: true, publicOrigin: 'https://admin.flavorview.app/' }),
+    ).toBe(false);
+  });
+
   it('rejects a GET that states a foreign origin', () => {
     expect(isSameOriginRequest(requestWith({ origin: 'https://evil.example' }, 'GET'), URL_ON_ADMIN, { isMutation: false })).toBe(false);
   });

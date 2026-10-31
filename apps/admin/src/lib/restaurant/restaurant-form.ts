@@ -134,8 +134,9 @@ const SLUG_CHANGE_CONFIRMED_VALUE = 'true';
 export type SlugChange = { hasChanged: boolean; isConfirmed: boolean };
 
 // Changing the slug breaks the printed QR codes: a change needs the owner's explicit confirmation
-// (the dialog, or the checkbox without JS). Keeping the same slug needs none
-export const readSlugChange = (formData: FormData, validatedSlug: string): SlugChange => ({
-  hasChanged: validatedSlug !== readFormText(formData, 'currentSlug'),
+// (the dialog, or the checkbox without JS). Keeping the same slug needs none. The comparison is against the
+// slug saved on the server, never one the form posts
+export const readSlugChange = (formData: FormData, validatedSlug: string, savedSlug: string): SlugChange => ({
+  hasChanged: validatedSlug !== savedSlug,
   isConfirmed: readFormText(formData, 'confirmSlugChange') === SLUG_CHANGE_CONFIRMED_VALUE,
 });

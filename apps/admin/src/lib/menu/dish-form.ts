@@ -14,6 +14,11 @@ export type DishFormValues = {
   modelGlbUrl: string;
   modelUsdzUrl: string;
   isAvailable: boolean;
+  // Edit only, hidden: the model the form was rendered with and the dish version, so an untouched model
+  // is not sent (a scan applied meanwhile survives) and a dish changed meanwhile is not overwritten
+  originalModelGlbUrl: string;
+  originalModelUsdzUrl: string;
+  expectedUpdatedAt: string;
 };
 
 // Visual order of the form: the first one with an error receives the focus
@@ -41,9 +46,22 @@ export const DISH_FIELD_IDS = {
   modelUsdzUrl: 'dish-model-usdz',
   isAvailable: 'dish-available',
   slug: 'dish-slug',
+  confirmModelRemoval: 'dish-confirm-model-removal',
 } as const;
 
-export const buildEmptyDishValues =(categoryUuid: string): DishFormValues => ({
+// Hidden fields of the edit form (not shown, not validated by the dish schema)
+export const DISH_HIDDEN_FIELDS = {
+  originalModelGlbUrl: 'originalModelGlbUrl',
+  originalModelUsdzUrl: 'originalModelUsdzUrl',
+  expectedUpdatedAt: 'expectedUpdatedAt',
+  confirmModelRemoval: 'confirmModelRemoval',
+} as const;
+
+export const MODEL_REMOVAL_CONFIRMED_VALUE = 'true';
+
+export const MODEL_REMOVAL_DIALOG_ID = 'dish-model-removal-dialog';
+
+export const buildEmptyDishValues = (categoryUuid: string): DishFormValues => ({
   categoryUuid,
   name: '',
   slug: '',
@@ -53,6 +71,9 @@ export const buildEmptyDishValues =(categoryUuid: string): DishFormValues => ({
   modelGlbUrl: '',
   modelUsdzUrl: '',
   isAvailable: true,
+  originalModelGlbUrl: '',
+  originalModelUsdzUrl: '',
+  expectedUpdatedAt: '',
 });
 
 export const readDishFormValues = (formData: FormData): DishFormValues => ({
@@ -65,6 +86,9 @@ export const readDishFormValues = (formData: FormData): DishFormValues => ({
   modelGlbUrl: readFormText(formData, 'modelGlbUrl'),
   modelUsdzUrl: readFormText(formData, 'modelUsdzUrl'),
   isAvailable: readSwitch(formData, 'isAvailable'),
+  originalModelGlbUrl: readFormText(formData, DISH_HIDDEN_FIELDS.originalModelGlbUrl),
+  originalModelUsdzUrl: readFormText(formData, DISH_HIDDEN_FIELDS.originalModelUsdzUrl),
+  expectedUpdatedAt: readFormText(formData, DISH_HIDDEN_FIELDS.expectedUpdatedAt),
 });
 
 export const toDishFormValues = (dish: DishDetail): DishFormValues => ({
@@ -77,6 +101,9 @@ export const toDishFormValues = (dish: DishDetail): DishFormValues => ({
   modelGlbUrl: dish.modelGlbUrl ?? '',
   modelUsdzUrl: dish.modelUsdzUrl ?? '',
   isAvailable: dish.isAvailable,
+  originalModelGlbUrl: dish.modelGlbUrl ?? '',
+  originalModelUsdzUrl: dish.modelUsdzUrl ?? '',
+  expectedUpdatedAt: String(dish.updatedAt),
 });
 
 export const buildDishCandidate = (values: DishFormValues) => ({
@@ -91,11 +118,39 @@ export const buildDishCandidate = (values: DishFormValues) => ({
   isAvailable: values.isAvailable,
 });
 
-// Emptied optional fields are sent as null so they are cleared; the slug can only be changed, not cleared
-export const toDishUpdateArgs = (data: DishData) => ({
-  ...data,
-  description: data.description ?? null,
-  imageUrl: data.imageUrl ?? null,
-  modelGlbUrl: data.modelGlbUrl ?? null,
-  modelUsdzUrl: data.modelUsdzUrl ?? null,
-});
+const trimToNull = (url: string | undefined): string | null => url?.trim() || null;
+
+// A model field the owner left as it was rendered is not sent at all: the API keeps what it has now
+const pickChangedModelUrl = <TField extends 'modelGlbUrl' | 'modelUsdzUrl'>(
+  field: TField,
+  submitted: string | undefined,
+  original: string,
+): Partial<Record<TField, string | null>> => {
+  const next = trimToNull(submitted);
+  return next === trimToNull(original) ? {} : ({ [field]: next } as Record<TField, string | null>);
+};
+
+// The owner emptied both model fields of a dish that had a model: its 3D slot is about to be freed
+export const isRemovingModel = (values: DishFormValues): boolean =>
+  Boolean(trimToNull(values.originalModelGlbUrl) || trimToNull(values.originalModelUsdzUrl)) &&
+  !trimToNull(values.modelGlbUrl) &&
+  !trimToNull(values.modelUsdzUrl);
+
+export const isModelRemovalConfirmed = (formData: FormData): boolean =>
+  readFormText(formData, DISH_HIDDEN_FIELDS.confirmModelRemoval) === MODEL_REMOVAL_CONFIRMED_VALUE;
+
+/**
+ * Emptied optional fields are sent as null so they are cleared; the slug can only be changed, not cleared.
+ * The model URLs go only when the owner changed them, and the version the form started from goes along
+ */
+export const toDishUpdateArgs = (data: DishData, values: DishFormValues) => {
+  const { modelGlbUrl, modelUsdzUrl, ...rest } = data;
+  return {
+    ...rest,
+    description: data.description ?? null,
+    imageUrl: data.imageUrl ?? null,
+    ...pickChangedModelUrl('modelGlbUrl', modelGlbUrl, values.originalModelGlbUrl),
+    ...pickChangedModelUrl('modelUsdzUrl', modelUsdzUrl, values.originalModelUsdzUrl),
+    ...(values.expectedUpdatedAt ? { expectedUpdatedAt: values.expectedUpdatedAt } : {}),
+  };
+};

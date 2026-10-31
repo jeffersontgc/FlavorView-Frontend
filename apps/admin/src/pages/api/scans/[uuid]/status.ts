@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { PUBLIC_ORIGIN } from 'astro:env/server';
 import { validate as isUuid } from 'uuid';
 import { ApiError } from '@flavorview/utils/api-error';
 import { MyDishScanDocument } from '../../../../../graphql/generated/graphql';
@@ -21,7 +22,7 @@ const toErrorStatus = (error: unknown): number =>
 
 // Slim view of the owner's scan for polling; another owner's scan is a 404 like an unknown one
 export const GET: APIRoute = async ({ request, params, cookies, url }) => {
-  if (!isSameOriginRequest(request, url, { isMutation: false })) return errorResponse(403);
+  if (!isSameOriginRequest(request, url, { isMutation: false, publicOrigin: PUBLIC_ORIGIN })) return errorResponse(403);
   const { uuid } = params;
   if (!uuid || !isUuid(uuid)) return errorResponse(404);
   try {

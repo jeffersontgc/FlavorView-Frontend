@@ -23,7 +23,7 @@ import {
 } from './support/paths';
 import { findFreePort, isHttpOk, runCommand, startNodeServer, waitUntilReady } from './support/processes';
 import { readRuntimeStateIfAny, writeRuntimeState, type RuntimeState } from './support/runtime';
-import { getE2eDatabaseName, readRootCredentials } from './support/web-be-env';
+import { getE2eDatabaseName, readInternalSecret, readRootCredentials } from './support/web-be-env';
 
 // Builds and boots everything the suite needs, on free ports and against its own database:
 // - web-be: `yarn build`, migrations + seed on <POSTGRES_DB>_e2e, then `node --env-file .env dist/main.js`
@@ -156,7 +156,11 @@ const globalSetup = async (): Promise<void> => {
     state.pids.push(api.pid ?? 0);
     writeRuntimeState(state);
 
-    const astroEnv = { FLAVORVIEW_API_URL: state.graphqlUrl, FLAVORVIEW_FILES_URL: state.filesUrl };
+    const astroEnv = {
+      FLAVORVIEW_API_URL: state.graphqlUrl,
+      FLAVORVIEW_FILES_URL: state.filesUrl,
+      FLAVORVIEW_INTERNAL_SECRET: readInternalSecret(),
+    };
     const admin = startAstro(ADMIN_SERVER_ENTRY, adminPort, astroEnv, 'admin.log');
     const consoleApp = startAstro(CONSOLE_SERVER_ENTRY, consolePort, astroEnv, 'console.log');
     state.pids.push(admin.pid ?? 0, consoleApp.pid ?? 0);

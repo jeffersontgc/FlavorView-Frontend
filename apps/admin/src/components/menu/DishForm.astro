@@ -1,6 +1,7 @@
 ---
 import Alert from '@flavorview/ui/Alert.astro';
 import Button from '@flavorview/ui/Button.astro';
+import ConfirmDialog from '@flavorview/ui/ConfirmDialog.astro';
 import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
 import FormField from '@flavorview/ui/FormField.astro';
 import Icon from '@flavorview/ui/Icon.astro';
@@ -11,7 +12,14 @@ import Textarea from '@flavorview/ui/Textarea.astro';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
 import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
 import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
-import { DISH_FIELD_IDS, DISH_FIELD_ORDER, type DishFormValues } from '../../lib/menu/dish-form';
+import {
+  DISH_FIELD_IDS,
+  DISH_FIELD_ORDER,
+  DISH_HIDDEN_FIELDS,
+  MODEL_REMOVAL_CONFIRMED_VALUE,
+  MODEL_REMOVAL_DIALOG_ID,
+  type DishFormValues,
+} from '../../lib/menu/dish-form';
 import { SWITCH_ON_VALUE } from '../../lib/menu/form-values';
 import {
   formatTypedConversion,
@@ -40,10 +48,28 @@ const mainSymbol = getCurrencySymbol(currency.currency);
 const secondaryCurrency = getSecondaryCurrency(currency);
 const hasImagePreview = isHttpsUrl(values.imageUrl);
 const availabilityHelpId = `${ids.isAvailable}-help`;
+// Emptying the model of a dish that has one frees its 3D slot: the owner confirms it first
+const hasSavedModel = Boolean(dishUuid && (values.originalModelGlbUrl || values.originalModelUsdzUrl));
 ---
 
-<form method="POST" action={action} novalidate class="space-y-4 px-3.5 pt-4 pb-5">
+<form
+  method="POST"
+  action={action}
+  novalidate
+  data-dish-form
+  data-model-removal-dialog={hasSavedModel ? MODEL_REMOVAL_DIALOG_ID : undefined}
+  class="space-y-4 px-3.5 pt-4 pb-5"
+>
   {dishUuid && <input type="hidden" name="uuid" value={dishUuid} />}
+  {
+    dishUuid && (
+      <>
+        <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelGlbUrl} value={values.originalModelGlbUrl} />
+        <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelUsdzUrl} value={values.originalModelUsdzUrl} />
+        <input type="hidden" name={DISH_HIDDEN_FIELDS.expectedUpdatedAt} value={values.expectedUpdatedAt} />
+      </>
+    )
+  }
   {alertMessage && <Alert>{alertMessage}</Alert>}
 
   <FormField id={ids.name} label="Nombre" required error={errors.name}>
@@ -169,6 +195,22 @@ const availabilityHelpId = `${ids.isAvailable}-help`;
         autofocus={focusField === 'modelUsdzUrl'}
       />
     </FormField>
+    {
+      hasSavedModel && (
+        <noscript>
+          <label for={ids.confirmModelRemoval} class="flex min-h-11 items-center gap-3 text-sm text-foreground">
+            <input
+              id={ids.confirmModelRemoval}
+              type="checkbox"
+              name={DISH_HIDDEN_FIELDS.confirmModelRemoval}
+              value={MODEL_REMOVAL_CONFIRMED_VALUE}
+              class="size-5"
+            />
+            Si vacío los dos archivos, entiendo que se quitará el modelo 3D y se liberará su cupo
+          </label>
+        </noscript>
+      )
+    }
   </fieldset>
 
   <div class={SWITCH_ROW_CLASSES}>
@@ -216,8 +258,24 @@ const availabilityHelpId = `${ids.isAvailable}-help`;
   <Button type="submit" class="w-full">{submitLabel}</Button>
 </form>
 
+{
+  hasSavedModel && (
+    <ConfirmDialog
+      id={MODEL_REMOVAL_DIALOG_ID}
+      showTrigger={false}
+      triggerLabel={submitLabel}
+      title="¿Quitar el modelo 3D?"
+      message="Se quitará el modelo 3D y se liberará su cupo. Tus clientes ya no verán este plato en 3D."
+      confirmLabel="Sí, quitar el modelo"
+      formAction={action}
+    />
+  )
+}
+
 <script>
+  import { initModelRemovalConfirmations } from '../../lib/menu/client/model-removal-confirm';
   import { initPriceConversion } from '../../lib/menu/client/price-conversion';
 
   initPriceConversion();
+  initModelRemovalConfirmations();
 </script>

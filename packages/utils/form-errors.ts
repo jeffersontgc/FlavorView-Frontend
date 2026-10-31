@@ -12,6 +12,8 @@ type IssueLike = { path: readonly PropertyKey[]; message: string };
 type ApiErrorMapperConfig = {
   // API messages of conflicts that belong to one field, keyed by the exact message the API answers with
   fieldErrors: Record<string, ApiFieldError>;
+  // API messages of conflicts that are not about one field, keyed the same way, with the alert to show
+  alertMessages?: Record<string, string>;
   notFoundMessage: string;
   saveFailedMessage: string;
 };
@@ -23,10 +25,17 @@ export type ApiErrorMapper = {
 
 // Anything that does not map to a field is a generic alert: raw API messages could leak internals,
 // only an unreachable API has a message safe to show
-export const createApiErrorMapper = ({ fieldErrors, notFoundMessage, saveFailedMessage }: ApiErrorMapperConfig): ApiErrorMapper => {
+export const createApiErrorMapper = ({
+  fieldErrors,
+  alertMessages = {},
+  notFoundMessage,
+  saveFailedMessage,
+}: ApiErrorMapperConfig): ApiErrorMapper => {
   const mapApiErrorToField = (error: ApiError): { field?: string; message: string } => {
     const mapped = Object.hasOwn(fieldErrors, error.message) ? fieldErrors[error.message] : undefined;
     if (mapped) return mapped;
+    const alertMessage = Object.hasOwn(alertMessages, error.message) ? alertMessages[error.message] : undefined;
+    if (alertMessage) return { message: alertMessage };
     if (error.code === 'NOT_FOUND') return { message: notFoundMessage };
     if (error.code === 'NETWORK_ERROR') return { message: error.message };
     return { message: saveFailedMessage };

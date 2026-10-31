@@ -1,6 +1,7 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { print } from 'graphql';
 import { ApiError, toApiErrorCode } from './api-error';
+import { buildForwardingHeaders } from './forwarded-client';
 import { NETWORK_ERROR_MESSAGE, UNEXPECTED_ERROR_MESSAGE } from './constans';
 
 export type GraphQLResponse<TResult> = { data: TResult; setCookies: string[] };
@@ -14,6 +15,7 @@ type GraphQLPayload<TResult> = {
 
 const buildHeaders = ({ accessToken, cookieHeader }: RequestOptions): Record<string, string> => ({
   'content-type': 'application/json',
+  ...buildForwardingHeaders(),
   ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
   ...(cookieHeader ? { cookie: cookieHeader } : {}),
 });

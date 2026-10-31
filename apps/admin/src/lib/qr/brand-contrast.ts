@@ -8,7 +8,9 @@ const SRGB_THRESHOLD = 0.03928;
 const LUMINANCE_WEIGHTS = { red: 0.2126, green: 0.7152, blue: 0.0722 } as const;
 const WHITE_LUMINANCE = 1;
 const LUMINANCE_OFFSET = 0.05;
-const RATIO_DECIMALS = 1;
+// Two decimals, cut (never rounded up): 4.48 must not read as the 4.5 threshold
+const RATIO_DECIMALS = 2;
+const RATIO_SCALE = 10 ** RATIO_DECIMALS;
 
 export type BrandContrast = {
   kind: 'default' | 'invalid' | 'ok' | 'low';
@@ -39,12 +41,15 @@ const getRelativeLuminance = (hexColor: string): number =>
 export const getContrastRatioWithWhite = (hexColor: string): number =>
   (WHITE_LUMINANCE + LUMINANCE_OFFSET) / (getRelativeLuminance(hexColor) + LUMINANCE_OFFSET);
 
+export const formatContrastRatio = (ratio: number): string => (Math.floor(ratio * RATIO_SCALE) / RATIO_SCALE).toFixed(RATIO_DECIMALS);
+
+// Pass/fail compares the unrounded ratio; the label only shows it
 export const describeBrandContrast = (typedColor: string): BrandContrast => {
   const color = typedColor.trim();
   if (color === '') return { kind: 'default', message: BRAND_CONTRAST_MESSAGES.DEFAULT };
   if (!isBrandColor(color)) return { kind: 'invalid', message: BRAND_CONTRAST_MESSAGES.INVALID };
   const ratio = getContrastRatioWithWhite(color);
-  const label = ratio.toFixed(RATIO_DECIMALS);
+  const label = formatContrastRatio(ratio);
   return ratio >= MIN_CONTRAST_RATIO
     ? { kind: 'ok', message: `${BRAND_CONTRAST_MESSAGES.OK} (${label}:1)` }
     : { kind: 'low', message: `${BRAND_CONTRAST_MESSAGES.LOW} (${label}:1)` };

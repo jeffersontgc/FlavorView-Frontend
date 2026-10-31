@@ -1,11 +1,13 @@
+import { FLAVORVIEW_INTERNAL_SECRET } from 'astro:env/server';
 import { defineMiddleware } from 'astro:middleware';
+import { buildForwardedClient, runForClient } from '@flavorview/utils/forwarded-client';
 import { createAuthMiddleware } from '@flavorview/auth/auth-middleware';
 import { CONSOLE_TITLE } from './lib/auth/constants';
 import { resolveRequestSession } from './lib/auth/resolve-request-session';
 import { readSessionTokens } from './lib/auth/session-cookies';
 import { consumeFlash } from './lib/flash';
 
-export const onRequest = defineMiddleware(
+const authMiddleware = defineMiddleware(
   createAuthMiddleware({
     resolveRequestSession,
     readSessionTokens,
@@ -16,4 +18,9 @@ export const onRequest = defineMiddleware(
       if (context.request.method === 'GET') context.locals.flash = consumeFlash(context.cookies);
     },
   }),
+);
+
+// Every API call made for this request (session check, page data, actions) carries the user's IP
+export const onRequest = defineMiddleware((context, next) =>
+  runForClient(buildForwardedClient(() => context.clientAddress, FLAVORVIEW_INTERNAL_SECRET), () => authMiddleware(context, next)),
 );
