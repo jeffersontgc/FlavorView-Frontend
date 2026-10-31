@@ -44,6 +44,9 @@ export default defineConfig({
   image: {
     endpoint: { route: '/_image', entrypoint: './src/lib/menu/images/image-endpoint.ts' },
     remotePatterns: [{ protocol: 'https' }, { protocol: 'http', hostname: 'localhost' }, { protocol: 'http', hostname: '127.0.0.1' }],
+    // AVIF effort 2: about 4x faster than the default 4 for the same size (a 1280 px cover in ~0.1 s); the pixel cap
+    // refuses decompression bombs (a 48 MP phone photo still fits)
+    service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 2 }, limitInputPixels: 60_000_000 } },
   },
   vite: {
     plugins: [tailwindcss()],

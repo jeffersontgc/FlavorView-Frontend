@@ -3,6 +3,7 @@ import { isLocalService } from 'astro/assets';
 import { getConfiguredImageService, imageConfig } from 'astro:assets';
 import {
   IMAGE_FALLBACK_CACHE_CONTROL,
+  MAX_CONCURRENT_IMAGE_TRANSFORMS,
   MAX_SOURCE_IMAGE_BYTES,
   MAX_SOURCE_IMAGE_REDIRECTS,
   RESIZED_IMAGE_CACHE_BYTES,
@@ -17,6 +18,7 @@ import { getImageSigningKey, getStorageBaseUrl } from './image-env';
 import { fetchImageSafely, type ImageFetchResult } from './image-fetch';
 import { isSignedImageQuery } from './image-signature';
 import { classifyImageSource } from './image-source-policy';
+import { createTaskLimiter } from './task-limiter';
 
 // The image endpoint (`/_image`, set as image.endpoint in astro.config): Astro's own one plus what owner-provided URLs
 // need. It only serves URLs a menu page signed, downloads them through the SSRF-safe fetch, resizes them with the
@@ -58,6 +60,9 @@ const transformConfig = {
   service: 'runtime' in imageConfig.service ? imageConfig.service.runtime : imageConfig.service,
 };
 
+// sharp shares the libuv thread pool with the static files: a burst of resizes must leave room for them
+const limitTransforms = createTaskLimiter(MAX_CONCURRENT_IMAGE_TRANSFORMS);
+
 const toMediaType = (format: string): string => MEDIA_TYPE_BY_FORMAT[format] ?? `image/${format}`;
 
 const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -77,7 +82,9 @@ const resizeImage = async (url: URL, src: string, logger: AstroRuntimeLogger): P
   const source = await sourceImages.getOrCreate(src, () => fetchImageSafely(src, getStorageBaseUrl(), FETCH_LIMITS));
   if (source.kind === 'error') return { kind: 'fallback', reason: `download ${source.reason}` };
   try {
-    const { data, format } = await service.transform(new Uint8Array(source.bytes), transform, transformConfig, logger);
+    const { data, format } = await limitTransforms(() =>
+      service.transform(new Uint8Array(source.bytes), transform, transformConfig, logger),
+    );
     return { kind: 'image', data, contentType: toMediaType(format) };
   } catch (error) {
     return { kind: 'fallback', reason: `processing failed: ${describeError(error)}` };

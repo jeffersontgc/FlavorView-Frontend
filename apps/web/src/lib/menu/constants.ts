@@ -64,6 +64,8 @@ export const MENU_IMAGE_FORMATS = ['avif', 'webp'] as const;
 export const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
 export const SOURCE_IMAGE_TIMEOUT_MS = 10_000;
 export const MAX_SOURCE_IMAGE_REDIRECTS = 3;
+// Resizes at once: Node's libuv pool has 4 threads by default, and the static files need the rest
+export const MAX_CONCURRENT_IMAGE_TRANSFORMS = 2;
 export const SOURCE_IMAGE_CACHE_BYTES = 96 * 1024 * 1024;
 export const SOURCE_IMAGE_CACHE_TTL_MS = 10 * 60 * 1000;
 export const RESIZED_IMAGE_CACHE_BYTES = 64 * 1024 * 1024;
