@@ -36,6 +36,11 @@
   /* Not in the palette: a soft tone for warning alerts and badges, derived from warning */
   --color-warning-soft: #f7ecd6;
 
+  /* Scan camera (screen 4A): good / needs-attention signals, legible over any video */
+  --color-cam-ok: #4ade80;
+  --color-cam-ok-ink: #06240f;
+  --color-cam-warn: #fbbf24;
+
   /* Radii of the mockup (10–14px) */
   --radius-lg: 0.625rem;
   --radius-xl: 0.75rem;

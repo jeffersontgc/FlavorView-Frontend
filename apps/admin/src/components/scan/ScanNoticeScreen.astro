@@ -1,0 +1,35 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import type { IconName } from '@flavorview/ui/icon-registry';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import ScanAppBar from './ScanAppBar.astro';
+import { SCAN_BODY_CLASSES, SCAN_BUTTON_CLASSES, SCAN_SCREEN_CLASSES } from './scan.styles';
+
+interface Props {
+  appBarTitle: string;
+  title: string;
+  message: string;
+  backHref: string;
+  backLabel?: string;
+  icon?: IconName;
+}
+
+// A scan page that cannot start: AR inactive, a limit reached, a missing dish or a load error
+const { appBarTitle, title, message, backHref, backLabel = SCAN_COPY.permissions.back, icon = 'scan-line' } = Astro.props;
+---
+
+<section aria-labelledby="scan-notice-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={appBarTitle} titleId="scan-notice-bar" backHref={backHref} backLabel={backLabel} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class="grid justify-items-center gap-3 pt-8 text-center">
+      <span class="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary">
+        <Icon name={icon} size={26} />
+      </span>
+      <h2 id="scan-notice-title" class="text-lg font-bold">{title}</h2>
+      <p class="max-w-[36ch] text-muted">{message}</p>
+    </div>
+    <LinkButton href={backHref} class={SCAN_BUTTON_CLASSES}>{backLabel}</LinkButton>
+    <slot />
+  </div>
+</section>

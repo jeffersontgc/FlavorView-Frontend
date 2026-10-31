@@ -14,6 +14,7 @@ export const RESTAURANT_LIMITS = {
   PASSWORD_MIN: 12,
   PASSWORD_MAX: 72,
   EXCHANGE_RATE_MAX: 99_999_999.9999,
+  AR_DISHES_LIMIT_MAX: 500,
 } as const;
 
 export const RESTAURANT_SCHEMA_MESSAGES = {
@@ -33,6 +34,7 @@ export const RESTAURANT_SCHEMA_MESSAGES = {
   EXCHANGE_RATE_NOT_POSITIVE: 'La tasa debe ser mayor que 0',
   EXCHANGE_RATE_TOO_HIGH: 'La tasa es demasiado alta',
   EXCHANGE_RATE_DECIMALS: 'Usa como máximo 4 decimales',
+  AR_DISHES_LIMIT_INVALID: `Ingresa un entero entre 0 y ${RESTAURANT_LIMITS.AR_DISHES_LIMIT_MAX}`,
   BRAND_COLOR_INVALID: 'Usa un color como #B4441F',
   PERSON_NAME_TOO_LONG: `Máximo ${RESTAURANT_LIMITS.PERSON_NAME_MAX} caracteres`,
   EMAIL_INVALID: 'Ingresa un correo válido',
@@ -72,6 +74,12 @@ const exchangeRateSchema = z
   .max(RESTAURANT_LIMITS.EXCHANGE_RATE_MAX, { error: MESSAGES.EXCHANGE_RATE_TOO_HIGH })
   .refine((rate) => EXCHANGE_RATE_PATTERN.test(String(rate)), { error: MESSAGES.EXCHANGE_RATE_DECIMALS });
 
+const arDishesLimitSchema = z
+  .number({ error: MESSAGES.AR_DISHES_LIMIT_INVALID })
+  .int({ error: MESSAGES.AR_DISHES_LIMIT_INVALID })
+  .min(0, { error: MESSAGES.AR_DISHES_LIMIT_INVALID })
+  .max(RESTAURANT_LIMITS.AR_DISHES_LIMIT_MAX, { error: MESSAGES.AR_DISHES_LIMIT_INVALID });
+
 const slugSchema = z
   .string()
   .trim()
@@ -95,6 +103,9 @@ const restaurantFieldsObject = z.object({
       error: MESSAGES.SUPPORTED_CURRENCIES_DUPLICATED,
     }),
   exchangeRate: exchangeRateSchema,
+  // 3D (AR) dishes access: only root edits it, so the owner schemas below never pick it
+  arDishesActive: z.boolean().default(false),
+  arDishesLimit: arDishesLimitSchema.default(0),
 });
 
 type CurrencyFields = { currency?: (typeof CURRENCIES)[number]; supportedCurrencies?: (typeof CURRENCIES)[number][] };

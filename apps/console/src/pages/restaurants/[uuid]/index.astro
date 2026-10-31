@@ -40,7 +40,10 @@ if (result.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
 const found = result.kind === 'found' ? result : undefined;
 const restaurant = found?.restaurant;
 const state = restaurant ? getRestaurantStateLabel(restaurant) : undefined;
-const facts = restaurant ? buildRestaurantFacts(restaurant, buildMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug)) : [];
+const facts =
+  restaurant && found
+    ? buildRestaurantFacts(restaurant, buildMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug), found.summary.arDishesUsedCount)
+    : [];
 const summaryCards = found ? buildSummaryCards(found.summary) : [];
 const title = restaurant?.name ?? (result.kind === 'not-found' ? RESTAURANTS_MESSAGES.NOT_FOUND : 'Restaurante');
 ---

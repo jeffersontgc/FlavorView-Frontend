@@ -1,0 +1,43 @@
+---
+import { SCAN_FLOW_DATA_ID, serializeBootstrap, type ScanFlowBootstrap } from '../../lib/scans/scan-flow-plan';
+import CameraView from './CameraView.astro';
+import DesktopView from './DesktopView.astro';
+import HowToMoveView from './HowToMoveView.astro';
+import PermissionView from './PermissionView.astro';
+import PrepareView from './PrepareView.astro';
+import ProcessingView from './ProcessingView.astro';
+import ResultView from './ResultView.astro';
+import ResumeView from './ResumeView.astro';
+import ReviewView from './ReviewView.astro';
+import StatusViews from './StatusViews.astro';
+
+interface Props {
+  bootstrap: ScanFlowBootstrap;
+  // Absolute URL of this page, for the desktop QR
+  scanUrl: string;
+}
+
+// Steps 2 → 7 of the scan as client views of one page: the script shows one at a time
+const { bootstrap, scanUrl } = Astro.props;
+const { backHref, dishName } = bootstrap;
+---
+
+<div data-scan-flow>
+  <StatusViews backHref={backHref} dishName={dishName} />
+  <PrepareView backHref={backHref} />
+  <HowToMoveView />
+  <CameraView />
+  <PermissionView backHref={backHref} />
+  <ResumeView backHref={backHref} />
+  <ReviewView backHref={backHref} />
+  <ProcessingView backHref={backHref} />
+  <ResultView backHref={backHref} dishName={dishName} />
+  <DesktopView backHref={backHref} dishName={dishName} scanUrl={scanUrl} />
+</div>
+<script type="application/json" id={SCAN_FLOW_DATA_ID} set:html={serializeBootstrap(bootstrap)} />
+
+<script>
+  import { initScanFlow } from '../../lib/scans/client/scan-flow';
+
+  initScanFlow();
+</script>

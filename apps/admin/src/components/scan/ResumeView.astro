@@ -1,0 +1,44 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import ScanAppBar from './ScanAppBar.astro';
+import {
+  SCAN_BODY_CLASSES,
+  SCAN_BUTTON_CLASSES,
+  SCAN_CARD_CLASSES,
+  SCAN_GHOST_BUTTON_CLASSES,
+  SCAN_SCREEN_CLASSES,
+  SCAN_SOFT_TEXT_CLASSES,
+} from './scan.styles';
+
+interface Props {
+  backHref: string;
+}
+
+// An unfinished scan of this dish: continue with the photos kept on the phone, or start over
+const { backHref } = Astro.props;
+const copy = SCAN_COPY.resume;
+---
+
+<section data-scan-view="resume" hidden aria-labelledby="scan-resume-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.title} titleId="scan-resume-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class:list={[SCAN_CARD_CLASSES, 'flex items-start gap-3']}>
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+        <Icon name="images" size={20} />
+      </span>
+      <p data-resume-message class="pt-2 font-semibold"></p>
+    </div>
+    <p data-resume-alert role="alert" hidden class="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger"></p>
+    <Button data-resume-continue class={SCAN_BUTTON_CLASSES}>
+      <Icon name="camera" size={20} />
+      {copy.continueScan}
+    </Button>
+    <Button variant="secondary" data-resume-restart class={SCAN_GHOST_BUTTON_CLASSES}>
+      <Icon name="rotate-ccw" size={18} />
+      {copy.restart}
+    </Button>
+    <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}>{copy.restartHint}</p>
+  </div>
+</section>

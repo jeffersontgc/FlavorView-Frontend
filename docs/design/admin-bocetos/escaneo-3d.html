@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaneo 3D · bocetos — FlavorView Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root{
+    --bg:#FAF7F2; --panel:#FFFFFF; --panel-2:#F4EFE7; --line:#E8E0D4; --line-2:#D9CEBF;
+    --ink:#1F1A16; --ink-2:#5C5249; --ink-3:#8A7F74;
+    --brand:#B4441F; --brand-soft:#F8E6DD; --ok:#2F6B3A; --ok-soft:#E3F0E2; --warn:#8A5A00; --warn-soft:#FBF0D6;
+    --cam-ok:#4ADE80; --cam-warn:#FBBF24;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font:14.5px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p{margin:0} button{font:inherit;cursor:pointer;color:inherit}
+  .icon{width:20px;height:20px;stroke-width:1.75}
+  .page{max-width:1500px;margin:0 auto;padding:28px 20px 60px}
+  .page>header{margin-bottom:22px} .page>header h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .page>header p{color:var(--ink-2);max-width:80ch;margin-top:6px}
+  .flow{display:flex;gap:26px;overflow-x:auto;padding:6px 4px 20px;scroll-snap-type:x mandatory}
+  .step{flex:none;width:300px;scroll-snap-align:start}
+  .step .cap{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+  .step .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .step .cap b{font-size:14.5px} .step .note{color:var(--ink-3);font-size:12.5px;margin-top:10px;line-height:1.45}
+  .phone{width:300px;height:620px;border-radius:40px;background:#111;padding:10px;box-shadow:0 24px 50px rgba(31,26,22,.18)}
+  .scr{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;background:var(--bg)}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#111;z-index:9}
+
+  /* app screens */
+  .appbar{display:flex;align-items:center;gap:10px;padding:40px 16px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .appbar b{font-size:15px}
+  .body{padding:14px 16px;display:grid;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .btn{display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);font-weight:700;width:100%}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+  .muted{color:var(--ink-2)} .soft{color:var(--ink-3);font-size:12.5px}
+  .tip{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+  .tip:first-of-type{border-top:0}
+  .tip .ic{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+  .tip b{display:block;font-size:13.5px} .tip span{font-size:12.5px;color:var(--ink-2);line-height:1.4}
+  .dots{display:flex;gap:6px;justify-content:center;margin:4px 0}
+  .dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2)} .dots i.on{width:18px;border-radius:3px;background:var(--brand)}
+  .viewer3d{height:210px;border-radius:14px;background:radial-gradient(60% 55% at 50% 60%,#fff,#efe7db);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-3);text-align:center;padding:14px}
+  .scan-cta{border:1.5px dashed var(--line-2);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--panel)}
+  .pill{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+  .p-ok{background:var(--ok-soft);color:var(--ok)} .p-brand{background:var(--brand-soft);color:var(--brand)} .p-warn{background:var(--warn-soft);color:var(--warn)}
+
+  /* camera */
+  .cam{background:#000;color:#fff}
+  .cam .feed{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=70') center/cover;filter:saturate(1.05)}
+  .cam .shade{position:absolute;inset:0;background:linear-gradient(#000a 0%,transparent 22%,transparent 62%,#000c 100%)}
+  .cam .top{position:absolute;top:38px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+  .round{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center}
+  .round.on{background:#fff;color:#111}
+  .chip{background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center}
+  .chip .led{width:8px;height:8px;border-radius:50%;background:var(--cam-ok)}
+  .chip.warn .led{background:var(--cam-warn)}
+  .hint{position:absolute;left:50%;transform:translateX(-50%);top:96px;z-index:5;white-space:nowrap}
+  .reticle{position:absolute;left:50%;top:46%;width:170px;height:110px;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.75);box-shadow:0 0 0 2000px rgba(0,0,0,.08)}
+  .reticle::after{content:"";position:absolute;left:50%;bottom:-10px;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateX(-50%)}
+  .bottom{position:absolute;left:0;right:0;bottom:16px;z-index:5;display:grid;justify-items:center;gap:12px}
+  .ctrls{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 22px}
+  .shutter{width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;background:transparent}
+  .shutter i{width:56px;height:56px;border-radius:50%;background:var(--brand);display:block}
+  .shutter.rec i{width:26px;height:26px;border-radius:7px}
+  .count{font-size:12.5px;font-weight:700;opacity:.9}
+  .level{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:6px;height:120px;border-radius:3px;background:rgba(255,255,255,.25);z-index:5}
+  .level i{position:absolute;left:-5px;width:16px;height:16px;border-radius:50%;background:var(--cam-ok);border:2px solid #fff;top:44%}
+  .level span{position:absolute;right:12px;font-size:10px;font-weight:800;opacity:.85;white-space:nowrap}
+  .stepper{display:flex;gap:6px}
+  .stepper span{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16)}
+  .stepper span.on{background:#fff;color:#111} .stepper span.done{background:var(--cam-ok);color:#06240f}
+
+  /* coverage A: ring dial */
+  .dial{width:150px;height:150px;position:relative}
+  .dial svg{width:100%;height:100%}
+  .dial .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1.05}
+  .dial .mid small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
+
+  /* coverage B: dome map */
+  .dome{position:absolute;left:12px;bottom:118px;width:118px;height:118px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);z-index:5}
+  .dome svg{width:100%;height:100%}
+
+  /* review / processing */
+  .grid-thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .grid-thumbs i{aspect-ratio:1;border-radius:6px;background:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=120&q=50') center/cover}
+  .grid-thumbs i.bad{outline:2px solid #B42318;outline-offset:-2px;filter:blur(1.2px) brightness(.8)}
+  .bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+  .stage{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13px}
+  .stage .s{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--line-2)}
+  .stage.done .s{background:var(--ok);border-color:var(--ok);color:#fff}
+  .stage.now .s{border-color:var(--brand);border-top-color:transparent;animation:spin 1s linear infinite}
+  .stage.now b{color:var(--brand)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  model-viewer{width:100%;height:240px;border-radius:14px;background:radial-gradient(60% 55% at 50% 60%,#fff,#efe7db);border:1px solid var(--line);--poster-color:transparent}
+
+  .desk{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+  .desk .card{padding:20px}
+  .fakeqr{width:120px;height:120px;border-radius:12px;background:conic-gradient(from 90deg at 30% 30%,var(--ink) 25%,transparent 0) 0 0/12px 12px,#fff;border:8px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink-2);font-size:13px;margin-top:8px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Escanear plato · flujo en el teléfono del owner</h1>
+    <p>Desliza de izquierda a derecha. Los pasos 4A y 4B son dos formas de guiar la vuelta alrededor del plato: elige la que te guste. Los datos son de ejemplo.</p>
+  </header>
+
+  <div class="flow">
+    <!-- 1 Entrada -->
+    <div class="step">
+      <div class="cap"><span class="n">1</span><b>Desde el plato</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="arrow-left" class="icon"></i><b>Churrasco</b></div>
+        <div class="body">
+          <div class="scan-cta">
+            <div style="display:flex;gap:10px;align-items:center"><div class="tip" style="border:0;padding:0;grid-template-columns:40px 1fr"><div class="ic"><i data-lucide="scan-line" class="icon"></i></div><div><b>Dale vida en 3D</b><span>Tus clientes lo verán sobre su mesa con realidad aumentada.</span></div></div></div>
+            <button class="btn primary"><i data-lucide="scan-line" class="icon"></i>Escanear plato</button>
+            <span class="soft" style="text-align:center">Unos 2 minutos · 1 vuelta alrededor del plato</span>
+          </div>
+          <div class="card"><b style="font-size:13px">Nombre</b><div class="muted" style="margin-top:4px">Churrasco con chimichurri</div></div>
+          <div class="card"><b style="font-size:13px">Precio C$</b><div class="muted" style="margin-top:4px">480.00</div></div>
+        </div>
+      </div></div>
+      <p class="note">El botón aparece al crear o editar un plato, solo en el teléfono. En computadora se muestra el paso "En computadora" (abajo).</p>
+    </div>
+
+    <!-- 2 Preparación -->
+    <div class="step">
+      <div class="cap"><span class="n">2</span><b>Prepara la escena</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="x" class="icon"></i><b>Antes de empezar</b><span class="soft" style="margin-left:auto">1 de 2</span></div>
+        <div class="body">
+          <div class="tip"><div class="ic"><i data-lucide="sun" class="icon"></i></div><div><b>Luz pareja y suave</b><span>Cerca de una ventana o con todas las luces. Sin foco directo ni flash.</span></div></div>
+          <div class="tip"><div class="ic"><i data-lucide="move-3d" class="icon"></i></div><div><b>Espacio para dar la vuelta</b><span>Pon el plato en una mesa libre, lejos de la pared, para caminar alrededor.</span></div></div>
+          <div class="tip"><div class="ic"><i data-lucide="square" class="icon"></i></div><div><b>Superficie mate y lisa</b><span>Mesa de madera o mantel liso. Evita vidrio, metal o manteles con dibujos.</span></div></div>
+          <div class="tip"><div class="ic"><i data-lucide="sparkles" class="icon"></i></div><div><b>El plato como se sirve</b><span>Recién servido, borde limpio, sin cubiertos ni vasos alrededor.</span></div></div>
+          <div class="tip"><div class="ic"><i data-lucide="hand" class="icon"></i></div><div><b>No muevas el plato</b><span>Muévete tú. El plato se queda quieto hasta terminar.</span></div></div>
+          <div class="dots"><i class="on"></i><i></i></div>
+          <button class="btn primary">Siguiente</button>
+        </div>
+      </div></div>
+      <p class="note">Pantalla corta, visual, que se puede saltar la segunda vez ("No volver a mostrar").</p>
+    </div>
+
+    <!-- 3 Cómo moverse -->
+    <div class="step">
+      <div class="cap"><span class="n">3</span><b>Cómo moverte</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="arrow-left" class="icon"></i><b>Así se escanea</b><span class="soft" style="margin-left:auto">2 de 2</span></div>
+        <div class="body">
+          <svg viewBox="0 0 260 170" style="width:100%;height:auto" aria-label="Tres vueltas alrededor del plato a distintas alturas">
+            <ellipse cx="130" cy="120" rx="34" ry="12" fill="#F4EFE7" stroke="#D9CEBF"/>
+            <ellipse cx="130" cy="114" rx="22" ry="7" fill="#B4441F" opacity=".85"/>
+            <ellipse cx="130" cy="118" rx="110" ry="30" fill="none" stroke="#B4441F" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <ellipse cx="130" cy="82" rx="88" ry="22" fill="none" stroke="#B4441F" stroke-width="2.5" stroke-dasharray="6 6" opacity=".7"/>
+            <ellipse cx="130" cy="44" rx="48" ry="12" fill="none" stroke="#B4441F" stroke-width="2.5" stroke-dasharray="6 6" opacity=".45"/>
+            <text x="248" y="122" font-size="11" font-weight="700" fill="#5C5249" text-anchor="end">1 · baja</text>
+            <text x="226" y="80" font-size="11" font-weight="700" fill="#5C5249" text-anchor="end">2 · media</text>
+            <text x="186" y="42" font-size="11" font-weight="700" fill="#5C5249" text-anchor="end">3 · arriba</text>
+          </svg>
+          <div class="tip"><div class="ic">1</div><div><b>Vuelta baja</b><span>Teléfono a la altura del borde del plato, a un brazo de distancia.</span></div></div>
+          <div class="tip"><div class="ic">2</div><div><b>Vuelta media</b><span>Un poco más arriba, inclinando el teléfono hacia el plato.</span></div></div>
+          <div class="tip"><div class="ic">3</div><div><b>Desde arriba</b><span>Casi encima del plato, para la parte de adentro.</span></div></div>
+          <button class="btn primary"><i data-lucide="camera" class="icon"></i>Abrir cámara</button>
+        </div>
+      </div></div>
+      <p class="note">Al tocar "Abrir cámara" el navegador pide permiso de cámara y de movimiento (para medir la vuelta).</p>
+    </div>
+
+    <!-- 4A Cámara · anillo -->
+    <div class="step">
+      <div class="cap"><span class="n">4A</span><b>Cámara · anillo de progreso</b></div>
+      <div class="phone"><div class="scr cam"><div class="notch"></div>
+        <div class="feed"></div><div class="shade"></div>
+        <div class="top"><button class="round" aria-label="Salir"><i data-lucide="x" class="icon"></i></button>
+          <div class="stepper"><span class="done">Baja</span><span class="on">Media</span><span>Arriba</span></div>
+          <button class="round" aria-label="Ayuda"><i data-lucide="circle-help" class="icon"></i></button></div>
+        <div class="chip hint"><span class="led"></span>Bien · sigue caminando despacio</div>
+        <div class="reticle" aria-hidden="true"></div>
+        <div class="level" aria-hidden="true"><i></i><span style="top:-4px">alto</span><span style="bottom:-4px">bajo</span></div>
+        <div class="bottom">
+          <div class="dial" aria-label="Vuelta media: 58 por ciento">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="rgba(0,0,0,.45)"/>
+              <g fill="none" stroke-width="9" stroke-linecap="round">
+                <circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,.22)"/>
+                <circle cx="60" cy="60" r="46" stroke="#4ADE80" stroke-dasharray="168 289" transform="rotate(-90 60 60)"/>
+              </g>
+            </svg>
+            <div class="mid">58%<small>vuelta media</small></div>
+          </div>
+          <div class="ctrls">
+            <button class="round" aria-label="Linterna"><i data-lucide="flashlight" class="icon"></i></button>
+            <button class="shutter rec" aria-label="Pausar"><i></i></button>
+            <button class="round" aria-label="Deshacer última toma"><i data-lucide="undo-2" class="icon"></i></button>
+          </div>
+          <span class="count">46 fotos · captura automática</span>
+        </div>
+      </div></div>
+      <p class="note">Captura automática: toma una foto cada vez que avanzas unos grados, solo si está nítida y bien iluminada. El anillo se llena con la vuelta; luego pasa a la siguiente altura.</p>
+    </div>
+
+    <!-- 4B Cámara · domo -->
+    <div class="step">
+      <div class="cap"><span class="n">4B</span><b>Cámara · mapa de cobertura</b></div>
+      <div class="phone"><div class="scr cam"><div class="notch"></div>
+        <div class="feed"></div><div class="shade"></div>
+        <div class="top"><button class="round" aria-label="Salir"><i data-lucide="x" class="icon"></i></button>
+          <div class="chip"><i data-lucide="images" style="width:15px;height:15px"></i>46 / ~70</div>
+          <button class="round on" aria-label="Linterna encendida"><i data-lucide="flashlight" class="icon"></i></button></div>
+        <div class="chip warn hint"><span class="led"></span>Un poco oscuro · acércate a la luz</div>
+        <div class="reticle" aria-hidden="true"></div>
+        <div class="dome" aria-label="Mapa de cobertura alrededor del plato">
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60 60)" fill="none" stroke-width="10">
+              <circle r="46" stroke="rgba(255,255,255,.18)"/>
+              <circle r="46" stroke="#4ADE80" stroke-dasharray="190 289" transform="rotate(-90)"/>
+              <circle r="31" stroke="rgba(255,255,255,.18)"/>
+              <circle r="31" stroke="#4ADE80" stroke-dasharray="80 195" transform="rotate(-90)"/>
+              <circle r="16" stroke="rgba(255,255,255,.18)"/>
+            </g>
+            <circle cx="60" cy="14" r="5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="bottom">
+          <div class="ctrls" style="justify-content:center;gap:34px">
+            <button class="round" aria-label="Deshacer"><i data-lucide="undo-2" class="icon"></i></button>
+            <button class="shutter" aria-label="Tomar foto"><i></i></button>
+            <button class="round" aria-label="Terminar"><i data-lucide="check" class="icon"></i></button>
+          </div>
+          <span class="count">Anillos: afuera = vuelta baja · centro = desde arriba</span>
+        </div>
+      </div></div>
+      <p class="note">Un mapa visto desde arriba: cada anillo es una altura y se pinta de verde donde ya hay fotos. Se ve de un vistazo qué lado falta. Botón manual además de la captura automática.</p>
+    </div>
+
+    <!-- 5 Revisión -->
+    <div class="step">
+      <div class="cap"><span class="n">5</span><b>Revisión</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="arrow-left" class="icon"></i><b>¡Buen escaneo!</b></div>
+        <div class="body">
+          <div class="card" style="display:grid;gap:10px">
+            <div style="display:flex;justify-content:space-between"><b>72 fotos</b><span class="pill p-ok"><i data-lucide="check" style="width:13px;height:13px"></i>Cobertura 96%</span></div>
+            <div class="grid-thumbs"><i></i><i></i><i></i><i class="bad"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="bad"></i><i></i><i></i><i></i></div>
+            <span class="soft">Descartamos 2 fotos movidas. No hace falta repetirlas.</span>
+          </div>
+          <div class="card" style="display:grid;gap:6px">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:13px">Subiendo</b><span class="soft">38 MB · 64%</span></div>
+            <div class="bar"><i style="width:64%"></i></div>
+            <span class="soft">Si se corta el internet, sigue desde donde quedó.</span>
+          </div>
+          <button class="btn primary"><i data-lucide="sparkles" class="icon"></i>Crear modelo 3D</button>
+          <button class="btn ghost">Agregar más fotos</button>
+        </div>
+      </div></div>
+      <p class="note">Antes de subir, la app revisa nitidez y cobertura. Si falta un lado, ofrece volver solo a esa parte.</p>
+    </div>
+
+    <!-- 6 Procesando -->
+    <div class="step">
+      <div class="cap"><span class="n">6</span><b>Procesando</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="arrow-left" class="icon"></i><b>Creando tu modelo 3D</b></div>
+        <div class="body">
+          <div class="viewer3d"><div><i data-lucide="box" style="width:34px;height:34px"></i><p style="margin-top:8px;font-weight:700;color:var(--ink-2)">Esto toma unos minutos</p><p class="soft">Puedes cerrar esta pantalla. Te avisamos cuando esté listo.</p></div></div>
+          <div class="card">
+            <div class="stage done"><span class="s"><i data-lucide="check" style="width:13px;height:13px"></i></span>Fotos recibidas</div>
+            <div class="stage done"><span class="s"><i data-lucide="check" style="width:13px;height:13px"></i></span>Armando la forma</div>
+            <div class="stage now"><span class="s"></span><b>Pintando texturas</b></div>
+            <div class="stage"><span class="s"></span>Ajustando al tamaño real y aligerando</div>
+            <div class="stage"><span class="s"></span>Preparando para iPhone y Android</div>
+          </div>
+          <span class="pill p-brand" style="justify-self:start"><i data-lucide="bell" style="width:13px;height:13px"></i>Te avisaremos aquí y en Inicio</span>
+        </div>
+      </div></div>
+      <p class="note">La reconstrucción ocurre en un servidor (el teléfono solo toma las fotos). Al final se genera .glb y .usdz, apoyado en la mesa (base en Y=0), en tamaño real y de menos de 5 MB.</p>
+    </div>
+
+    <!-- 7 Resultado -->
+    <div class="step">
+      <div class="cap"><span class="n">7</span><b>Resultado</b></div>
+      <div class="phone"><div class="scr"><div class="notch"></div>
+        <div class="appbar"><i data-lucide="arrow-left" class="icon"></i><b>Tu plato en 3D</b><span class="pill p-ok" style="margin-left:auto">Listo</span></div>
+        <div class="body">
+          <model-viewer src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" camera-controls auto-rotate shadow-intensity="1" alt="Vista previa 3D del plato"></model-viewer>
+          <span class="soft" style="text-align:center">Modelo de ejemplo · gira con el dedo</span>
+          <button class="btn"><i data-lucide="scan-eye" class="icon"></i>Ver en mi mesa (AR)</button>
+          <button class="btn primary"><i data-lucide="check" class="icon"></i>Usar en el menú</button>
+          <button class="btn ghost">Volver a escanear</button>
+        </div>
+      </div></div>
+      <p class="note">El owner lo prueba en su propia mesa antes de publicarlo. Nada se publica hasta tocar "Usar en el menú".</p>
+    </div>
+  </div>
+
+  <div class="desk">
+    <div class="card">
+      <div class="cap" style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><span class="n" style="width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px">D</span><b>En computadora</b></div>
+      <div style="display:flex;gap:18px;align-items:center">
+        <div class="fakeqr" aria-label="QR para abrir en el teléfono"></div>
+        <div style="display:grid;gap:8px"><b>El escaneo se hace con el teléfono</b><span class="muted">Escanea este código con tu teléfono para abrir este mismo plato y empezar.</span><span class="soft">O entra a tu panel desde el teléfono: Menú → este plato → Escanear plato.</span></div>
+      </div>
+      <p class="soft" style="margin-top:12px">En computadora no se abre la cámara. Si el plato ya tiene un modelo, se ve aquí el visor 3D como hoy.</p>
+    </div>
+    <div class="card">
+      <b>Lo que la cámara vigila en vivo (avisos arriba)</b>
+      <div class="legend">
+        <span>· Muy oscuro → "acércate a la luz"</span>
+        <span>· Foto movida → "más despacio"</span>
+        <span>· Muy cerca / muy lejos → "un paso atrás"</span>
+        <span>· Plato fuera del círculo → "centra el plato"</span>
+        <span>· Teléfono muy inclinado → nivel a la derecha</span>
+        <span>· Vuelta incompleta → no deja terminar</span>
+      </div>
+      <p class="soft" style="margin-top:10px">Avisos de a uno, con color y texto (no solo color). Vibración corta al completar cada vuelta.</p>
+    </div>
+  </div>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

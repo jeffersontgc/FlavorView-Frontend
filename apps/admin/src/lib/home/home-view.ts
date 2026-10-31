@@ -117,3 +117,42 @@ export const formatRelativeTime = (isoDate: string, now: Date = new Date()): str
   if (!match) return JUST_NOW_LABEL;
   return RELATIVE_FORMAT.format(Math.round(elapsedMs / match.ms), match.unit);
 };
+
+export type HomeScanNotice = HomeSummaryQuery['myDishScanNotices'][number];
+
+export type ScanNoticeItem = {
+  key: string;
+  dishName: string;
+  hint: string;
+  isReady: boolean;
+  actionLabel: string;
+  href: string;
+};
+
+export const SCAN_NOTICE_MESSAGES = {
+  TITLE: 'Platos en 3D',
+  READY_HINT: 'Tu modelo 3D está listo para revisar',
+  READY_ACTION: 'Revisar',
+  IN_PROGRESS_ACTION: 'Ver',
+  readyCount: (count: number) => pluralize(count, 'listo para revisar', 'listos para revisar'),
+} as const;
+
+// Ready models first: they wait for the owner; the ones still processing only inform
+export const buildScanNoticeItems = (
+  notices: readonly HomeScanNotice[],
+  buildScanPath: (dishUuid: string) => string,
+  getStageLabel: (stage: number) => string,
+): ScanNoticeItem[] =>
+  [...notices]
+    .sort((first, second) => Number(second.status === 'READY') - Number(first.status === 'READY'))
+    .map((notice) => {
+      const isReady = notice.status === 'READY';
+      return {
+        key: notice.scanUuid,
+        dishName: notice.dishName,
+        hint: isReady ? SCAN_NOTICE_MESSAGES.READY_HINT : getStageLabel(notice.stage),
+        isReady,
+        actionLabel: isReady ? SCAN_NOTICE_MESSAGES.READY_ACTION : SCAN_NOTICE_MESSAGES.IN_PROGRESS_ACTION,
+        href: buildScanPath(notice.dishUuid),
+      };
+    });

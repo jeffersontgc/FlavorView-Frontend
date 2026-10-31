@@ -1,7 +1,8 @@
 ---
 import Badge from '@flavorview/ui/Badge.astro';
 import Icon from '@flavorview/ui/Icon.astro';
-import { isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { isAllowedModelUrl, isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { DISH_FIELD_IDS, type DishFormValues } from '../../lib/menu/dish-form';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 
 const { values, dishName } = Astro.props;
 // A rejected post can carry anything typed: only what the browser could load is previewed
-const hasModel = isHttpsUrl(values.modelGlbUrl) && MODEL_URL_PATTERNS.GLB.test(values.modelGlbUrl);
+const hasModel = isAllowedModelUrl(values.modelGlbUrl, FLAVORVIEW_FILES_URL) && MODEL_URL_PATTERNS.GLB.test(values.modelGlbUrl);
 const hasImage = isHttpsUrl(values.imageUrl);
 const hasPhoto = !hasModel && hasImage;
 const kindLabel = hasModel ? 'Vista 3D' : hasPhoto ? 'Foto' : 'Sin vista previa';
@@ -25,6 +26,7 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
   data-image-input={DISH_FIELD_IDS.imageUrl}
   data-glb-input={DISH_FIELD_IDS.modelGlbUrl}
   data-usdz-input={DISH_FIELD_IDS.modelUsdzUrl}
+  data-files-url={FLAVORVIEW_FILES_URL}
   class="relative mx-3.5 aspect-4/3 overflow-hidden rounded-xl border border-border bg-[radial-gradient(60%_50%_at_50%_60%,var(--color-surface),var(--color-surface-2))] studio:aspect-square"
 >
   <model-viewer

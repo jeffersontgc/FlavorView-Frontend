@@ -1,0 +1,178 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { RING_DIAL_LABELS, RING_LABELS, SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { DIAL_CIRCUMFERENCE, DIAL_RADIUS, RING_ORDER } from '../../lib/scans/scan-screens';
+import CameraDialogs from './CameraDialogs.astro';
+import { CAMERA_CHIP_CLASSES, CAMERA_ROUND_BUTTON_CLASSES } from './scan.styles';
+
+// Screen 4A: full-screen camera with the ring dial. Every value here is the starting state; the scan
+// script updates it from the capture session
+const copy = SCAN_COPY.camera;
+---
+
+<section
+  data-scan-view="camera"
+  hidden
+  aria-label={SCAN_COPY.howToMove.eyebrow}
+  class="fixed inset-0 z-50 touch-manipulation overflow-hidden bg-black text-white select-none"
+>
+  <video data-camera-video playsinline muted autoplay class="absolute inset-0 size-full object-cover"></video>
+  <div
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,0,0,.67)_0%,transparent_22%,transparent_62%,rgba(0,0,0,.8)_100%)]"
+  >
+  </div>
+
+  <button
+    type="button"
+    data-camera-reticle
+    aria-label={copy.manualShot}
+    class="absolute top-[46%] left-1/2 h-[min(52vw,226px)] w-[min(78vw,340px)] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[50%] border-2 border-dashed border-white/75 shadow-[0_0_0_2000px_rgba(0,0,0,.08)] after:absolute after:-bottom-2.5 after:left-1/2 after:size-2.5 after:-translate-x-1/2 after:rounded-full after:bg-white after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+  >
+  </button>
+
+  <div class="absolute inset-x-3 top-[max(12px,calc(env(safe-area-inset-top)+8px))] z-10 flex items-center justify-between gap-2">
+    <button type="button" data-camera-exit aria-label={copy.exit} title={copy.exit} class={CAMERA_ROUND_BUTTON_CLASSES}>
+      <Icon name="x" size={20} />
+    </button>
+    <div role="group" aria-label={copy.ringTabsLabel} class="flex">
+      {
+        RING_ORDER.map((ring) => (
+          <button
+            type="button"
+            data-camera-ring={ring}
+            aria-pressed={ring === 'low' ? 'true' : 'false'}
+            class="group grid min-h-11 cursor-pointer place-items-center px-[3px] focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <span class="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-extrabold text-white group-aria-pressed:bg-white group-aria-pressed:text-black group-data-done:bg-cam-ok group-data-done:text-cam-ok-ink">
+              {RING_LABELS[ring]}
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" data-camera-help aria-label={copy.help} title={copy.help} class={CAMERA_ROUND_BUTTON_CLASSES}>
+      <Icon name="circle-help" size={20} />
+    </button>
+  </div>
+
+  <div
+    class="absolute top-[calc(max(12px,calc(env(safe-area-inset-top)+8px))+58px)] left-1/2 z-10 max-w-[calc(100%-32px)] -translate-x-1/2"
+  >
+    <p data-camera-hint role="status" aria-live="polite" class:list={[CAMERA_CHIP_CLASSES, 'whitespace-nowrap']}>
+      <span data-camera-led data-tone="ok" class="size-2 shrink-0 rounded-full bg-cam-ok data-[tone=warn]:bg-cam-warn"></span>
+      <span data-camera-hint-text>{copy.starting}</span>
+    </p>
+  </div>
+
+  <div
+    data-camera-notice
+    hidden
+    role="alert"
+    class="absolute inset-x-4 top-[calc(max(12px,calc(env(safe-area-inset-top)+8px))+104px)] z-10 flex items-start gap-2 rounded-xl border border-white/15 bg-black/75 py-1 pr-1 pl-3.5 text-[13px] leading-snug font-semibold backdrop-blur-md"
+  >
+    <p data-camera-notice-text class="flex-1 py-2.5"></p>
+    <button
+      type="button"
+      data-camera-notice-close
+      aria-label={copy.noticeClose}
+      class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-white"
+    >
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+
+  <div
+    data-camera-level
+    aria-hidden="true"
+    class="absolute top-1/2 right-3.5 z-10 h-[120px] w-1.5 -translate-y-1/2 rounded-[3px] bg-white/25"
+  >
+    <i
+      data-camera-level-dot
+      data-tone="off"
+      class="absolute top-1/2 -left-[5px] block size-4 -translate-y-1/2 rounded-full border-2 border-white bg-cam-ok transition-[top] duration-150 motion-reduce:transition-none data-[tone=off]:bg-white/50 data-[tone=warn]:bg-cam-warn"
+    ></i>
+    <span class="absolute -top-1 right-3 text-[10px] font-extrabold whitespace-nowrap opacity-85">{copy.levelHigh}</span>
+    <span class="absolute right-3 -bottom-1 text-[10px] font-extrabold whitespace-nowrap opacity-85">{copy.levelLow}</span>
+  </div>
+
+  <div class="absolute inset-x-0 bottom-[max(16px,calc(env(safe-area-inset-bottom)+8px))] z-10 grid justify-items-center gap-3">
+    <div data-camera-dial role="img" aria-label={copy.dialLabel('low', 0)} class="relative size-[150px] [@media(max-height:780px)]:size-[120px]">
+      <svg viewBox="0 0 120 120" class="size-full" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="rgba(0,0,0,.45)"></circle>
+        <g fill="none" stroke-width="9" stroke-linecap="round">
+          <circle cx="60" cy="60" r={DIAL_RADIUS} stroke="rgba(255,255,255,.22)"></circle>
+          <circle
+            data-camera-dial-progress
+            cx="60"
+            cy="60"
+            r={DIAL_RADIUS}
+            class="stroke-cam-ok transition-[stroke-dasharray] duration-300 motion-reduce:transition-none"
+            stroke-dasharray={`0 ${DIAL_CIRCUMFERENCE}`}
+            transform="rotate(-90 60 60)"></circle>
+        </g>
+      </svg>
+      <div class="absolute inset-0 grid place-items-center text-center text-[22px] leading-[1.05] font-extrabold [@media(max-height:780px)]:text-lg" aria-hidden="true">
+        <span>
+          <span data-camera-dial-percent>0%</span>
+          <small data-camera-dial-label class="block text-[10.5px] font-bold opacity-80">{RING_DIAL_LABELS.low}</small>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex w-full items-center justify-between px-[22px]">
+      <button
+        type="button"
+        data-camera-torch
+        aria-label={copy.torchOn}
+        aria-pressed="false"
+        class:list={[CAMERA_ROUND_BUTTON_CLASSES, 'invisible']}
+      >
+        <Icon name="flashlight" size={20} />
+      </button>
+      <button
+        type="button"
+        data-camera-shutter
+        data-recording="true"
+        aria-label={copy.pause}
+        class="group grid size-[72px] cursor-pointer place-items-center rounded-full border-4 border-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        <i
+          class="block size-14 rounded-full bg-primary transition-all duration-150 group-data-[recording=true]:size-[26px] group-data-[recording=true]:rounded-[7px] motion-reduce:transition-none"
+        ></i>
+      </button>
+      <button type="button" data-camera-undo disabled aria-label={copy.undo} title={copy.undo} class={CAMERA_ROUND_BUTTON_CLASSES}>
+        <Icon name="undo-2" size={20} />
+      </button>
+    </div>
+
+    <span data-camera-count class="text-[12.5px] font-bold opacity-95 [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">
+      {copy.photoCount(0)}
+    </span>
+    <button
+      type="button"
+      data-camera-finish
+      hidden
+      class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/55 px-5 font-bold backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-ready:border-primary data-ready:bg-primary"
+    >
+      <Icon name="check" size={18} />
+      {copy.finish}
+    </button>
+  </div>
+
+  <div data-camera-starting class="absolute inset-0 z-20 grid place-items-center bg-black/70 text-center">
+    <div class="grid justify-items-center gap-3">
+      <Icon name="loader" size={28} class="animate-spin motion-reduce:animate-none" />
+      <p class="font-semibold">{copy.starting}</p>
+    </div>
+  </div>
+
+  <div class="absolute inset-0 z-30 hidden place-items-center bg-black/90 p-8 text-center landscape:grid">
+    <div class="grid justify-items-center gap-3">
+      <Icon name="smartphone" size={36} />
+      <p class="text-lg font-bold">{copy.rotateTitle}</p>
+      <p class="max-w-[30ch] text-sm opacity-85">{copy.rotateBody}</p>
+    </div>
+  </div>
+
+  <CameraDialogs />
+</section>

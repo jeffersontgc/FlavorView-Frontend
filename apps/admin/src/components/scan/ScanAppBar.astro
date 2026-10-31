@@ -1,0 +1,37 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { SCAN_BACK_BUTTON_CLASSES, SCAN_SOFT_TEXT_CLASSES } from './scan.styles';
+
+interface Props {
+  title: string;
+  titleId: string;
+  // Leaves the flow (a link) or moves to another screen of it (handled by the scan script)
+  backHref?: string;
+  backGoTo?: string;
+  backLabel: string;
+  backIcon?: 'x' | 'arrow-left';
+  // "1 de 2" on the left-aligned steps of the tips
+  stepLabel?: string;
+}
+
+const { title, titleId, backHref, backGoTo, backLabel, backIcon = 'arrow-left', stepLabel } = Astro.props;
+---
+
+<header
+  class="sticky top-0 z-10 flex min-h-14 items-center gap-1.5 border-b border-border bg-surface px-2 pt-[env(safe-area-inset-top)]"
+>
+  {
+    backHref ? (
+      <a href={backHref} aria-label={backLabel} title={backLabel} class={SCAN_BACK_BUTTON_CLASSES}>
+        <Icon name={backIcon} size={20} />
+      </a>
+    ) : (
+      <button type="button" data-scan-go={backGoTo} aria-label={backLabel} title={backLabel} class={SCAN_BACK_BUTTON_CLASSES}>
+        <Icon name={backIcon} size={20} />
+      </button>
+    )
+  }
+  <h1 id={titleId} tabindex="-1" class="min-w-0 flex-1 truncate text-[15px] font-bold focus:outline-none">{title}</h1>
+  {stepLabel && <span class:list={[SCAN_SOFT_TEXT_CLASSES, 'pr-2']}>{stepLabel}</span>}
+  <slot name="trailing" />
+</header>

@@ -12,6 +12,8 @@ query Restaurant($uuid: String!) {
     currency
     supportedCurrencies
     exchangeRate
+    arDishesActive
+    arDishesLimit
     isActive
     status
     createdAt

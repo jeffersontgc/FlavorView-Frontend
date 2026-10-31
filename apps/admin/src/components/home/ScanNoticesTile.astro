@@ -1,0 +1,40 @@
+---
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_NOTICE_MESSAGES, type ScanNoticeItem } from '../../lib/home/home-view';
+import { THUMB_CLASSES, TILE_ROW_CLASSES, WIDE_TILE_CLASSES } from './home.styles';
+
+interface Props {
+  items: ScanNoticeItem[];
+}
+
+// Scans the owner should know about (spec §4.6: "el estado se ve en el plato y en Inicio")
+const { items } = Astro.props;
+const readyCount = items.filter(({ isReady }) => isReady).length;
+---
+
+<Card class={WIDE_TILE_CLASSES}>
+  <div class="flex items-baseline justify-between gap-2">
+    <h2 class="font-bold">{SCAN_NOTICE_MESSAGES.TITLE}</h2>
+    {readyCount > 0 && <span class="text-[13px] font-semibold text-success">{SCAN_NOTICE_MESSAGES.readyCount(readyCount)}</span>}
+  </div>
+  <ul>
+    {
+      items.map((item) => (
+        <li class={TILE_ROW_CLASSES}>
+          <span class:list={[THUMB_CLASSES, item.isReady && 'bg-success-soft! text-success!']}>
+            <Icon name={item.isReady ? 'check-circle' : 'loader'} class={item.isReady ? undefined : 'animate-spin motion-reduce:animate-none'} />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-semibold">{item.dishName}</p>
+            <p class="text-[13px] text-muted">{item.hint}</p>
+          </div>
+          <LinkButton href={item.href} variant={item.isReady ? 'primary' : 'secondary'}>
+            {item.actionLabel}
+          </LinkButton>
+        </li>
+      ))
+    }
+  </ul>
+</Card>

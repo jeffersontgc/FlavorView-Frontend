@@ -36,6 +36,25 @@ import Tag from '@lucide/astro/icons/tag';
 import AlertTriangle from '@lucide/astro/icons/triangle-alert';
 import Users from '@lucide/astro/icons/users';
 import UtensilsCrossed from '@lucide/astro/icons/utensils-crossed';
+import Bell from '@lucide/astro/icons/bell';
+import Images from '@lucide/astro/icons/images';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import Camera from '@lucide/astro/icons/camera';
+import CameraOff from '@lucide/astro/icons/camera-off';
+import CircleHelp from '@lucide/astro/icons/circle-question-mark';
+import Flashlight from '@lucide/astro/icons/flashlight';
+import FlashlightOff from '@lucide/astro/icons/flashlight-off';
+import Hand from '@lucide/astro/icons/hand';
+import Move3d from '@lucide/astro/icons/move-3d';
+import RefreshCw from '@lucide/astro/icons/refresh-cw';
+import RotateCw from '@lucide/astro/icons/rotate-cw';
+import ScanEye from '@lucide/astro/icons/scan-eye';
+import ScanLine from '@lucide/astro/icons/scan-line';
+import Smartphone from '@lucide/astro/icons/smartphone';
+import Square from '@lucide/astro/icons/square';
+import Sun from '@lucide/astro/icons/sun';
+import Undo2 from '@lucide/astro/icons/undo-2';
+import WifiOff from '@lucide/astro/icons/wifi-off';
 
 export const ICON_REGISTRY = {
   'arrow-down': ArrowDown,
@@ -76,6 +95,25 @@ export const ICON_REGISTRY = {
   tag: Tag,
   users: Users,
   'utensils-crossed': UtensilsCrossed,
+  'bell': Bell,
+  'camera': Camera,
+  'camera-off': CameraOff,
+  'circle-help': CircleHelp,
+  'flashlight': Flashlight,
+  'flashlight-off': FlashlightOff,
+  'hand': Hand,
+  'images': Images,
+  'move-3d': Move3d,
+  'refresh-cw': RefreshCw,
+  'rotate-ccw': RotateCcw,
+  'rotate-cw': RotateCw,
+  'scan-eye': ScanEye,
+  'scan-line': ScanLine,
+  'smartphone': Smartphone,
+  'square': Square,
+  'sun': Sun,
+  'undo-2': Undo2,
+  'wifi-off': WifiOff,
 } as const;
 
 export type IconName = keyof typeof ICON_REGISTRY;

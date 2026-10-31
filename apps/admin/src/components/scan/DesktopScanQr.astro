@@ -1,0 +1,25 @@
+---
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import MenuQr from '../qr/MenuQr.astro';
+
+interface Props {
+  // Unique per page
+  id: string;
+  // Absolute URL of the scan page of this dish: the phone opens it (through the login when needed)
+  scanUrl: string;
+  size?: number;
+}
+
+// Screen D: the scan happens on the phone, so a computer shows a QR that opens this same dish there
+const { id, scanUrl, size } = Astro.props;
+const copy = SCAN_COPY.desktop;
+---
+
+<div class="flex items-center gap-4">
+  <MenuQr id={id} menuUrl={scanUrl} size={size} label={SCAN_COPY.card.qrLabel} class="shrink-0 rounded-xl bg-white p-2 ring-1 ring-border" />
+  <div class="grid gap-1.5">
+    <b class="text-[14.5px]">{copy.title}</b>
+    <span class="text-[13px] text-muted">{copy.body}</span>
+    <span class="text-[12.5px] text-muted">{copy.alternative}</span>
+  </div>
+</div>

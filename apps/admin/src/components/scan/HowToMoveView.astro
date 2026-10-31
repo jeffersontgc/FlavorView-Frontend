@@ -1,0 +1,49 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import RingsIllustration from './RingsIllustration.astro';
+import ScanAppBar from './ScanAppBar.astro';
+import {
+  SCAN_BODY_CLASSES,
+  SCAN_BUTTON_CLASSES,
+  SCAN_SCREEN_CLASSES,
+  SCAN_SOFT_TEXT_CLASSES,
+  SCAN_TIP_ICON_CLASSES,
+  SCAN_TIP_ROW_CLASSES,
+} from './scan.styles';
+
+const copy = SCAN_COPY.howToMove;
+---
+
+<section data-scan-view="howto" hidden aria-labelledby="scan-howto-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar
+    title={copy.eyebrow}
+    titleId="scan-howto-title"
+    backGoTo="prepare"
+    backLabel={SCAN_COPY.prepare.title}
+    stepLabel={copy.step}
+  />
+  <div class={SCAN_BODY_CLASSES}>
+    <h2 class="sr-only">{copy.title}</h2>
+    <RingsIllustration />
+    <ol>
+      {
+        copy.rings.map((ring, index) => (
+          <li class={SCAN_TIP_ROW_CLASSES}>
+            <span class={SCAN_TIP_ICON_CLASSES} aria-hidden="true">{index + 1}</span>
+            <div>
+              <b class="block text-[13.5px]">{ring.title}</b>
+              <span class="text-[12.5px] leading-snug text-muted">{ring.body}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <Button data-scan-open-camera class={SCAN_BUTTON_CLASSES}>
+      <Icon name="camera" size={20} />
+      {copy.openCamera}
+    </Button>
+    <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}>{copy.permissionNote}</p>
+  </div>
+</section>

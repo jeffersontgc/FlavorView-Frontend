@@ -17,6 +17,8 @@ export type RestaurantFormValues = {
   currency: string;
   supportedCurrencies: string[];
   exchangeRate: string;
+  arDishesActive: boolean;
+  arDishesLimit: string;
   owner: { firstName: string; lastName: string; email: string };
 };
 
@@ -25,6 +27,9 @@ export type SavedRestaurant = { ok: true; uuid?: string | null };
 export type OwnerFormInput = RestaurantFormValues['owner'] & { password: string };
 
 type FormContext = { values: RestaurantFormValues; errors: FieldErrors; alertMessage?: string };
+
+// Value the switch posts when it is on
+export const AR_SWITCH_ON_VALUE = 'true';
 
 export const OWNER_PASSWORD_FIELD = 'owner.password';
 
@@ -47,6 +52,8 @@ export const FORM_FIELD_ORDER = [
   'currency',
   'supportedCurrencies',
   'exchangeRate',
+  'arDishesActive',
+  'arDishesLimit',
   'owner.firstName',
   'owner.lastName',
   'owner.email',
@@ -65,6 +72,8 @@ export const EMPTY_FORM_VALUES: RestaurantFormValues = {
   currency: DEFAULT_CURRENCY,
   supportedCurrencies: [...CURRENCIES],
   exchangeRate: '',
+  arDishesActive: false,
+  arDishesLimit: '0',
   owner: { firstName: '', lastName: '', email: '' },
 };
 
@@ -83,6 +92,8 @@ export const readRestaurantFormValues = (formData: FormData): RestaurantFormValu
   currency: readFormText(formData, 'currency'),
   supportedCurrencies: formData.getAll('supportedCurrencies').filter((value) => typeof value === 'string'),
   exchangeRate: readFormText(formData, 'exchangeRate'),
+  arDishesActive: formData.get('arDishesActive') === AR_SWITCH_ON_VALUE,
+  arDishesLimit: readFormText(formData, 'arDishesLimit'),
   owner: {
     firstName: readFormText(formData, 'owner.firstName'),
     lastName: readFormText(formData, 'owner.lastName'),
@@ -108,6 +119,8 @@ export const toFormValues = (restaurant: RestaurantDetail): RestaurantFormValues
   currency: restaurant.currency,
   supportedCurrencies: restaurant.supportedCurrencies,
   exchangeRate: String(restaurant.exchangeRate),
+  arDishesActive: restaurant.arDishesActive,
+  arDishesLimit: String(restaurant.arDishesLimit),
   owner: { firstName: '', lastName: '', email: '' },
 });
 
@@ -115,6 +128,9 @@ const emptyToUndefined = (value: string): string | undefined => (value.trim() ==
 
 const parseExchangeRate = (value: string): number | undefined =>
   value.trim() === '' ? undefined : Number(value.trim());
+
+// An empty limit means none granted
+const parseArDishesLimit = (value: string): number => (value.trim() === '' ? 0 : Number(value.trim()));
 
 // Raw candidate for the schemas: empty optional fields are absent, the rate is a number
 export const buildRestaurantCandidate = (values: RestaurantFormValues) => ({
@@ -129,6 +145,8 @@ export const buildRestaurantCandidate = (values: RestaurantFormValues) => ({
   currency: values.currency,
   supportedCurrencies: values.supportedCurrencies,
   exchangeRate: parseExchangeRate(values.exchangeRate),
+  arDishesActive: values.arDishesActive,
+  arDishesLimit: parseArDishesLimit(values.arDishesLimit),
 });
 
 export const readOwnerInput = (formData: FormData): OwnerFormInput => ({

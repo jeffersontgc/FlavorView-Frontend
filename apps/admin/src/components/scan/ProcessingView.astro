@@ -1,0 +1,50 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import ScanAppBar from './ScanAppBar.astro';
+import { SCAN_BODY_CLASSES, SCAN_CARD_CLASSES, SCAN_PILL_CLASSES, SCAN_SCREEN_CLASSES, SCAN_SOFT_TEXT_CLASSES } from './scan.styles';
+
+interface Props {
+  backHref: string;
+}
+
+// Screen 6: the five stages of the server pipeline. The owner can leave: the dish and Inicio show the state
+const { backHref } = Astro.props;
+const copy = SCAN_COPY.processing;
+---
+
+<section data-scan-view="processing" hidden aria-labelledby="scan-processing-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.title} titleId="scan-processing-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div
+      class="grid h-[210px] place-items-center rounded-[14px] border border-border bg-[radial-gradient(60%_55%_at_50%_60%,var(--color-surface),var(--color-raise))] p-3.5 text-center text-subtle"
+    >
+      <div>
+        <Icon name="box" size={34} class="mx-auto" />
+        <p class="mt-2 font-bold text-muted">{copy.subtitle}</p>
+        <p class={SCAN_SOFT_TEXT_CLASSES}>{copy.canClose}</p>
+      </div>
+    </div>
+    <ol data-processing-stages class={SCAN_CARD_CLASSES} aria-live="polite">
+      {
+        copy.stages.map((stage, index) => (
+          <li data-processing-stage={index + 1} data-state="todo" class="group flex items-center gap-2.5 py-2 text-[13px]">
+            <span class="grid size-[22px] flex-none place-items-center rounded-full border-2 border-input-border group-data-[state=done]:border-success group-data-[state=done]:bg-success group-data-[state=done]:text-on-primary group-data-[state=now]:animate-spin group-data-[state=now]:border-primary group-data-[state=now]:border-t-transparent motion-reduce:group-data-[state=now]:animate-none">
+              <Icon name="check" size={13} class="hidden group-data-[state=done]:block" />
+            </span>
+            <span class="group-data-[state=now]:font-bold group-data-[state=now]:text-primary">{stage}</span>
+            <span data-processing-stage-status class="sr-only"></span>
+          </li>
+        ))
+      }
+    </ol>
+    <p data-processing-offline hidden role="status" class="flex items-center gap-2 rounded-xl bg-warning-soft px-3.5 py-2.5 text-[13px] font-semibold text-warning">
+      <Icon name="wifi-off" size={16} class="shrink-0" />
+      {copy.offline}
+    </p>
+    <span class:list={[SCAN_PILL_CLASSES, 'justify-self-start bg-primary-soft text-primary']}>
+      <Icon name="bell" size={13} />
+      {copy.notifyHint}
+    </span>
+  </div>
+</section>

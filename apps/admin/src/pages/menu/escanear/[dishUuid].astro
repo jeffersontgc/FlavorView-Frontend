@@ -1,0 +1,58 @@
+---
+import { validate as isUuid } from 'uuid';
+import ScanFlow from '../../../components/scan/ScanFlow.astro';
+import ScanNoticeScreen from '../../../components/scan/ScanNoticeScreen.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { STUDIO_PATH, buildStudioPath } from '../../../lib/menu/studio-url';
+import { SCAN_COPY } from '../../../lib/scans/capture/scan-copy';
+import { loadDishScanContext } from '../../../lib/scans/load-scan-page';
+import { buildScanFlowPlan } from '../../../lib/scans/scan-flow-plan';
+import { SCAN_PAGE_MESSAGES } from '../../../lib/scans/scan-page-messages';
+import { buildScanPagePath } from '../../../lib/scans/scan-paths';
+
+// Full-screen scan of one dish (steps 2 → 7), without the panel shell: on the phone it is the camera
+const NOT_FOUND_STATUS = 404;
+
+const dishUuid = Astro.params.dishUuid ?? '';
+const result = isUuid(dishUuid) ? await loadDishScanContext(Astro.cookies, dishUuid) : ({ kind: 'not-found' } as const);
+if (result.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
+
+const context = result.kind === 'found' ? result.context : undefined;
+const backHref = context ? buildStudioPath({ categoryUuid: context.dish.category?.uuid, dishUuid }) : STUDIO_PATH;
+const plan = context ? buildScanFlowPlan(context, backHref) : undefined;
+const scanUrl = new URL(buildScanPagePath(dishUuid), Astro.url.origin).href;
+const pageTitle = context ? `${SCAN_COPY.card.action} · ${context.dish.name}` : SCAN_COPY.card.action;
+---
+
+<Layout title={pageTitle} isEdgeToEdge>
+  {
+    result.kind === 'not-found' && (
+      <ScanNoticeScreen
+        appBarTitle={SCAN_COPY.card.action}
+        title={SCAN_PAGE_MESSAGES.NOT_FOUND_TITLE}
+        message={SCAN_PAGE_MESSAGES.NOT_FOUND_MESSAGE}
+        backHref={STUDIO_PATH}
+        backLabel={SCAN_PAGE_MESSAGES.BACK_TO_MENU}
+        icon="utensils-crossed"
+      />
+    )
+  }
+  {
+    result.kind === 'error' && (
+      <ScanNoticeScreen
+        appBarTitle={SCAN_COPY.card.action}
+        title={SCAN_PAGE_MESSAGES.ERROR_TITLE}
+        message={result.errorMessage}
+        backHref={Astro.url.pathname}
+        backLabel={SCAN_COPY.permissions.retry}
+        icon="alert-circle"
+      />
+    )
+  }
+  {
+    context && plan?.kind === 'blocked' && (
+      <ScanNoticeScreen appBarTitle={context.dish.name} title={plan.title} message={plan.message} backHref={backHref} />
+    )
+  }
+  {context && plan?.kind === 'flow' && <ScanFlow bootstrap={plan.bootstrap} scanUrl={scanUrl} />}
+</Layout>

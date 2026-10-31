@@ -1,0 +1,35 @@
+fragment DishScanFields on DishScan {
+  uuid
+  status
+  stage
+  photosCount
+  coverage
+  plateDiameterCm
+  failureReason
+  glbUrl
+  usdzUrl
+  sizeBytes
+  submittedAt
+  createdAt
+}
+
+query MyDishScan($uuid: String!) {
+  myDishScan(uuid: $uuid) {
+    ...DishScanFields
+  }
+}
+
+query MyDishScans($dishUuid: String!) {
+  myDishScans(dishUuid: $dishUuid) {
+    ...DishScanFields
+  }
+}
+
+query MyArQuota {
+  myArQuota {
+    active
+    limit
+    used
+    remaining
+  }
+}

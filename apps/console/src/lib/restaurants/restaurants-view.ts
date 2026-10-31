@@ -106,9 +106,19 @@ const formatExchangeRate = ({ currency, supportedCurrencies, exchangeRate }: Res
     : RESTAURANTS_MESSAGES.NOT_PROVIDED;
 };
 
+// "Activo · 12 de 20 usados" or "Inactivo"
+const buildArDishesLabel = (
+  { arDishesActive, arDishesLimit }: Pick<RestaurantDetail, 'arDishesActive' | 'arDishesLimit'>,
+  usedCount: number,
+): string => (arDishesActive ? `Activo · ${usedCount} de ${arDishesLimit} usados` : 'Inactivo');
+
 const joinPresent = (parts: (string | null)[]): string => parts.filter(Boolean).join(', ');
 
-export const buildRestaurantFacts = (restaurant: RestaurantDetail, menuUrl: string): Fact[] => [
+export const buildRestaurantFacts = (
+  restaurant: RestaurantDetail,
+  menuUrl: string,
+  arDishesUsedCount: number,
+): Fact[] => [
   { label: 'Nombre', value: restaurant.name },
   { label: 'Slug', value: restaurant.slug },
   { label: 'Menú', value: menuUrl },
@@ -120,6 +130,7 @@ export const buildRestaurantFacts = (restaurant: RestaurantDetail, menuUrl: stri
   { label: 'Moneda principal', value: restaurant.currency },
   { label: 'Monedas aceptadas', value: restaurant.supportedCurrencies.join(', ') },
   { label: 'Tasa de cambio', value: formatExchangeRate(restaurant) },
+  { label: 'Platos en 3D', value: buildArDishesLabel(restaurant, arDishesUsedCount) },
 ];
 
 export const buildSummaryCards = (summary: RestaurantSummary): SummaryCard[] => [

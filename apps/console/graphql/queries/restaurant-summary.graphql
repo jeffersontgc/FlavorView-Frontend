@@ -4,5 +4,6 @@ query RestaurantSummary($uuid: String!) {
     activeCategoriesCount
     dishesCount
     availableDishesCount
+    arDishesUsedCount
   }
 }

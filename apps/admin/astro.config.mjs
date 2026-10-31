@@ -24,6 +24,14 @@ export default defineConfig({
         url: true,
         default: 'http://localhost:4321',
       }),
+      // Public base of the API's file storage (scan models): the dish form accepts model URLs under it even
+      // when they are not https (localhost in development). In production, the R2 public domain
+      FLAVORVIEW_FILES_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:3000/files',
+      }),
     },
   },
   vite: {

@@ -1,0 +1,119 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { SCAN_DOM_IDS } from '../../lib/scans/scan-screens';
+import ScanAppBar from './ScanAppBar.astro';
+import {
+  SCAN_BODY_CLASSES,
+  SCAN_BUTTON_CLASSES,
+  SCAN_DIALOG_CLASSES,
+  SCAN_GHOST_BUTTON_CLASSES,
+  SCAN_SCREEN_CLASSES,
+  SCAN_SOFT_TEXT_CLASSES,
+} from './scan.styles';
+
+interface Props {
+  backHref: string;
+  dishName: string;
+}
+
+// Screen 7: the model in a 3D viewer, AR on the owner's own table, and "Usar en el menú". Also the failure
+const { backHref, dishName } = Astro.props;
+const copy = SCAN_COPY.result;
+---
+
+<section data-scan-view="result" hidden aria-labelledby="scan-result-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.title} titleId="scan-result-title" backHref={backHref} backLabel={copy.backToDish}>
+    <Badge slot="trailing" tone="success" size="md" class="mr-2">{copy.badge}</Badge>
+  </ScanAppBar>
+  <div class={SCAN_BODY_CLASSES}>
+    <div
+      class="relative h-[clamp(240px,46dvh,440px)] overflow-hidden rounded-[14px] border border-border bg-[radial-gradient(60%_55%_at_50%_60%,var(--color-surface),var(--color-raise))]"
+    >
+      <model-viewer
+        data-result-viewer
+        alt={copy.viewerLabel(dishName)}
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        camera-controls
+        auto-rotate
+        touch-action="pan-y"
+        shadow-intensity="1"
+        loading="eager"
+        class="block size-full [--poster-color:transparent]"
+      >
+        <span slot="ar-button" hidden></span>
+      </model-viewer>
+      <div data-result-loading class="absolute inset-0 grid place-items-center text-center text-muted" role="status">
+        <div class="grid justify-items-center gap-2">
+          <Icon name="loader" size={26} class="animate-spin text-primary motion-reduce:animate-none" />
+          <p class="text-[13px] font-semibold">{copy.loading}</p>
+          <div class="h-1.5 w-32 overflow-hidden rounded-full bg-border">
+            <i data-result-progress class="block h-full w-0 rounded-full bg-primary"></i>
+          </div>
+        </div>
+      </div>
+      <div data-result-error hidden role="alert" class="absolute inset-0 grid place-items-center bg-surface/95 p-5 text-center">
+        <div class="grid justify-items-center gap-3">
+          <Icon name="alert-circle" size={26} class="text-danger" />
+          <p class="max-w-[32ch] text-[13px] font-semibold">{copy.loadError}</p>
+          <Button variant="secondary" data-result-reload class="text-[13px]">
+            <Icon name="refresh-cw" size={16} />
+            {copy.reload}
+          </Button>
+        </div>
+      </div>
+    </div>
+    <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}>
+      <span>{copy.viewerHint}</span><span data-result-size></span>
+    </p>
+    <p data-result-ar-unavailable hidden class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}>{copy.arUnavailable}</p>
+    <Button variant="secondary" data-result-ar disabled class:list={[SCAN_BUTTON_CLASSES, 'bg-surface-2!']}>
+      <Icon name="scan-eye" size={20} />
+      {copy.viewInAr}
+    </Button>
+    <p data-result-alert role="alert" hidden class="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger"></p>
+    <Button data-result-apply class={SCAN_BUTTON_CLASSES}>
+      <Icon name="check" size={20} />
+      <span data-result-apply-label>{copy.useInMenu}</span>
+    </Button>
+    <Button variant="secondary" data-scan-rescan class={SCAN_GHOST_BUTTON_CLASSES}>{copy.rescan}</Button>
+    <p data-scan-rescan-blocked hidden class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}></p>
+  </div>
+
+  <dialog
+    id={SCAN_DOM_IDS.replaceDialog}
+    aria-labelledby={`${SCAN_DOM_IDS.replaceDialog}-title`}
+    aria-describedby={`${SCAN_DOM_IDS.replaceDialog}-message`}
+    class={SCAN_DIALOG_CLASSES}
+  >
+    <h2 id={`${SCAN_DOM_IDS.replaceDialog}-title`} class="text-lg font-bold">{copy.replaceTitle}</h2>
+    <p id={`${SCAN_DOM_IDS.replaceDialog}-message`} class="mt-2 text-sm text-muted">{copy.replaceConfirm}</p>
+    <div class="mt-6 flex justify-end gap-3">
+      <Button variant="secondary" data-replace-cancel>{copy.cancel}</Button>
+      <Button data-replace-confirm>{copy.replaceAction}</Button>
+    </div>
+  </dialog>
+</section>
+
+<section data-scan-view="failed" hidden aria-labelledby="scan-failed-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.title} titleId="scan-failed-title" backHref={backHref} backLabel={copy.backToDish} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class="grid justify-items-center gap-3 pt-6 text-center">
+      <span class="grid size-14 place-items-center rounded-2xl bg-danger-soft text-danger">
+        <Icon name="alert-circle" size={26} />
+      </span>
+      <h2 class="text-lg font-bold">{copy.failedTitle}</h2>
+      <p data-failed-reason class="max-w-[36ch] text-muted">{copy.failedFallback}</p>
+    </div>
+    <Button data-scan-rescan class={SCAN_BUTTON_CLASSES}>
+      <Icon name="refresh-cw" size={18} />
+      {copy.retry}
+    </Button>
+    <p data-scan-rescan-blocked hidden class="rounded-xl bg-warning-soft px-3.5 py-2.5 text-center text-[13px] font-semibold text-warning"></p>
+    <LinkButton href={backHref} variant="secondary" class={SCAN_GHOST_BUTTON_CLASSES}>{copy.backToDish}</LinkButton>
+  </div>
+</section>

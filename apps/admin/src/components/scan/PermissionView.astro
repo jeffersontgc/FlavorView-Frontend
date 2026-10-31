@@ -1,0 +1,40 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import PermissionSteps from './PermissionSteps.astro';
+import ScanAppBar from './ScanAppBar.astro';
+import { SCAN_BODY_CLASSES, SCAN_BUTTON_CLASSES, SCAN_CARD_CLASSES, SCAN_GHOST_BUTTON_CLASSES, SCAN_SCREEN_CLASSES } from './scan.styles';
+
+interface Props {
+  backHref: string;
+}
+
+// Camera permission denied: how to turn it back on, for the two browsers owners use
+const { backHref } = Astro.props;
+const copy = SCAN_COPY.permissions;
+---
+
+<section data-scan-view="permission" hidden aria-labelledby="scan-permission-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.cameraDeniedTitle} titleId="scan-permission-title" backHref={backHref} backIcon="x" backLabel={copy.back} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class="grid justify-items-center gap-2 pt-4 text-center">
+      <span class="grid size-14 place-items-center rounded-2xl bg-danger-soft text-danger">
+        <Icon name="camera-off" size={26} />
+      </span>
+      <p class="max-w-[34ch] text-muted">{copy.cameraDeniedBody}</p>
+    </div>
+    <div data-permission-steps="android" class={SCAN_CARD_CLASSES}>
+      <PermissionSteps label={copy.androidLabel} steps={copy.cameraDeniedStepsAndroid} />
+    </div>
+    <div data-permission-steps="ios" class={SCAN_CARD_CLASSES}>
+      <PermissionSteps label={copy.iosLabel} steps={copy.cameraDeniedStepsIos} />
+    </div>
+    <Button data-scan-retry-camera class={SCAN_BUTTON_CLASSES}>
+      <Icon name="refresh-cw" size={18} />
+      {copy.retry}
+    </Button>
+    <LinkButton href={backHref} variant="secondary" class={SCAN_GHOST_BUTTON_CLASSES}>{copy.back}</LinkButton>
+  </div>
+</section>

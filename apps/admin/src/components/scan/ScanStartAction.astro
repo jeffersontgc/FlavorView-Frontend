@@ -1,0 +1,27 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import type { IconName } from '@flavorview/ui/icon-registry';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { buildScanPagePath } from '../../lib/scans/scan-paths';
+import DesktopScanQr from './DesktopScanQr.astro';
+import { SCAN_BUTTON_CLASSES } from './scan.styles';
+
+interface Props {
+  dishUuid: string;
+  scanUrl: string;
+  label: string;
+  icon: IconName;
+}
+
+// Starts a scan: the button on a phone (touch screen), the QR of screen D on a computer (fine pointer).
+// The scan page checks the camera again and falls back to screen D when there is none
+const { dishUuid, scanUrl, label, icon } = Astro.props;
+---
+
+<LinkButton href={buildScanPagePath(dishUuid)} class:list={[SCAN_BUTTON_CLASSES, 'pointer-fine:hidden']}>
+  <Icon name={icon} size={20} />
+  {label}
+</LinkButton>
+<div class="hidden pointer-fine:block">
+  <DesktopScanQr id={`scan-card-qr-${dishUuid}`} scanUrl={scanUrl} size={112} />
+</div>

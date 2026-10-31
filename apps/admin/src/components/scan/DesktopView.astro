@@ -1,0 +1,33 @@
+---
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { SCAN_DOM_IDS } from '../../lib/scans/scan-screens';
+import DesktopScanQr from './DesktopScanQr.astro';
+import ScanAppBar from './ScanAppBar.astro';
+import { SCAN_BODY_CLASSES, SCAN_CARD_CLASSES, SCAN_GHOST_BUTTON_CLASSES, SCAN_SCREEN_CLASSES, SCAN_SOFT_TEXT_CLASSES } from './scan.styles';
+
+interface Props {
+  backHref: string;
+  dishName: string;
+  scanUrl: string;
+}
+
+const { backHref, dishName, scanUrl } = Astro.props;
+const copy = SCAN_COPY.desktop;
+---
+
+<section data-scan-view="desktop" hidden aria-labelledby="scan-desktop-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={dishName} titleId="scan-desktop-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class:list={[SCAN_BODY_CLASSES, 'max-w-xl pt-8']}>
+    <div class:list={[SCAN_CARD_CLASSES, 'grid gap-3 p-5']}>
+      <p class="flex items-center gap-2.5 font-bold">
+        <span class="grid size-[26px] place-items-center rounded-full bg-foreground text-[13px] font-extrabold text-surface" aria-hidden="true">D</span>
+        {copy.eyebrow}
+      </p>
+      <p data-desktop-no-camera hidden class="rounded-lg bg-warning-soft px-3 py-2 text-[13px] font-semibold text-warning">{copy.noCamera}</p>
+      <DesktopScanQr id={SCAN_DOM_IDS.desktopQr} scanUrl={scanUrl} size={140} />
+      <p class={SCAN_SOFT_TEXT_CLASSES}>{SCAN_COPY.card.duration}</p>
+    </div>
+    <LinkButton href={backHref} variant="secondary" class={SCAN_GHOST_BUTTON_CLASSES}>{SCAN_COPY.permissions.back}</LinkButton>
+  </div>
+</section>

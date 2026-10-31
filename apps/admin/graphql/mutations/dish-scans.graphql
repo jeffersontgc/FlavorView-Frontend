@@ -1,0 +1,23 @@
+mutation StartDishScan($dishUuid: String!) {
+  startDishScan(dishUuid: $dishUuid) {
+    ...DishScanFields
+  }
+}
+
+mutation SubmitDishScan($uuid: String!, $args: SubmitDishScanInput!) {
+  submitDishScan(uuid: $uuid, args: $args) {
+    ...DishScanFields
+  }
+}
+
+mutation ApplyDishScan($uuid: String!) {
+  applyDishScan(uuid: $uuid) {
+    ...DishScanFields
+  }
+}
+
+mutation DiscardDishScan($uuid: String!) {
+  discardDishScan(uuid: $uuid) {
+    ...DishScanFields
+  }
+}

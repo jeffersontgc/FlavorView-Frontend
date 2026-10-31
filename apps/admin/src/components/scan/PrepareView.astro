@@ -1,0 +1,51 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { PREPARE_TIP_ICONS } from '../../lib/scans/scan-screens';
+import ScanAppBar from './ScanAppBar.astro';
+import StepDots from './StepDots.astro';
+import { SCAN_BODY_CLASSES, SCAN_BUTTON_CLASSES, SCAN_SCREEN_CLASSES, SCAN_TIP_ICON_CLASSES, SCAN_TIP_ROW_CLASSES } from './scan.styles';
+
+interface Props {
+  backHref: string;
+}
+
+const { backHref } = Astro.props;
+const copy = SCAN_COPY.prepare;
+---
+
+<section data-scan-view="prepare" hidden aria-labelledby="scan-prepare-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar
+    title={copy.eyebrow}
+    titleId="scan-prepare-title"
+    backHref={backHref}
+    backIcon="x"
+    backLabel={SCAN_COPY.permissions.back}
+    stepLabel={copy.step}
+  />
+  <div class={SCAN_BODY_CLASSES}>
+    <h2 class="sr-only">{copy.title}</h2>
+    <ul>
+      {
+        copy.tips.map((tip, index) => (
+          <li class={SCAN_TIP_ROW_CLASSES}>
+            <span class={SCAN_TIP_ICON_CLASSES}>
+              <Icon name={PREPARE_TIP_ICONS[index] ?? 'info'} size={20} />
+            </span>
+            <div>
+              <b class="block text-[13.5px]">{tip.title}</b>
+              <span class="text-[12.5px] leading-snug text-muted">{tip.body}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <StepDots current={1} />
+    <label class="flex min-h-11 cursor-pointer items-center justify-center gap-2.5 text-[13px] font-semibold text-muted">
+      <input type="checkbox" data-scan-skip-tips class="size-5 accent-primary" />
+      {copy.dontShowAgain}
+    </label>
+    <Button data-scan-go="howto" class={SCAN_BUTTON_CLASSES}>{copy.next}</Button>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+---
+import { PREPARE_STEPS } from '../../lib/scans/scan-screens';
+
+interface Props {
+  // 1-based
+  current: number;
+}
+
+const { current } = Astro.props;
+---
+
+<div class="flex justify-center gap-1.5 py-1" aria-hidden="true">
+  {
+    PREPARE_STEPS.map((step) => (
+      <i class:list={['block h-1.5 rounded-full', step === current ? 'w-[18px] bg-primary' : 'w-1.5 bg-input-border']} />
+    ))
+  }
+</div>

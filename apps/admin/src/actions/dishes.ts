@@ -1,6 +1,7 @@
 import { defineAction } from 'astro:actions';
 import { toValidationFailure } from '@flavorview/utils/form-errors';
-import { dishSchema } from '@flavorview/utils/schemas/dish.schema';
+import { buildDishSchema } from '@flavorview/utils/schemas/dish.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { CreateDishDocument, RemoveDishDocument, UpdateDishDocument } from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
@@ -19,7 +20,7 @@ import {
 
 const readDishUuid = (formData: FormData): string => readUuidField(formData, 'uuid', MENU_ERROR_MESSAGES.DISH_NOT_FOUND);
 
-const parseDish = (formData: FormData) => dishSchema.safeParse(buildDishCandidate(readDishFormValues(formData)));
+const parseDish = (formData: FormData) => buildDishSchema(FLAVORVIEW_FILES_URL).safeParse(buildDishCandidate(readDishFormValues(formData)));
 
 const create = defineAction({
   accept: 'form',

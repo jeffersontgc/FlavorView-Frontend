@@ -1,4 +1,4 @@
-import { isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { isAllowedModelUrl, isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
 
 // Typing a URL updates the preview once the owner pauses, not on every key
 const INPUT_SETTLE_MS = 400;
@@ -22,6 +22,12 @@ const VIEWER_KIND_LABELS: Record<ViewerState, string> = { model: 'Vista 3D', pho
 const readUrl = (input: HTMLInputElement | null, pattern?: RegExp): string | undefined => {
   const value = input?.value.trim() ?? '';
   return isHttpsUrl(value) && (!pattern || pattern.test(value)) ? value : undefined;
+};
+
+// Models may also live in our own storage (http on localhost in development)
+const readModelUrl = (input: HTMLInputElement | null, pattern: RegExp, filesBaseUrl: string | undefined): string | undefined => {
+  const value = input?.value.trim() ?? '';
+  return isAllowedModelUrl(value, filesBaseUrl) && pattern.test(value) ? value : undefined;
 };
 
 let modelViewerLoad: Promise<unknown> | undefined;
@@ -73,8 +79,8 @@ const initViewer = (parts: ViewerParts): void => {
 
   const render = () => {
     const imageUrl = readUrl(imageInput);
-    const glbUrl = readUrl(glbInput, MODEL_URL_PATTERNS.GLB);
-    const usdzUrl = readUrl(usdzInput, MODEL_URL_PATTERNS.USDZ);
+    const glbUrl = readModelUrl(glbInput, MODEL_URL_PATTERNS.GLB, viewer.dataset.filesUrl);
+    const usdzUrl = readModelUrl(usdzInput, MODEL_URL_PATTERNS.USDZ, viewer.dataset.filesUrl);
     const state: ViewerState = glbUrl ? 'model' : imageUrl ? 'photo' : 'empty';
 
     if (glbUrl) {

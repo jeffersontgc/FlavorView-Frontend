@@ -1,0 +1,137 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import type { ScanCardResult } from '../../lib/scans/load-scan-page';
+import { getScansLeft, resolveScanEntryState } from '../../lib/scans/scan-entry';
+import { SCAN_ERROR_MESSAGES } from '../../lib/scans/scan-errors';
+import { buildScanPagePath } from '../../lib/scans/scan-paths';
+import ScanStartAction from './ScanStartAction.astro';
+import { SCAN_BUTTON_CLASSES, SCAN_PILL_CLASSES, SCAN_SOFT_TEXT_CLASSES } from './scan.styles';
+
+interface Props {
+  dishUuid: string;
+  isSlotConsumed: boolean;
+  card: ScanCardResult;
+  // Absolute URL of the scan page, for the computer's QR (screen D)
+  scanUrl: string;
+  retryHref: string;
+}
+
+// "Dale vida en 3D" in the dish inspector (mockup screen 1): what the owner can do with this dish's scan
+const { dishUuid, isSlotConsumed, card, scanUrl, retryHref } = Astro.props;
+const data = card.kind === 'loaded' ? card.data : undefined;
+const state = data ? resolveScanEntryState({ quota: data.quota, scans: data.scans, isSlotConsumed }) : undefined;
+const scansLeft = data ? getScansLeft(data.scans) : 0;
+const scanPath = buildScanPagePath(dishUuid);
+const copy = SCAN_COPY.card;
+---
+
+{
+  card.kind === 'error' && (
+    <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'mx-3.5 mt-3 flex items-center gap-2']}>
+      <Icon name="alert-circle" size={16} class="shrink-0 text-danger" />
+      {SCAN_ERROR_MESSAGES.GENERIC}
+      <a href={retryHref} class="font-semibold text-primary underline">
+        {SCAN_COPY.permissions.retry}
+      </a>
+    </p>
+  )
+}
+{
+  data && state && (
+    <section
+      aria-labelledby="scan-card-title"
+      data-scan-card={state.kind}
+      class="mx-3.5 mt-3 grid gap-2.5 rounded-2xl border-[1.5px] border-dashed border-input-border bg-surface p-3.5"
+    >
+      <div class="grid grid-cols-[40px_1fr] items-start gap-3">
+        <span class="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
+          <Icon name="scan-line" size={20} />
+        </span>
+        <div>
+          <h3 id="scan-card-title" class="text-[13.5px] font-bold">
+            {copy.title}
+          </h3>
+          <p class="text-[12.5px] leading-snug text-muted">{copy.body}</p>
+        </div>
+      </div>
+
+      {state.kind === 'inactive' && <p class="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted">{copy.inactive}</p>}
+
+      {state.kind === 'quota_limit' && (
+        <div class="rounded-lg bg-warning-soft px-3 py-2.5 text-[13px] text-warning">
+          <p class="font-bold">{copy.limitReached(state.used, state.limit)}</p>
+          <p>{SCAN_ERROR_MESSAGES.AR_LIMIT_REACHED}</p>
+        </div>
+      )}
+
+      {state.kind === 'dish_limit' && (
+        <p class="rounded-lg bg-warning-soft px-3 py-2.5 text-[13px] font-semibold text-warning">{SCAN_ERROR_MESSAGES.DISH_SCAN_LIMIT}</p>
+      )}
+
+      {state.kind === 'in_progress' && (
+        <>
+          <p class="flex flex-wrap items-center gap-2">
+            <span class:list={[SCAN_PILL_CLASSES, 'bg-primary-soft text-primary']}>
+              <Icon name="loader" size={13} class="animate-spin motion-reduce:animate-none" />
+              {copy.inProgress}
+            </span>
+            <span class={SCAN_SOFT_TEXT_CLASSES}>{copy.stageLine(state.stageLabel)}</span>
+          </p>
+          <LinkButton href={scanPath} variant="secondary" class={SCAN_BUTTON_CLASSES}>
+            {copy.viewProgress}
+          </LinkButton>
+        </>
+      )}
+
+      {state.kind === 'unfinished' && (
+        <>
+          <p class="text-[13px] font-semibold">{copy.unfinished}</p>
+          <LinkButton href={scanPath} class:list={[SCAN_BUTTON_CLASSES, 'pointer-fine:hidden']}>
+            <Icon name="camera" size={18} />
+            {copy.continueScan}
+          </LinkButton>
+          <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'hidden pointer-fine:block']}>{copy.unfinishedHint}</p>
+        </>
+      )}
+
+      {state.kind === 'ready' && (
+        <>
+          <p class:list={[SCAN_PILL_CLASSES, 'justify-self-start bg-success-soft text-success']}>
+            <Icon name="check" size={13} />
+            {copy.ready}
+          </p>
+          <LinkButton href={scanPath} class={SCAN_BUTTON_CLASSES}>
+            <Icon name="scan-eye" size={18} />
+            {copy.review}
+          </LinkButton>
+        </>
+      )}
+
+      {state.kind === 'failed' && (
+        <>
+          <div class="rounded-lg bg-danger-soft px-3 py-2.5 text-[13px] text-danger">
+            <p class="font-bold">{copy.failed}</p>
+            {state.scan.failureReason && <p>{state.scan.failureReason}</p>}
+          </div>
+          {state.canRetry && <ScanStartAction dishUuid={dishUuid} scanUrl={scanUrl} label={copy.retry} icon="refresh-cw" />}
+        </>
+      )}
+
+      {state.kind === 'can_scan' && (
+        <>
+          <ScanStartAction dishUuid={dishUuid} scanUrl={scanUrl} label={copy.action} icon="scan-line" />
+          <span class:list={[SCAN_SOFT_TEXT_CLASSES, 'text-center']}>{copy.duration}</span>
+        </>
+      )}
+
+      {(state.kind === 'can_scan' || (state.kind === 'failed' && state.canRetry) || state.kind === 'ready') && (
+        <p class:list={[SCAN_SOFT_TEXT_CLASSES, 'flex flex-wrap justify-center gap-x-3 text-center']}>
+          <span>{copy.scansLeft(scansLeft)}</span>
+          {!isSlotConsumed && <span>{copy.quotaLine(data.quota.used, data.quota.limit)}</span>}
+        </p>
+      )}
+    </section>
+  )
+}

@@ -8,11 +8,20 @@ import AttentionTile from '../components/home/AttentionTile.astro';
 import HeroTile from '../components/home/HeroTile.astro';
 import QrTile from '../components/home/QrTile.astro';
 import RecentDishesTile from '../components/home/RecentDishesTile.astro';
+import ScanNoticesTile from '../components/home/ScanNoticesTile.astro';
 import StatTile from '../components/home/StatTile.astro';
 import AdminLayout from '../layouts/AdminLayout.astro';
-import { buildAttentionItems, buildPublicMenuUrl, buildStatTiles, HOME_MESSAGES } from '../lib/home/home-view';
+import {
+  buildAttentionItems,
+  buildPublicMenuUrl,
+  buildScanNoticeItems,
+  buildStatTiles,
+  HOME_MESSAGES,
+} from '../lib/home/home-view';
 import { loadHome } from '../lib/home/load-home';
 import { NEW_DISH_PATH } from '../lib/navigation';
+import { getStageLabel } from '../lib/scans/scan-entry';
+import { buildScanPagePath } from '../lib/scans/scan-paths';
 
 const { user } = Astro.locals;
 const { summary, errorMessage } = await loadHome(Astro.cookies);
@@ -20,6 +29,7 @@ const stats = summary?.myMenuStats;
 const restaurant = summary?.myRestaurant;
 const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
 const isMenuEmpty = stats?.dishesCount === 0;
+const scanNotices = summary ? buildScanNoticeItems(summary.myDishScanNotices, buildScanPagePath, getStageLabel) : [];
 ---
 
 <AdminLayout title="Inicio">
@@ -44,6 +54,7 @@ const isMenuEmpty = stats?.dishesCount === 0;
         {buildStatTiles(stats, restaurant).map((tile) => (
           <StatTile {...tile} />
         ))}
+        {scanNotices.length > 0 && <ScanNoticesTile items={scanNotices} />}
         <AttentionTile items={buildAttentionItems(stats)} />
         <RecentDishesTile dishes={stats.recentDishes} />
       </div>

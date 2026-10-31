@@ -1,0 +1,48 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { SCAN_DOM_IDS } from '../../lib/scans/scan-screens';
+import { SCAN_DIALOG_CLASSES, SCAN_TIP_ICON_CLASSES, SCAN_TIP_ROW_CLASSES } from './scan.styles';
+
+// Dialogs of the camera: leaving keeps the photos; help repeats how to move. Both pause the capture
+const copy = SCAN_COPY.camera;
+---
+
+<dialog
+  id={SCAN_DOM_IDS.exitDialog}
+  aria-labelledby={`${SCAN_DOM_IDS.exitDialog}-title`}
+  aria-describedby={`${SCAN_DOM_IDS.exitDialog}-message`}
+  class={SCAN_DIALOG_CLASSES}
+>
+  <h2 id={`${SCAN_DOM_IDS.exitDialog}-title`} class="text-lg font-bold">{copy.exitTitle}</h2>
+  <p id={`${SCAN_DOM_IDS.exitDialog}-message`} class="mt-2 text-sm text-muted">{copy.exitKeepsPhotos}</p>
+  <div class="mt-6 grid gap-2">
+    <Button data-camera-exit-cancel class="min-h-12 rounded-xl font-bold">{copy.exitCancel}</Button>
+    <Button variant="secondary" data-camera-exit-confirm class="min-h-12 rounded-xl font-bold">{copy.exitConfirm}</Button>
+  </div>
+</dialog>
+
+<dialog id={SCAN_DOM_IDS.helpDialog} aria-labelledby={`${SCAN_DOM_IDS.helpDialog}-title`} class={SCAN_DIALOG_CLASSES}>
+  <h2 id={`${SCAN_DOM_IDS.helpDialog}-title`} class="text-lg font-bold">{copy.helpTitle}</h2>
+  <ol class="mt-3">
+    {
+      SCAN_COPY.howToMove.rings.map((ring, index) => (
+        <li class={SCAN_TIP_ROW_CLASSES}>
+          <span class={SCAN_TIP_ICON_CLASSES} aria-hidden="true">{index + 1}</span>
+          <div>
+            <b class="block text-[13.5px]">{ring.title}</b>
+            <span class="text-[12.5px] leading-snug text-muted">{ring.body}</span>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div data-help-sensor hidden class="mt-3 rounded-xl bg-warning-soft p-3 text-[13px] text-warning">
+    <p class="font-bold">{SCAN_COPY.permissions.sensorDeniedTitle}</p>
+    <p class="mt-1">{SCAN_COPY.permissions.sensorDeniedBody}</p>
+    <ol class="mt-2 list-decimal pl-5">
+      {SCAN_COPY.permissions.sensorDeniedStepsIos.map((step) => <li>{step}</li>)}
+    </ol>
+  </div>
+  <Button data-camera-help-close class="mt-5 min-h-12 w-full rounded-xl font-bold">{copy.helpClose}</Button>
+</dialog>

@@ -30,6 +30,8 @@ const RESTAURANT: RestaurantDetail = {
   currency: 'NIO',
   supportedCurrencies: ['NIO', 'USD'],
   exchangeRate: 36.5,
+  arDishesActive: false,
+  arDishesLimit: 0,
   isActive: true,
   status: 'ACTIVE',
   createdAt: '2026-01-01T00:00:00Z',
@@ -89,14 +91,14 @@ describe('buildMenuUrl', () => {
 
 describe('buildRestaurantFacts', () => {
   it('falls back for missing contact data and shows the rate', () => {
-    const facts = Object.fromEntries(buildRestaurantFacts(RESTAURANT, 'x').map(({ label, value }) => [label, value]));
+    const facts = Object.fromEntries(buildRestaurantFacts(RESTAURANT, 'x', 0).map(({ label, value }) => [label, value]));
     expect(facts['Teléfono']).toBe('No registrado');
     expect(facts['Ubicación']).toBe('Managua');
     expect(facts['Tasa de cambio']).toBe('1 USD = C$36.50');
   });
 
   const rateOf = (restaurant: RestaurantDetail) =>
-    buildRestaurantFacts(restaurant, 'x').find(({ label }) => label === 'Tasa de cambio')?.value;
+    buildRestaurantFacts(restaurant, 'x', 0).find(({ label }) => label === 'Tasa de cambio')?.value;
 
   it('words the rate from the secondary currency when USD is the main one', () => {
     const usdMain = { ...RESTAURANT, currency: 'USD' as const, supportedCurrencies: ['USD' as const, 'NIO' as const], exchangeRate: 0.5 };
@@ -110,7 +112,7 @@ describe('buildRestaurantFacts', () => {
 
 describe('buildSummaryCards', () => {
   it('maps the four counts', () => {
-    const summary = { categoriesCount: 1, activeCategoriesCount: 2, dishesCount: 3, availableDishesCount: 4 };
+    const summary = { categoriesCount: 1, activeCategoriesCount: 2, dishesCount: 3, availableDishesCount: 4, arDishesUsedCount: 0 };
     expect(buildSummaryCards(summary).map(({ value }) => value)).toEqual([1, 2, 3, 4]);
   });
 });

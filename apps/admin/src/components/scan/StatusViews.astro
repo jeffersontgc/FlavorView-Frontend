@@ -1,0 +1,43 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import ScanAppBar from './ScanAppBar.astro';
+import { SCAN_BODY_CLASSES, SCAN_BUTTON_CLASSES, SCAN_GHOST_BUTTON_CLASSES, SCAN_SCREEN_CLASSES } from './scan.styles';
+
+interface Props {
+  backHref: string;
+  dishName: string;
+}
+
+// The two transient screens of the flow: getting ready (start, resume lookup) and a failure to get ready
+const { backHref, dishName } = Astro.props;
+---
+
+<section data-scan-view="loading" aria-labelledby="scan-loading-title" aria-busy="true" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={dishName} titleId="scan-loading-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class="grid min-h-[60dvh] place-items-center p-6 text-center">
+    <div class="grid justify-items-center gap-3 text-muted">
+      <Icon name="loader" size={28} class="animate-spin text-primary motion-reduce:animate-none" />
+      <p class="font-semibold">{SCAN_COPY.start.loading}</p>
+    </div>
+  </div>
+</section>
+
+<section data-scan-view="error" hidden aria-labelledby="scan-error-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={dishName} titleId="scan-error-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class="grid justify-items-center gap-3 pt-6 text-center">
+      <span class="grid size-14 place-items-center rounded-2xl bg-danger-soft text-danger">
+        <Icon name="alert-circle" size={26} />
+      </span>
+      <p data-scan-error-message role="alert" class="max-w-[34ch] font-semibold">{SCAN_COPY.start.failed}</p>
+    </div>
+    <Button data-scan-error-retry class={SCAN_BUTTON_CLASSES}>
+      <Icon name="refresh-cw" size={18} />
+      {SCAN_COPY.permissions.retry}
+    </Button>
+    <LinkButton href={backHref} variant="secondary" class={SCAN_GHOST_BUTTON_CLASSES}>{SCAN_COPY.permissions.back}</LinkButton>
+  </div>
+</section>

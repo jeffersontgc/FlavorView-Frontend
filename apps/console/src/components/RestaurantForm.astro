@@ -11,6 +11,7 @@ import Textarea from '@flavorview/ui/Textarea.astro';
 import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
 import type { FieldErrors } from '../lib/form-errors';
 import {
+  AR_SWITCH_ON_VALUE,
   CURRENCY_OPTIONS,
   getFirstErrorField,
   OWNER_PASSWORD_FIELD,
@@ -124,6 +125,36 @@ const focusField = getFirstErrorField(errors);
         )
       }
     </fieldset>
+  </Card>
+
+  <Card class="space-y-5">
+    <h2 class="text-lg font-bold text-foreground">Platos en 3D (AR)</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="space-y-1">
+        <Switch
+          id="arDishesActive"
+          name="arDishesActive"
+          value={AR_SWITCH_ON_VALUE}
+          label="Platos en 3D (AR)"
+          checked={values.arDishesActive}
+          autofocus={focusField === 'arDishesActive'}
+        />
+        <p class="text-sm text-muted">El cobro se acuerda fuera del sistema</p>
+      </div>
+      <FormField id="arDishesLimit" label="Límite de platos en 3D" helpText="Entre 0 y 500" error={errors.arDishesLimit}>
+        <Input
+          id="arDishesLimit"
+          name="arDishesLimit"
+          type="number"
+          step="1"
+          min="0"
+          max={RESTAURANT_LIMITS.AR_DISHES_LIMIT_MAX}
+          inputmode="numeric"
+          value={values.arDishesLimit}
+          autofocus={focusField === 'arDishesLimit'}
+        />
+      </FormField>
+    </div>
   </Card>
 
   {

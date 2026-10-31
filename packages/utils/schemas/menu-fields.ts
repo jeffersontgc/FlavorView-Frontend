@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { isAllowedModelUrl } from './model-url';
 
 // Same limits as the API (web-be/src/utils/constants.ts: COLUMN_LENGTH, MONEY_MAX, DISH_LIMITS)
 export const MENU_LIMITS = {
@@ -37,6 +38,15 @@ export const MENU_SCHEMA_MESSAGES = {
 
 const MESSAGES = MENU_SCHEMA_MESSAGES;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// A 3D model: https, or a file of our own storage (scan models are http on localhost in development)
+export const optionalModelUrl = (filePattern: { pattern: RegExp; message: string }, filesBaseUrl?: string) =>
+  z
+    .url({ protocol: /^https?$/, error: MESSAGES.URL_INVALID })
+    .max(MENU_LIMITS.URL_MAX, { error: MESSAGES.URL_TOO_LONG })
+    .refine((value) => isAllowedModelUrl(value, filesBaseUrl), { error: MESSAGES.URL_INVALID })
+    .regex(filePattern.pattern, { error: filePattern.message })
+    .optional();
+
 // Plain decimal notation with up to 2 decimals, the scale of the money columns
 const MONEY_PATTERN = /^\d+(?:\.\d{1,2})?$/;
 

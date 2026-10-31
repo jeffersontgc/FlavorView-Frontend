@@ -14,10 +14,22 @@ interface Props {
   variant?: 'plain' | 'card';
   // Name shown under the QR in the card variant
   name?: string;
+  // Accessible name of the QR image; the menu QR by default
+  label?: string;
   class?: string;
 }
 
-const { id, menuUrl, brandColor, logoUrl, size = DEFAULT_QR_SIZE, variant = 'plain', name, class: className } = Astro.props;
+const {
+  id,
+  menuUrl,
+  brandColor,
+  logoUrl,
+  size = DEFAULT_QR_SIZE,
+  variant = 'plain',
+  name,
+  label = QR_ARIA_LABEL,
+  class: className,
+} = Astro.props;
 const isCard = variant === 'card';
 ---
 
@@ -31,7 +43,7 @@ const isCard = variant === 'card';
     data-logo-url={logoUrl ?? ''}
     data-size={size}
     role="img"
-    aria-label={QR_ARIA_LABEL}
+    aria-label={label}
     aria-busy="true"
     class={QR_SURFACE_CLASSES}
     style={`width:${size}px;aspect-ratio:1/1`}

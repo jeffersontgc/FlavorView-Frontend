@@ -8,6 +8,9 @@ import { getCurrencySymbol, type CurrencySettings } from '../../lib/menu/money';
 import { getFormErrors, pickFeedback, resolveFormValues } from '../../lib/menu/studio-feedback';
 import type { StudioFeedback } from '../../lib/menu/studio-outcome';
 import type { StudioFormActions } from '../../lib/menu/studio-form-actions';
+import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import type { ScanCardResult } from '../../lib/scans/load-scan-page';
+import ScanCard from '../scan/ScanCard.astro';
 import { buildRemoveDishMessage, STUDIO_MESSAGES, type InspectorState } from '../../lib/menu/studio-view';
 import DishForm from './DishForm.astro';
 import DishOptionsEditor from './DishOptionsEditor.astro';
@@ -30,6 +33,9 @@ interface Props {
   feedback?: StudioFeedback;
   // A rejected move or remove of the dish or its options
   areaAlert?: string;
+  // "Dale vida en 3D": the dish's 3D scan state, and the absolute scan URL for the computer's QR
+  scanCard: ScanCardResult;
+  scanUrl?: string;
 }
 
 const {
@@ -44,6 +50,8 @@ const {
   actions,
   feedback,
   areaAlert,
+  scanCard,
+  scanUrl,
 } = Astro.props;
 
 const isOpen = inspector.kind !== 'closed';
@@ -138,6 +146,21 @@ const closeLabel = `Cerrar y volver a ${categoryName}`;
           <div class="pt-3.5">
             <DishViewer values={formValues} dishName={dish?.name ?? STUDIO_MESSAGES.NEW_DISH} />
           </div>
+          {dish && scanUrl && (
+            <ScanCard
+              dishUuid={dish.uuid}
+              isSlotConsumed={dish.arSlotConsumed}
+              card={scanCard}
+              scanUrl={scanUrl}
+              retryHref={retryHref}
+            />
+          )}
+          {inspector.kind === 'new' && (
+            <p class:list={[SOFT_TEXT_CLASSES, 'mx-3.5 mt-3 flex items-start gap-2']}>
+              <Icon name="scan-line" size={16} class="mt-0.5 shrink-0" />
+              {SCAN_COPY.card.saveFirst}
+            </p>
+          )}
           <DishForm
             action={dish ? actions.dish.update : actions.dish.create}
             submitLabel={dish ? 'Guardar cambios' : 'Crear plato'}

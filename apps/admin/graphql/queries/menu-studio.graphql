@@ -55,6 +55,7 @@ query MenuDish($uuid: String!) {
     imageUrl
     modelGlbUrl
     modelUsdzUrl
+    arSlotConsumed
     isAvailable
     sortOrder
     category {

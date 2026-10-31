@@ -30,4 +30,13 @@ query HomeSummary {
     currency
     supportedCurrencies
   }
+  myDishScanNotices {
+    scanUuid
+    status
+    stage
+    dishUuid
+    dishName
+    categoryUuid
+    createdAt
+  }
 }

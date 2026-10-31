@@ -1,0 +1,107 @@
+---
+import Button from '@flavorview/ui/Button.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import { RING_DIAL_LABELS, SCAN_COPY } from '../../lib/scans/capture/scan-copy';
+import { DEFAULT_PLATE_DIAMETER_CM, MAX_PLATE_DIAMETER_CM, MIN_PLATE_DIAMETER_CM, PLATE_DIAMETER_STEP_CM } from '../../lib/scans/scan-constants';
+import { RING_ORDER, SCAN_DOM_IDS } from '../../lib/scans/scan-screens';
+import ScanAppBar from './ScanAppBar.astro';
+import {
+  SCAN_BODY_CLASSES,
+  SCAN_BUTTON_CLASSES,
+  SCAN_CARD_CLASSES,
+  SCAN_GHOST_BUTTON_CLASSES,
+  SCAN_PILL_CLASSES,
+  SCAN_SCREEN_CLASSES,
+  SCAN_SOFT_TEXT_CLASSES,
+} from './scan.styles';
+
+interface Props {
+  backHref: string;
+}
+
+// Screen 5: what was captured, the real plate size, the upload (already running) and "Crear modelo 3D"
+const { backHref } = Astro.props;
+const copy = SCAN_COPY.review;
+---
+
+<section data-scan-view="review" hidden aria-labelledby="scan-review-title" class={SCAN_SCREEN_CLASSES}>
+  <ScanAppBar title={copy.title} titleId="scan-review-title" backHref={backHref} backLabel={SCAN_COPY.permissions.back} />
+  <div class={SCAN_BODY_CLASSES}>
+    <div class:list={[SCAN_CARD_CLASSES, 'grid gap-2.5']}>
+      <div class="flex items-center justify-between gap-2">
+        <b data-review-count>{copy.photos(0)}</b>
+        <span data-review-coverage data-tone="ok" class:list={[SCAN_PILL_CLASSES, 'bg-success-soft text-success data-[tone=warn]:bg-warning-soft data-[tone=warn]:text-warning']}>
+          <Icon name="check" size={13} />
+          <span data-review-coverage-text>{copy.coverage(0)}</span>
+        </span>
+      </div>
+      <ul data-review-thumbs aria-label={copy.thumbsLabel} class="grid grid-cols-6 gap-1"></ul>
+      <span data-review-discarded hidden class={SCAN_SOFT_TEXT_CLASSES}></span>
+    </div>
+
+    {
+      RING_ORDER.map((ring) => (
+        <div data-review-missing={ring} hidden class="flex items-center gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-3">
+          <Icon name="alert-triangle" size={18} class="shrink-0 text-warning" />
+          <p class="flex-1 text-[13px] font-semibold text-warning">{copy.missingSector(ring)}</p>
+          <Button variant="secondary" data-review-recapture={ring} aria-label={`${copy.recaptureSector}: ${RING_DIAL_LABELS[ring]}`} class="shrink-0 px-3 text-[13px]">
+            {copy.recaptureSector}
+          </Button>
+        </div>
+      ))
+    }
+
+    <div data-review-upload class:list={[SCAN_CARD_CLASSES, 'grid gap-1.5']}>
+      <div class="flex items-center justify-between gap-2">
+        <b data-review-upload-title class="text-[13px]">{copy.uploadingTitle}</b>
+        <span data-review-upload-amount class={SCAN_SOFT_TEXT_CLASSES}></span>
+      </div>
+      <div
+        data-review-upload-bar
+        role="progressbar"
+        aria-label={copy.uploaded}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        class="h-2.5 overflow-hidden rounded-full bg-border"
+      >
+        <i data-review-upload-fill class="block h-full w-0 rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"></i>
+      </div>
+      <span data-review-upload-note class={SCAN_SOFT_TEXT_CLASSES}>{copy.resumable}</span>
+      <Button variant="secondary" data-review-upload-retry hidden class="mt-1 min-h-11 text-[13px]">
+        <Icon name="refresh-cw" size={16} />
+        {copy.retryUpload}
+      </Button>
+    </div>
+
+    <div class={SCAN_CARD_CLASSES}>
+      <FormField id={SCAN_DOM_IDS.diameterInput} label={copy.diameterLabel} helpText={copy.diameterHint}>
+        <Input
+          id={SCAN_DOM_IDS.diameterInput}
+          name="plateDiameterCm"
+          type="number"
+          inputmode="decimal"
+          min={MIN_PLATE_DIAMETER_CM}
+          max={MAX_PLATE_DIAMETER_CM}
+          step={PLATE_DIAMETER_STEP_CM}
+          value={DEFAULT_PLATE_DIAMETER_CM}
+          required
+          class="max-w-36"
+        />
+      </FormField>
+      <p data-review-diameter-error id={`${SCAN_DOM_IDS.diameterInput}-error`} role="alert" hidden class="mt-1 text-sm text-danger">
+        {copy.diameterError}
+      </p>
+    </div>
+
+    <p data-review-alert role="alert" hidden class="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger"></p>
+
+    <Button data-review-create class={SCAN_BUTTON_CLASSES}>
+      <Icon name="sparkles" size={20} />
+      <span data-review-create-label>{copy.createModel}</span>
+    </Button>
+    <Button variant="secondary" data-review-add-more class={SCAN_GHOST_BUTTON_CLASSES}>{copy.addMore}</Button>
+  </div>
+</section>
