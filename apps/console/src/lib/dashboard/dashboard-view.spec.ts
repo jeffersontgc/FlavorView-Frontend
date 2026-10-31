@@ -3,7 +3,6 @@ import { ApiError } from '@flavorview/utils/api-error';
 import {
   buildRestaurantPath,
   buildStatCards,
-  getRestaurantState,
   toDashboardErrorMessage,
   type DashboardStats,
 } from './dashboard-view';
@@ -23,17 +22,6 @@ describe('buildStatCards', () => {
     const zeroed = { ...STATS, activeRestaurants: 0, inactiveRestaurants: 0, totalDishes: 0 };
 
     expect(buildStatCards(zeroed).map(({ value }) => value)).toEqual([0, 0, 0]);
-  });
-});
-
-describe('getRestaurantState', () => {
-  it.each([
-    [true, 'ACTIVE', 'Activo'],
-    [false, 'ACTIVE', 'Inactivo'],
-    [true, 'INACTIVE', 'Inactivo'],
-    [false, 'INACTIVE', 'Inactivo'],
-  ] as const)('isActive %s with status %s is %s', (isActive, status, label) => {
-    expect(getRestaurantState({ isActive, status }).label).toBe(label);
   });
 });
 

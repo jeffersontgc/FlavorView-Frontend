@@ -1,36 +1,27 @@
 ---
-import Alert from '@flavorview/ui/Alert.astro';
 import Badge from '@flavorview/ui/Badge.astro';
 import Card from '@flavorview/ui/Card.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
 import Icon from '@flavorview/ui/Icon.astro';
 import Table from '@flavorview/ui/Table.astro';
 import { formatDate } from '@flavorview/utils/helpers';
+import ErrorRetry from '../components/ErrorRetry.astro';
 import ConsoleLayout from '../layouts/ConsoleLayout.astro';
 import {
   buildRestaurantPath,
   buildStatCards,
   DASHBOARD_MESSAGES,
-  getRestaurantState,
 } from '../lib/dashboard/dashboard-view';
+import { RESTAURANT_TABLE_HEADERS } from '../lib/restaurants/restaurants-view';
+import { getRestaurantStateLabel } from '../lib/restaurant-state';
 import { loadDashboard } from '../lib/dashboard/load-dashboard';
-
-const TABLE_HEADERS = ['Restaurante', 'Owner', 'Creado', 'Estado'];
-const LINK_CLASSES =
-  'inline-flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const { stats, errorMessage } = await loadDashboard(Astro.cookies);
 const statCards = stats ? buildStatCards(stats) : [];
 ---
 
 <ConsoleLayout title="Inicio">
-  {
-    errorMessage && (
-      <div class="max-w-xl space-y-4">
-        <Alert>{errorMessage}</Alert>
-        <a href={Astro.url.pathname} class={LINK_CLASSES}>Reintentar</a>
-      </div>
-    )
-  }
+  {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
   {
     stats && (
       <div class="space-y-8">
@@ -50,7 +41,7 @@ const statCards = stats ? buildStatCards(stats) : [];
           <h2 class="text-lg font-bold text-foreground">Últimos restaurantes</h2>
           <Table
             caption="Últimos restaurantes"
-            headers={TABLE_HEADERS}
+            headers={RESTAURANT_TABLE_HEADERS}
             isEmpty={stats.latestRestaurants.length === 0}
             emptyTitle="Todavía no hay restaurantes"
           >
@@ -58,7 +49,7 @@ const statCards = stats ? buildStatCards(stats) : [];
               Crear restaurante
             </a>
             {stats.latestRestaurants.map((restaurant) => {
-              const state = getRestaurantState(restaurant);
+              const state = getRestaurantStateLabel(restaurant);
               return (
                 <tr>
                   <td class="px-4 py-3">

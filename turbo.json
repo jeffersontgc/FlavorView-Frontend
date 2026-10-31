@@ -4,19 +4,19 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["FLAVORVIEW_API_URL"],
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL"],
       "outputs": ["dist/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["FLAVORVIEW_API_URL"]
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL"]
     },
     "lint": {},
     "typecheck": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["FLAVORVIEW_API_URL"]
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL"]
     },
     "test": {},
     "codegen": {

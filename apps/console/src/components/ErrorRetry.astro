@@ -1,0 +1,16 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+
+interface Props {
+  message: string;
+  retryHref: string;
+}
+
+const { message, retryHref } = Astro.props;
+---
+
+<div class="max-w-xl space-y-4">
+  <Alert>{message}</Alert>
+  <a href={retryHref} class={LINK_CLASSES}>Reintentar</a>
+</div>

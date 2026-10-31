@@ -1,0 +1,24 @@
+query Restaurant($uuid: String!) {
+  restaurant(uuid: $uuid) {
+    uuid
+    name
+    slug
+    address
+    city
+    country
+    phone
+    currency
+    supportedCurrencies
+    exchangeRate
+    isActive
+    status
+    createdAt
+    owner {
+      uuid
+      firstName
+      lastName
+      email
+      isActive
+    }
+  }
+}

@@ -8,6 +8,7 @@
     "./Badge.astro": "./src/Badge.astro",
     "./Button.astro": "./src/Button.astro",
     "./Card.astro": "./src/Card.astro",
+    "./control-classes": "./src/control-classes.ts",
     "./ConfirmDialog.astro": "./src/ConfirmDialog.astro",
     "./DateInput.astro": "./src/DateInput.astro",
     "./EmptyState.astro": "./src/EmptyState.astro",

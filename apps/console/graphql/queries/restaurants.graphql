@@ -1,0 +1,20 @@
+query Restaurants($filter: RestaurantsFilterInput, $pagination: PaginationInput) {
+  restaurants(filter: $filter, pagination: $pagination) {
+    items {
+      uuid
+      name
+      slug
+      createdAt
+      isActive
+      status
+      owner {
+        email
+      }
+    }
+    pageInfo {
+      currentPage
+      lastPage
+      total
+    }
+  }
+}

@@ -1,0 +1,97 @@
+---
+import Badge from '@flavorview/ui/Badge.astro';
+import Button from '@flavorview/ui/Button.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import FormField from '@flavorview/ui/FormField.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Pagination from '@flavorview/ui/Pagination.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Table from '@flavorview/ui/Table.astro';
+import { formatDate } from '@flavorview/utils/helpers';
+import ErrorRetry from '../../components/ErrorRetry.astro';
+import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
+import { buildRestaurantPath, DASHBOARD_MESSAGES } from '../../lib/dashboard/dashboard-view';
+import { loadRestaurants } from '../../lib/restaurants/load-restaurants';
+import {
+  buildListHref,
+  getEmptyState,
+  hasActiveFilters,
+  parseListParams,
+  NEW_RESTAURANT_PATH,
+  RESTAURANT_TABLE_HEADERS,
+  RESTAURANTS_PATH,
+  SEARCH_MAX_LENGTH,
+  SEARCH_PARAM,
+  STATE_OPTIONS,
+  STATE_PARAM,
+} from '../../lib/restaurants/restaurants-view';
+import { getRestaurantStateLabel } from '../../lib/restaurant-state';
+
+
+const params = parseListParams(Astro.url.searchParams);
+const { restaurants, errorMessage } = await loadRestaurants(Astro.cookies, params);
+const items = restaurants?.items ?? [];
+const isOutOfRange = Boolean(restaurants) && items.length === 0 && params.page > 1;
+const isFiltered = hasActiveFilters(params);
+const emptyState = getEmptyState(params, isOutOfRange);
+const buildHref = (page: number) => buildListHref(params, page);
+---
+
+<ConsoleLayout title="Restaurantes">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <form method="get" action={RESTAURANTS_PATH} role="search" class="flex flex-wrap items-end gap-3">
+        <FormField id="restaurant-search" label="Buscar por nombre">
+          <Input
+            id="restaurant-search"
+            name={SEARCH_PARAM}
+            type="search"
+            value={params.search}
+            maxlength={SEARCH_MAX_LENGTH}
+            placeholder="Nombre del restaurante"
+          />
+        </FormField>
+        <FormField id="restaurant-state" label="Estado">
+          <Select id="restaurant-state" name={STATE_PARAM} options={STATE_OPTIONS} value={params.state ?? ''} />
+        </FormField>
+        <Button type="submit">Filtrar</Button>
+        {isFiltered && <a href={RESTAURANTS_PATH} class={LINK_CLASSES}>Limpiar filtros</a>}
+      </form>
+      <a href={NEW_RESTAURANT_PATH} class={LINK_CLASSES}>Crear restaurante</a>
+    </div>
+
+    {errorMessage && <ErrorRetry message={errorMessage} retryHref={`${Astro.url.pathname}${Astro.url.search}`} />}
+    {
+      restaurants && (
+        <section class="space-y-4">
+          <p class="text-sm text-muted" aria-live="polite">
+            {restaurants.pageInfo.total} {restaurants.pageInfo.total === 1 ? 'restaurante' : 'restaurantes'}
+          </p>
+          <Table caption="Restaurantes" headers={RESTAURANT_TABLE_HEADERS} isEmpty={items.length === 0} emptyTitle={emptyState.title}>
+            <a slot="empty" href={emptyState.href} class={LINK_CLASSES}>
+              {emptyState.actionLabel}
+            </a>
+            {items.map((restaurant) => {
+              const state = getRestaurantStateLabel(restaurant);
+              return (
+                <tr>
+                  <td class="px-4 py-3">
+                    <a href={buildRestaurantPath(restaurant.uuid)} class={LINK_CLASSES}>
+                      {restaurant.name}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3 text-muted">{restaurant.owner?.email ?? DASHBOARD_MESSAGES.NO_OWNER}</td>
+                  <td class="px-4 py-3 text-muted">{formatDate(restaurant.createdAt)}</td>
+                  <td class="px-4 py-3">
+                    <Badge tone={state.tone}>{state.label}</Badge>
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+          {items.length > 0 && <Pagination pageInfo={restaurants.pageInfo} buildHref={buildHref} />}
+        </section>
+      )
+    }
+  </div>
+</ConsoleLayout>

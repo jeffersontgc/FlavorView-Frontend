@@ -1,0 +1,123 @@
+---
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import Alert from '@flavorview/ui/Alert.astro';
+import Badge from '@flavorview/ui/Badge.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import { LINK_CLASSES } from '@flavorview/ui/control-classes';
+import { formatDate } from '@flavorview/utils/helpers';
+import ErrorRetry from '../../../components/ErrorRetry.astro';
+import ConsoleLayout from '../../../layouts/ConsoleLayout.astro';
+import { DASHBOARD_MESSAGES } from '../../../lib/dashboard/dashboard-view';
+import { loadRestaurant } from '../../../lib/restaurants/load-restaurant';
+import {
+  buildMenuUrl,
+  buildRestaurantEditPath,
+  buildRestaurantFacts,
+  buildSummaryCards,
+  NOT_FOUND_STATUS,
+  RESTAURANTS_MESSAGES,
+  RESTAURANTS_PATH,
+} from '../../../lib/restaurants/restaurants-view';
+import { getRestaurantStateLabel } from '../../../lib/restaurant-state';
+
+
+const result = await loadRestaurant(Astro.cookies, Astro.params.uuid ?? '');
+if (result.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
+
+const found = result.kind === 'found' ? result : undefined;
+const restaurant = found?.restaurant;
+const state = restaurant ? getRestaurantStateLabel(restaurant) : undefined;
+const facts = restaurant ? buildRestaurantFacts(restaurant, buildMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug)) : [];
+const summaryCards = found ? buildSummaryCards(found.summary) : [];
+const title = restaurant?.name ?? (result.kind === 'not-found' ? RESTAURANTS_MESSAGES.NOT_FOUND : 'Restaurante');
+---
+
+<ConsoleLayout title={title}>
+  <div class="space-y-6">
+    <a href={RESTAURANTS_PATH} class={LINK_CLASSES}>Volver a restaurantes</a>
+
+    {
+      result.kind === 'not-found' && (
+        <div class="max-w-xl space-y-4">
+          <Alert tone="warning">{RESTAURANTS_MESSAGES.NOT_FOUND}</Alert>
+        </div>
+      )
+    }
+    {result.kind === 'error' && <ErrorRetry message={result.errorMessage} retryHref={Astro.url.pathname} />}
+    {
+      restaurant && state && (
+        <div class="space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <Badge tone={state.tone}>{state.label}</Badge>
+              <span class="text-sm text-muted">Creado {formatDate(restaurant.createdAt)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href={buildRestaurantEditPath(restaurant.uuid)} class={LINK_CLASSES}>
+                Editar
+              </a>
+              <Button variant="secondary" disabled>
+                {restaurant.isActive ? 'Desactivar' : 'Activar'}
+              </Button>
+              <Button variant="danger" disabled>
+                Eliminar
+              </Button>
+            </div>
+          </div>
+
+          <section aria-label="Resumen" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {summaryCards.map(({ label, value }) => (
+              <Card>
+                <p class="text-sm text-muted">{label}</p>
+                <p class="mt-2 text-3xl font-bold text-foreground">{value}</p>
+              </Card>
+            ))}
+          </section>
+
+          <div class="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <h2 class="mb-4 text-lg font-bold text-foreground">Datos</h2>
+              <dl class="space-y-3">
+                {facts.map(({ label, value }) => (
+                  <div>
+                    <dt class="text-sm text-muted">{label}</dt>
+                    <dd class="break-words text-foreground">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+
+            <Card>
+              <h2 class="mb-4 text-lg font-bold text-foreground">Owner</h2>
+              {restaurant.owner ? (
+                <dl class="space-y-3">
+                  <div>
+                    <dt class="text-sm text-muted">Nombre</dt>
+                    <dd class="text-foreground">
+                      {restaurant.owner.firstName} {restaurant.owner.lastName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-muted">Correo</dt>
+                    <dd class="break-words text-foreground">{restaurant.owner.email}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-muted">Estado</dt>
+                    <dd>
+                      <Badge tone={restaurant.owner.isActive ? 'success' : 'danger'}>
+                        {restaurant.owner.isActive ? RESTAURANTS_MESSAGES.OWNER_ACTIVE : RESTAURANTS_MESSAGES.OWNER_REMOVED}
+                      </Badge>
+                    </dd>
+                  </div>
+                </dl>
+              ) : (
+                <p class="text-muted">{DASHBOARD_MESSAGES.NO_OWNER}</p>
+              )}
+            </Card>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</ConsoleLayout>

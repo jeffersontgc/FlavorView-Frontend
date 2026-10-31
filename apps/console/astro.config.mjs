@@ -17,6 +17,13 @@ export default defineConfig({
         url: true,
         default: 'http://localhost:3000/graphql',
       }),
+      // Base URL of the public web app that serves the menus (the console only builds links to it)
+      FLAVORVIEW_WEB_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:4321',
+      }),
     },
   },
   vite: {

@@ -1,0 +1,8 @@
+query RestaurantSummary($uuid: String!) {
+  restaurantSummary(uuid: $uuid) {
+    categoriesCount
+    activeCategoriesCount
+    dishesCount
+    availableDishesCount
+  }
+}
