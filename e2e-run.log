@@ -1,18 +1,7 @@
 
-Running 24 tests using 2 workers
+Running 2 tests using 2 workers
 
-  ✓   2 [pixel-7] › e2e\specs\02-resume-after-reload.spec.ts:65:1 › a reload mid-capture and mid-upload resumes without losing or duplicating photos @mobile (1.2m)
-  ✓   3 [pixel-7] › e2e\specs\03-sensor-fallback.spec.ts:25:1 › no orientation events: photo-count mode completes the scan @mobile (1.5m)
-  ✓   1 [pixel-7] › e2e\specs\01-full-scan.spec.ts:30:1 › root enables AR, the owner scans a dish end to end and applies the model @mobile (2.8m)
-  ✓   4 [pixel-7] › e2e\specs\03-sensor-fallback.spec.ts:46:1 › a refused motion permission (iPhone) keeps capturing by photo count @mobile (8.4s)
-  ✓   5 [pixel-7] › e2e\specs\03-sensor-fallback.spec.ts:66:1 › a jittery compass switches to photo-count mode and keeps capturing @mobile (7.4s)
-  ✘   6 [pixel-7] › e2e\specs\04-camera-denied.spec.ts:8:1 › a denied camera permission shows the recovery screen @mobile (18.7s)
-  ✓   8 [pixel-7] › e2e\specs\06-ar-inactive.spec.ts:11:1 › AR inactive hides the scan button and the public models, and keeps them @mobile (9.3s)
-  ✓   7 [pixel-7] › e2e\specs\05-quota-limits.spec.ts:11:1 › limit reached, rescans of a counted dish, and the 4th scan of a dish @mobile (39.7s)
-  ✓  10 [pixel-7] › e2e\specs\11-two-tabs-double-submit.spec.ts:12:1 › two tabs starting and double-submitting a dish create one scan, one job, one slot @mobile (9.1s)
-  ✓   9 [pixel-7] › e2e\specs\08-provider-failure.spec.ts:10:1 › a provider failure shows the failed state and retry, and keeps the previous model @mobile (1.5m)
-  ✓  12 [iphone-14] › e2e\specs\02-resume-after-reload.spec.ts:65:1 › a reload mid-capture and mid-upload resumes without losing or duplicating photos @mobile (1.5m)
-  ✓  11 [iphone-14] › e2e\specs\01-full-scan.spec.ts:30:1 › root enables AR, the owner scans a dish end to end and applies the model @mobile (2.7m)
-  ✓  14 [iphone-14] › e2e\specs\03-sensor-fallback.spec.ts:46:1 › a refused motion permission (iPhone) keeps capturing by photo count @mobile (6.8s)
-  ✓  15 [iphone-14] › e2e\specs\03-sensor-fallback.spec.ts:66:1 › a jittery compass switches to photo-count mode and keeps capturing @mobile (6.9s)
-  ✘  16 [iphone-14] › e2e\specs\04-camera-denied.spec.ts:8:1 › a denied camera permission shows the recovery screen @mobile (15.9s)
+  ✓  1 [iphone-14] › e2e\specs\04-camera-denied.spec.ts:11:1 › a denied camera permission shows the recovery screen, and retry recovers @mobile (11.5s)
+  ✓  2 [pixel-7] › e2e\specs\04-camera-denied.spec.ts:11:1 › a denied camera permission shows the recovery screen, and retry recovers @mobile (11.6s)
+
+  2 passed (33.1s)

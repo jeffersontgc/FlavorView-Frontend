@@ -209,6 +209,8 @@ export const createCaptureFlow = (root: HTMLElement, context: ScanFlowContext): 
 
   queryPart(permissionRoot, '[data-scan-retry-camera]', HTMLButtonElement).addEventListener('click', () => {
     if (!controller) return context.startFresh();
+    // A second refusal leaves status and notice as they were: forget them so it shows this screen again
+    previousNotice = null;
     controller.open();
     context.showView('camera');
   });

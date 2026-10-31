@@ -253,8 +253,9 @@ export const createCaptureController = (
     open: ({ permissions, ring } = {}) => {
       pendingPermissions = permissions ?? null;
       isAutoPaused = false;
-      // A refused camera leaves the machine waiting on the permission: start that request over
-      if (session.status === 'permission') dispatch({ type: 'exit' });
+      // A refused camera leaves the machine waiting on the permission: ask again from there. Going through `exit`
+      // would reach `idle`, which the page treats as "leave the scan" and sends the owner back to the dish
+      if (session.status === 'permission') return runEffect({ type: 'request_permissions' });
       dispatch(session.status === 'review' ? { type: 'add_more', ring } : { type: 'open' });
     },
     getCameraFailure: () => cameraFailure,
