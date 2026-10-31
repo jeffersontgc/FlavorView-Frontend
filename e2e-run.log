@@ -1,0 +1,4 @@
+
+Running 13 tests using 2 workers
+
+  ✓   2 [pixel-7] › e2e\specs\02-resume-after-reload.spec.ts:65:1 › a reload mid-capture and mid-upload resumes without losing or duplicating photos @mobile (1.2m)
