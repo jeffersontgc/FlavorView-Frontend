@@ -52,6 +52,12 @@ const resizedImages = createByteCache<ResizedImage>({
   shouldKeep: (result) => result.kind === 'image',
 });
 
+// The image settings as the runtime service sees them (a build/runtime pair is reduced to its runtime half)
+const transformConfig = {
+  ...imageConfig,
+  service: 'runtime' in imageConfig.service ? imageConfig.service.runtime : imageConfig.service,
+};
+
 const toMediaType = (format: string): string => MEDIA_TYPE_BY_FORMAT[format] ?? `image/${format}`;
 
 const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -65,13 +71,13 @@ const redirectToOriginal = (src: string): Response =>
 const resizeImage = async (url: URL, src: string, logger: AstroRuntimeLogger): Promise<ResizedImage> => {
   const service = await getConfiguredImageService();
   if (!isLocalService(service)) return { kind: 'fallback', reason: 'no local image service' };
-  const transform = await service.parseURL(url, imageConfig);
+  const transform = await service.parseURL(url, transformConfig, logger);
   if (!transform) return { kind: 'fallback', reason: 'unreadable transform' };
 
   const source = await sourceImages.getOrCreate(src, () => fetchImageSafely(src, getStorageBaseUrl(), FETCH_LIMITS));
   if (source.kind === 'error') return { kind: 'fallback', reason: `download ${source.reason}` };
   try {
-    const { data, format } = await service.transform(new Uint8Array(source.bytes), transform, imageConfig, logger);
+    const { data, format } = await service.transform(new Uint8Array(source.bytes), transform, transformConfig, logger);
     return { kind: 'image', data, contentType: toMediaType(format) };
   } catch (error) {
     return { kind: 'fallback', reason: `processing failed: ${describeError(error)}` };

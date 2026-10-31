@@ -29,11 +29,12 @@ const BLOCKED_IPV4_SUBNETS: readonly [string, number][] = [
   ['240.0.0.0', 4],
 ];
 
-// IPv4-mapped, NAT64 and 6to4 addresses can carry an internal IPv4 address: refused as a whole
+// NAT64 and 6to4 addresses can carry an internal IPv4 address: refused as a whole. IPv4-mapped addresses
+// (::ffff:a.b.c.d) need no rule: BlockList checks them against the IPv4 rules (and a mapped-range rule would also
+// catch every plain IPv4 address)
 const BLOCKED_IPV6_SUBNETS: readonly [string, number][] = [
   ['::', 128],
   ['::1', 128],
-  ['::ffff:0:0', 96],
   ['64:ff9b::', 96],
   ['64:ff9b:1::', 48],
   ['100::', 64],

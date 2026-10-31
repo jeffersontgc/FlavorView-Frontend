@@ -9,6 +9,8 @@ const SPLASH_ATTRIBUTE = 'data-splash';
 const SHOWN_STATE = 'on';
 const LEAVING_STATE = 'leaving';
 const WAITED_IMAGES_SELECTOR = 'img[data-splash-wait]';
+// The menu under the splash: out of the Tab order while the splash covers it
+const MENU_BACKGROUND_SELECTOR = '[data-sheet-background]';
 
 const waitForImage = (image: HTMLImageElement): Promise<void> =>
   image.complete
@@ -32,8 +34,14 @@ const waitForSplashPaint = async (root: HTMLElement): Promise<number | null> => 
   return readPaintMarkTime() ?? performance.now();
 };
 
+const setMenuCovered = (isCovered: boolean): void => {
+  const background = document.querySelector<HTMLElement>(MENU_BACKGROUND_SELECTOR);
+  if (background) background.inert = isCovered;
+};
+
 const dismissSplash = (root: HTMLElement): void => {
   root.setAttribute(SPLASH_ATTRIBUTE, LEAVING_STATE);
+  setMenuCovered(false);
   const fadeMs = prefersReducedMotion() ? 0 : SPLASH_FADE_DURATION_MS;
   window.setTimeout(() => root.removeAttribute(SPLASH_ATTRIBUTE), fadeMs);
 };
@@ -44,8 +52,12 @@ export const startSplash = (): void => {
 
   const images = Array.from(document.querySelectorAll<HTMLImageElement>(WAITED_IMAGES_SELECTOR));
   const imagesSettled = Promise.all(images.map(waitForImage));
+  setMenuCovered(true);
   void waitForSplashPaint(root).then((paintedAtMs) => {
-    if (paintedAtMs === null) return;
+    if (paintedAtMs === null) {
+      setMenuCovered(false);
+      return;
+    }
     return waitForSplashExit(imagesSettled, paintedAtMs, performance.now()).then(() => dismissSplash(root));
   });
 };

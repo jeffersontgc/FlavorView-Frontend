@@ -12,7 +12,13 @@ export const getTab = (page: Page, sectionName: string): Locator =>
   page.getByRole('navigation', { name: 'Categorías del menú' }).getByRole('link', { name: sectionName, exact: true });
 export const getActiveTab = (page: Page): Locator => page.locator('[data-category-tabs] a[aria-current="location"]');
 
-export const readScrollY = (page: Page): Promise<number> => page.evaluate(() => Math.round(window.scrollY));
+// The menu's photos: resized by the image endpoint, or the originals of the storage (the endpoint's fallback)
+export const IMAGE_ENDPOINT_PATH = '/_image';
+export const isMenuImageRequest = (url: URL): boolean => url.pathname === IMAGE_ENDPOINT_PATH || /\/files\/.+\.jpg$/.test(url.pathname);
+// The app's stylesheets: render-blocking, so delaying them delays the first paint
+export const isStylesheetRequest = (url: URL): boolean => url.pathname.endsWith('.css');
+
+export const readScrollY =(page: Page): Promise<number> => page.evaluate(() => Math.round(window.scrollY));
 
 // Scrolls so the row sits mid-screen: a non-zero offset that closing the sheet must give back exactly
 export const scrollDishIntoView = async (page: Page, dishName: string): Promise<number> => {

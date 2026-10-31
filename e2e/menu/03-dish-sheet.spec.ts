@@ -140,6 +140,39 @@ test.describe('dish sheet', () => {
     await expect(page).toHaveTitle(MENU_TITLE);
   });
 
+  test('a shared dish link opened in a fresh tab: back closes the sheet and stays on the menu', async ({ context, menus, menuUrl, skipSplash }) => {
+    const freshPage = await context.newPage();
+    await skipSplash(freshPage, menus.carta);
+    await freshPage.goto(menuUrl(menus.carta, `?plato=${PHOTO_DISH_SLUG}`));
+    await expectSheetOpen(freshPage, PHOTO_DISH);
+    await freshPage.evaluate(() => Object.assign(window, { __sameDocument: true }));
+
+    await freshPage.goBack();
+
+    await expectSheetClosed(freshPage);
+    await expect(freshPage).toHaveURL(menuUrl(menus.carta));
+    await expect(freshPage).toHaveTitle(MENU_TITLE);
+    await expect(freshPage.getByRole('heading', { level: 1, name: menus.carta.name })).toBeVisible();
+    await expect(getBackground(freshPage)).toHaveJSProperty('inert', false);
+    // Closed in place: the same document, not a new load of the menu
+    expect(await freshPage.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+    await freshPage.close();
+  });
+
+  test('after a reload with the sheet open, closing stays on this page', async ({ page, menus, menuUrl }) => {
+    await page.goto(menuUrl(menus.carta));
+    await openDishByTap(page, PHOTO_DISH);
+    await page.reload();
+    await expectSheetOpen(page, PHOTO_DISH);
+    await page.evaluate(() => Object.assign(window, { __sameDocument: true }));
+
+    await getSheet(page).getByRole('link', { name: 'Cerrar' }).tap();
+
+    await expectSheetClosed(page);
+    await expect(page).toHaveURL(menuUrl(menus.carta));
+    expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+  });
+
   test('back and forward follow the URL', async ({ page, menus, menuUrl }) => {
     await page.goto(menuUrl(menus.carta));
     await openDishByTap(page, PHOTO_DISH);

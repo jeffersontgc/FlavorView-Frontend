@@ -6,10 +6,12 @@ import { E2E_PREFIX } from '../../support/constants';
 import { getE2ePool } from '../../support/database';
 import { DISH_PHOTO_FILE, PLATE_MODEL_FILE } from '../../support/paths';
 import { getRuntime } from '../../support/runtime';
+import { ensureHeavyPhoto } from './heavy-photo';
 import { EXCHANGE_RATE, SEED_RESTAURANTS, type SeedCategory, type SeedDish, type SeedRestaurant } from './menu-data';
 
 // Seeds the menu restaurants straight into the E2E database (the owner panel cannot set models or flags), with their
-// images and model served by the suite's API from its temporary storage (/files). Read-only for the specs, so one
+// images and model served by the suite's API from its temporary storage (/files). The cover and the dish photos are
+// phone-camera size (heavy-photo.ts), the logo is small. Read-only for the specs, so one
 // seed per worker is enough; the worker deletes it at the end and the global teardown catches leftovers (e2e- slug).
 
 export type SeededMenu = { key: SeedRestaurant['key']; name: string; slug: string; logoUrl: string | null; coverUrl: string | null };
@@ -20,11 +22,12 @@ type MediaUrls = { photo: string; logo: string; cover: string; glb: string; usdz
 // Not a real USDZ: Quick Look is never opened in the suite, the URL only has to exist
 const FAKE_USDZ_BYTES = Buffer.from('e2e usdz placeholder');
 
-const writeMediaFiles = (folder: string): MediaUrls => {
+const writeMediaFiles = (folder: string, heavyPhotoFile: string): MediaUrls => {
   const { storageDir, filesUrl } = getRuntime();
   const directory = join(storageDir, folder);
   mkdirSync(directory, { recursive: true });
-  ['photo.jpg', 'logo.jpg', 'cover.jpg'].forEach((name) => copyFileSync(DISH_PHOTO_FILE, join(directory, name)));
+  copyFileSync(DISH_PHOTO_FILE, join(directory, 'logo.jpg'));
+  ['photo.jpg', 'cover.jpg'].forEach((name) => copyFileSync(heavyPhotoFile, join(directory, name)));
   copyFileSync(PLATE_MODEL_FILE, join(directory, 'plate.glb'));
   writeFileSync(join(directory, 'plate.usdz'), FAKE_USDZ_BYTES);
   const base = `${filesUrl}/${folder}`;
@@ -101,7 +104,7 @@ export const deleteMenus = async (slot: number): Promise<void> => {
 export const seedMenus = async (slot: number): Promise<SeededMenus> => {
   await deleteMenus(slot);
   const stamp = buildStamp(slot);
-  const media = writeMediaFiles(`${stamp}-menu`);
+  const media = writeMediaFiles(`${stamp}-menu`, await ensureHeavyPhoto(slot));
   const client = await getE2ePool().connect();
   try {
     await client.query('BEGIN');
