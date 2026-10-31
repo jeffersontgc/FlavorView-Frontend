@@ -1,6 +1,4 @@
 ---
-import splashPaintSource from '../../lib/menu/client/splash-paint.js?raw';
-import { SPLASH_LATEST_PAINT_MS, SPLASH_PAINT_MARK } from '../../lib/menu/constants';
 import { getInitials } from '../../lib/menu/menu-view';
 import MenuPicture from './MenuPicture.astro';
 
@@ -14,7 +12,7 @@ const { name, logoUrl } = Astro.props;
 
 <!-- Hidden unless splash-gate.js turned it on (first load of the session, JavaScript available). Decorative: the menu is
      already in the page underneath, so assistive tech reads the menu, not the splash -->
-<div class="splash fixed inset-0 z-50 place-items-center bg-paper" aria-hidden="true">
+<div data-splash-screen class="splash fixed inset-0 z-50 place-items-center bg-paper" aria-hidden="true">
   <div class="splash-content grid justify-items-center gap-3.5 px-6 text-center">
     {
       logoUrl ? (
@@ -37,12 +35,6 @@ const { name, logoUrl } = Astro.props;
     </div>
   </div>
 </div>
-<script
-  is:inline
-  data-latest-paint-ms={SPLASH_LATEST_PAINT_MS}
-  data-paint-mark={SPLASH_PAINT_MARK}
-  set:html={splashPaintSource}
-/>
 
 <script>
   import { startSplash } from '../../lib/menu/client/splash';

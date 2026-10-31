@@ -71,18 +71,19 @@ export const createFakeFrameClock = (): FakeFrameClock => {
   };
 };
 
-// The script reads `document.currentScript.dataset` and `document.documentElement`
+// The script reads `document.currentScript.dataset` and `document.documentElement` (and may look for elements)
 export const runGateScript = (
   source: string,
-  { dataset, root, sessionStorage, localStorage, frameClock }: {
+  { dataset, root, sessionStorage, localStorage, frameClock, querySelector = () => null }: {
     dataset: Record<string, string>;
     root: FakeRoot;
     sessionStorage?: Storage;
     localStorage?: Storage;
     frameClock?: FakeFrameClock;
+    querySelector?: (selector: string) => unknown;
   },
 ): void => {
-  const fakeDocument = { currentScript: { dataset }, documentElement: root };
+  const fakeDocument = { currentScript: { dataset }, documentElement: root, querySelector };
   const run = new Function('document', 'sessionStorage', 'localStorage', 'requestAnimationFrame', 'performance', source) as (
     document: unknown,
     sessionStorage: Storage | undefined,

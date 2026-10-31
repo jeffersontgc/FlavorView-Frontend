@@ -34,6 +34,7 @@ export const SPLASH_FADE_DURATION_MS = 250;
 export const SPLASH_LATEST_PAINT_MS = SPLASH_MAX_DURATION_MS - SPLASH_FADE_DURATION_MS - SPLASH_MIN_DURATION_MS;
 // Performance mark set by splash-paint.js on the splash's first frame
 export const SPLASH_PAINT_MARK = 'fv-splash-painted';
+export const SPLASH_SCREEN_SELECTOR = '[data-splash-screen]';
 // Shared by the client scripts that animate (splash, tabs, sheet, viewer)
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 

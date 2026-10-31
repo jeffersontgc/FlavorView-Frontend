@@ -3,6 +3,8 @@ import frauncesFontUrl from '@fontsource-variable/fraunces/files/fraunces-latin-
 import interFontUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import currencyGateSource from '../lib/menu/client/currency-gate.js?raw';
 import splashGateSource from '../lib/menu/client/splash-gate.js?raw';
+import splashPaintSource from '../lib/menu/client/splash-paint.js?raw';
+import { SPLASH_LATEST_PAINT_MS, SPLASH_PAINT_MARK, SPLASH_SCREEN_SELECTOR } from '../lib/menu/constants';
 import type { MenuCurrency } from '../lib/menu/menu-view';
 import '../styles/global.css';
 
@@ -50,6 +52,17 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline data-splash-key={splashKey} set:html={splashGateSource} />
+    {
+      splashKey && (
+        <script
+          is:inline
+          data-latest-paint-ms={SPLASH_LATEST_PAINT_MS}
+          data-paint-mark={SPLASH_PAINT_MARK}
+          data-splash-selector={SPLASH_SCREEN_SELECTOR}
+          set:html={splashPaintSource}
+        />
+      )
+    }
     {
       currencyMemory && (
         <script
