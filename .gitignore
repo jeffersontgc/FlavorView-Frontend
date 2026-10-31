@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # agent working files
 .superpowers/
+
+# end-to-end suite: builds, logs, sessions, reports
+e2e/.cache/
