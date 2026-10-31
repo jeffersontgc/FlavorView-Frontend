@@ -12,9 +12,9 @@ import { setFlash } from '../lib/flash';
 import { buildCategoryCandidate, readCategoryFormValues, toCategoryUpdateArgs } from '../lib/menu/category-form';
 import { fetchAllCategories } from '../lib/menu/load-studio';
 import { categoryErrors, MENU_ERROR_MESSAGES, toMenuActionError } from '../lib/menu/menu-errors';
-import { planMove } from '../lib/menu/reorder';
 import {
   CLOSE_INSPECTOR_PATCH,
+  planListedMove,
   readMoveDirection,
   readUuidField,
   writeSortOrders,
@@ -81,7 +81,7 @@ const move = defineAction({
     const uuid = readCategoryUuid(formData);
     const direction = readMoveDirection(formData);
     try {
-      const updates = planMove(await fetchAllCategories(context), uuid, direction);
+      const updates = planListedMove(await fetchAllCategories(context), uuid, direction, MENU_ERROR_MESSAGES.CATEGORY_NOT_FOUND);
       await writeSortOrders(updates, ({ uuid: target, sortOrder }) =>
         apiRequest(UpdateCategoryDocument, { uuid: target, args: { sortOrder } }, context),
       );

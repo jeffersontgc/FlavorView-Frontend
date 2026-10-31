@@ -8,9 +8,9 @@ import { setFlash } from '../lib/flash';
 import { buildDishCandidate, readDishFormValues, toDishUpdateArgs } from '../lib/menu/dish-form';
 import { fetchAllDishes } from '../lib/menu/load-studio';
 import { dishErrors, MENU_ERROR_MESSAGES, toMenuActionError } from '../lib/menu/menu-errors';
-import { planMove } from '../lib/menu/reorder';
 import {
   CLOSE_INSPECTOR_PATCH,
+  planListedMove,
   readMoveDirection,
   readUuidField,
   writeSortOrders,
@@ -66,7 +66,12 @@ const move = defineAction({
     const categoryUuid = readUuidField(formData, 'categoryUuid', MENU_ERROR_MESSAGES.CATEGORY_NOT_FOUND);
     const direction = readMoveDirection(formData);
     try {
-      const updates = planMove(await fetchAllDishes(context, categoryUuid), uuid, direction);
+      const updates = planListedMove(
+        await fetchAllDishes(context, categoryUuid),
+        uuid,
+        direction,
+        MENU_ERROR_MESSAGES.DISH_NOT_FOUND,
+      );
       await writeSortOrders(updates, ({ uuid: target, sortOrder }) =>
         apiRequest(UpdateDishDocument, { uuid: target, args: { sortOrder } }, context),
       );

@@ -1,7 +1,7 @@
 import { ActionError } from 'astro:actions';
 import { validate as isUuid } from 'uuid';
 import { readFormText, type FormFailure } from '@flavorview/utils/form-errors';
-import { isMoveDirection, type MoveDirection, type SortOrderUpdate } from './reorder';
+import { isMoveDirection, planMove, type MoveDirection, type SortOrderUpdate } from './reorder';
 import type { StudioStatePatch } from './studio-url';
 
 // What every studio action answers: where the selection goes next, or why the form was not accepted
@@ -32,4 +32,15 @@ export const writeSortOrders = async (
   writeSortOrder: (update: SortOrderUpdate) => Promise<unknown>,
 ): Promise<void> => {
   await Promise.all(updates.map(writeSortOrder));
+};
+
+// A uuid that is not in the owner's own list (another owner's, or already gone) is "not found", never a silent success
+export const planListedMove = (
+  items: readonly { uuid: string; sortOrder: number }[],
+  uuid: string,
+  direction: MoveDirection,
+  notFoundMessage: string,
+): SortOrderUpdate[] => {
+  if (!items.some((item) => item.uuid === uuid)) throw new ActionError({ code: 'NOT_FOUND', message: notFoundMessage });
+  return planMove(items, uuid, direction);
 };

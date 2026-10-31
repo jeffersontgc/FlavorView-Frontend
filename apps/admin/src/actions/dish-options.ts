@@ -20,8 +20,13 @@ import {
   readOptionFormValues,
   readOptionItemFormValues,
 } from '../lib/menu/option-form';
-import { planMove } from '../lib/menu/reorder';
-import { readMoveDirection, readUuidField, writeSortOrders, type StudioActionResult } from '../lib/menu/studio-actions';
+import {
+  planListedMove,
+  readMoveDirection,
+  readUuidField,
+  writeSortOrders,
+  type StudioActionResult,
+} from '../lib/menu/studio-actions';
 
 const readDishUuid = (formData: FormData): string =>
   readUuidField(formData, 'dishUuid', MENU_ERROR_MESSAGES.DISH_NOT_FOUND);
@@ -79,7 +84,7 @@ const move = defineAction({
     const direction = readMoveDirection(formData);
     try {
       const { options } = await fetchDishDetail(context, dishUuid);
-      await writeSortOrders(planMove(options ?? [], uuid, direction), ({ uuid: target, sortOrder }) =>
+      await writeSortOrders(planListedMove(options ?? [], uuid, direction, MENU_ERROR_MESSAGES.OPTION_NOT_FOUND), ({ uuid: target, sortOrder }) =>
         apiRequest(UpdateDishOptionDocument, { uuid: target, args: { sortOrder } }, context),
       );
     } catch (error) {
@@ -151,7 +156,7 @@ const moveItem = defineAction({
     try {
       const { options } = await fetchDishDetail(context, dishUuid);
       const items = options?.find((option) => option.uuid === optionUuid)?.items ?? [];
-      await writeSortOrders(planMove(items, uuid, direction), ({ uuid: target, sortOrder }) =>
+      await writeSortOrders(planListedMove(items, uuid, direction, MENU_ERROR_MESSAGES.ITEM_NOT_FOUND), ({ uuid: target, sortOrder }) =>
         apiRequest(UpdateDishOptionItemDocument, { uuid: target, args: { sortOrder } }, context),
       );
     } catch (error) {
