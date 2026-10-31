@@ -20,7 +20,7 @@ import {
 const LOW_PITCH = RING_PITCH_DEGREES.low;
 
 // Feeds readings one second apart (a slow, human walk) and returns the final tracker
-const walk = (headings: readonly number[], pitch = LOW_PITCH, startState = createRingTracker(0)): RingTrackerState =>
+const walk = (headings: readonly number[], pitch: number = LOW_PITCH, startState = createRingTracker(0)): RingTrackerState =>
   headings.reduce((state, heading, step) => updateOrientation(state, readingAt(heading, pitch, (step + 1) * 1000)), startState);
 
 const sectorPhotos = (ring: SectorPhoto['ring'], sectors: readonly number[]): SectorPhoto[] =>

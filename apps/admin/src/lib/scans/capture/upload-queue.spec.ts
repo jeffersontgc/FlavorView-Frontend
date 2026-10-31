@@ -9,6 +9,7 @@ import {
   uploadPhotoToBff,
   type Connectivity,
   type UploadOutcome,
+  type UploadPhoto,
   type UploadQueue,
   type UploadQueueEvent,
   type UploadQueueOptions,
@@ -116,7 +117,7 @@ const startQueue = (options: Omit<UploadQueueOptions, 'scanUuid'>) => {
   return { queue, events, waitForEvent };
 };
 
-const always = (outcome: UploadOutcome) => vi.fn(async (): Promise<UploadOutcome> => outcome);
+const always = (outcome: UploadOutcome) => vi.fn<UploadPhoto>(async () => outcome);
 
 afterEach(() => {
   queues.splice(0).forEach((queue) => queue.stop());
