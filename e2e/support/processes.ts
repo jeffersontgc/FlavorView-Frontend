@@ -30,10 +30,26 @@ export const findFreePort = async (taken: readonly number[] = []): Promise<numbe
   }
 };
 
-export type CommandOptions = { cwd: string; env?: NodeJS.ProcessEnv; timeoutMs: number; logFile: string };
+export type CommandOptions = {
+  cwd: string;
+  env?: NodeJS.ProcessEnv;
+  timeoutMs: number;
+  logFile: string;
+  // Values replaced in the log (the seeder echoes the root email)
+  redactions?: readonly string[];
+};
 
-// Runs a build command to completion; its output goes to a log file (it may echo env-dependent paths, never secrets)
-export const runCommand = (command: string, args: readonly string[], { cwd, env, timeoutMs, logFile }: CommandOptions): void => {
+const REDACTED = '<redacted>';
+
+const redact = (text: string, redactions: readonly string[]): string =>
+  redactions.filter(Boolean).reduce((result, secret) => result.split(secret).join(REDACTED), text);
+
+// Runs a build command to completion; its output goes to a log file
+export const runCommand = (
+  command: string,
+  args: readonly string[],
+  { cwd, env, timeoutMs, logFile, redactions = [] }: CommandOptions,
+): void => {
   mkdirSync(dirname(logFile), { recursive: true });
   const result = spawnSync(command, args, {
     cwd,
@@ -43,7 +59,7 @@ export const runCommand = (command: string, args: readonly string[], { cwd, env,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  createWriteStream(logFile).end(`${result.stdout ?? ''}\n${result.stderr ?? ''}`);
+  createWriteStream(logFile).end(redact(`${result.stdout ?? ''}\n${result.stderr ?? ''}`, redactions));
   if (result.status !== 0) {
     throw new Error(`"${command} ${args.join(' ')}" failed in ${cwd} (exit ${result.status}); see ${logFile}`);
   }

@@ -39,7 +39,8 @@ type WorkerFixtures = {
   sessions: SessionStore;
 };
 
-type ContextOverrides = BrowserContextOptions & { device?: DeviceName };
+// `browser`: another browser than the worker one (e.g. launched without the auto-accepted camera prompt)
+type ContextOverrides = BrowserContextOptions & { device?: DeviceName; browser?: Browser };
 
 type TestFixtures = {
   tenantA: Tenant;
@@ -151,9 +152,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   openOwnerPage: async ({ browser, deviceName, sessions }, use) => {
     const opened: { context: BrowserContext; statePath: string }[] = [];
-    await use(async (tenant, { device, ...overrides } = {}) => {
+    await use(async (tenant, { device, browser: otherBrowser, ...overrides } = {}) => {
       const statePath = await sessions.ownerSession(tenant);
-      const context = await browser.newContext(
+      const context = await (otherBrowser ?? browser).newContext(
         buildContextOptions(device ?? deviceName, { baseURL: getRuntime().adminUrl, storageState: statePath, ...overrides }),
       );
       opened.push({ context, statePath });
@@ -162,7 +163,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     // Keep the newest cookies (a refreshed access token rotates the refresh token)
     for (const { context, statePath } of opened) {
       await context.storageState({ path: statePath }).catch(() => undefined);
-      await context.close();
+      await context.close().catch(() => undefined);
     }
   },
 
@@ -178,7 +179,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     });
     for (const { context, statePath } of opened) {
       await context.storageState({ path: statePath }).catch(() => undefined);
-      await context.close();
+      await context.close().catch(() => undefined);
     }
   },
 });

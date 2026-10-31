@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
@@ -52,23 +52,43 @@ const buildApiEnv = (port: number, storageDir: string): NodeJS.ProcessEnv => ({
 
 const prepareDatabase = (): void => {
   const env = { POSTGRES_DB: getE2eDatabaseName(), NODE_ENV: 'production' };
+  const redactions = Object.values(readRootCredentials());
   runCommand('node', [ENV_FILE_FLAG, TYPEORM_CLI, 'migration:run', '-d', 'dist/database/data-source.js'], {
     cwd: WEB_BE_DIR,
     env,
     timeoutMs: BUILD_TIMEOUT_MS,
     logFile: join(LOGS_DIR, 'migrations.log'),
+    redactions,
   });
   runCommand('node', [ENV_FILE_FLAG, 'dist/database/seed.js'], {
     cwd: WEB_BE_DIR,
     env,
     timeoutMs: BUILD_TIMEOUT_MS,
     logFile: join(LOGS_DIR, 'seed.log'),
+    redactions,
   });
+};
+
+const getNewestMtimeMs = (directory: string): number =>
+  readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .reduce((newest, entry) => Math.max(newest, statSync(join(entry.parentPath, entry.name)).mtimeMs), 0);
+
+// `nest build` wipes dist/ first, which the user's own `nest start --watch` servers run from: only rebuild when
+// a source file (or the package manifest) is newer than the last build
+const isWebBeBuildFresh = (): boolean => {
+  const builtEntry = join(WEB_BE_DIR, 'dist', 'main.js');
+  if (!existsSync(builtEntry)) return false;
+  const builtAtMs = statSync(builtEntry).mtimeMs;
+  const sourcesChangedAtMs = Math.max(getNewestMtimeMs(join(WEB_BE_DIR, 'src')), statSync(join(WEB_BE_DIR, 'package.json')).mtimeMs);
+  return sourcesChangedAtMs <= builtAtMs;
 };
 
 const buildApps = (): void => {
   if (!shouldBuild) return;
-  runCommand('yarn', ['build'], { cwd: WEB_BE_DIR, timeoutMs: BUILD_TIMEOUT_MS, logFile: join(LOGS_DIR, 'build-web-be.log') });
+  if (!isWebBeBuildFresh()) {
+    runCommand('yarn', ['build'], { cwd: WEB_BE_DIR, timeoutMs: BUILD_TIMEOUT_MS, logFile: join(LOGS_DIR, 'build-web-be.log') });
+  }
   runCommand('yarn', ['turbo', 'run', 'build', '--filter=admin', '--filter=console'], {
     cwd: WEB_FE_DIR,
     timeoutMs: BUILD_TIMEOUT_MS,
