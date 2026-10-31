@@ -87,7 +87,8 @@ export const buildScanFlowPlan = (context: DishScanContext, backHref: string): S
 };
 
 const SCRIPT_UNSAFE_CHARACTER = /</g;
-const ESCAPED_LESS_THAN = '\u003c';
+// The JSON escape sequence (six characters), not the character itself: JSON.parse turns it back into '<'
+const ESCAPED_LESS_THAN = '\\u003c';
 
 // JSON inside a <script> tag: a dish named "</script>" must not close it
 export const serializeBootstrap = (bootstrap: ScanFlowBootstrap): string =>

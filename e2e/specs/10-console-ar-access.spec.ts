@@ -26,7 +26,7 @@ test('root edits the AR fields in the console and sees "N de M usados"', { tag: 
     await expect(arSwitch).not.toBeChecked();
     await arSwitch.check({ force: true });
     await page.getByLabel('Límite de platos en 3D').fill(String(NEW_LIMIT));
-    await Promise.all([page.waitForURL((url) => url.pathname === detailPath), page.locator('button[type="submit"]').click()]);
+    await Promise.all([page.waitForURL((url) => url.pathname === detailPath), page.getByRole('button', { name: 'Guardar cambios' }).click()]);
   });
 
   await test.step('the detail reads "Activo · 1 de 7 usados"', async () => {
@@ -39,7 +39,7 @@ test('root edits the AR fields in the console and sees "N de M usados"', { tag: 
     await page.goto(`${detailPath}/edit`);
     await expect(page.getByLabel('Límite de platos en 3D')).toHaveValue(String(NEW_LIMIT));
     await page.getByRole('switch', { name: 'Platos en 3D (AR)' }).uncheck({ force: true });
-    await Promise.all([page.waitForURL((url) => url.pathname === detailPath), page.locator('button[type="submit"]').click()]);
+    await Promise.all([page.waitForURL((url) => url.pathname === detailPath), page.getByRole('button', { name: 'Guardar cambios' }).click()]);
     await expect(page.locator('main')).toContainText('Inactivo');
     expect(await readRestaurantArFields(tenantA.restaurantUuid)).toEqual({ arDishesActive: false, arDishesLimit: NEW_LIMIT });
   });

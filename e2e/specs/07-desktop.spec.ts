@@ -29,7 +29,8 @@ test('desktop shows screen D with the QR and never asks for the camera', { tag: 
     await page.goto(buildAdminUrl(buildScanPath(dishUuid)));
     await expectView(page, 'desktop');
     await expect(page.locator('#scan-desktop-qr')).toHaveAttribute('data-state', 'ready');
-    await expect(page.locator('[data-scan-view="desktop"]')).toContainText('Escanea con tu teléfono');
+    await expect(page.locator('[data-scan-view="desktop"]')).toContainText('El escaneo se hace con el teléfono');
+    await expect(page.locator('[data-desktop-no-camera]')).toBeHidden();
     await expect(page.locator('#scan-desktop-qr')).toHaveAttribute('data-menu-url', buildAdminUrl(buildScanPath(dishUuid)));
   });
 
@@ -37,4 +38,19 @@ test('desktop shows screen D with the QR and never asks for the camera', { tag: 
     expect(await page.evaluate(() => (window as unknown as { __cameraRequests: { count: number } }).__cameraRequests.count)).toBe(0);
     expect(await tenantA.api.listScans(dishUuid)).toEqual([]);
   });
+});
+
+test('a dish name with "</script>" keeps the scan page working', { tag: '@desktop' }, async ({ tenantA, openOwnerPage }) => {
+  const name = 'Pollo </script><img src=x onerror="window.__injected=1"> asado';
+  const dishUuid = await tenantA.api.createDish(tenantA.categoryUuid, name);
+  const page = await openOwnerPage(tenantA);
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+
+  await page.goto(buildAdminUrl(buildScanPath(dishUuid)));
+  // The page script read its bootstrap data (the name included) and picked the screen
+  await expectView(page, 'desktop');
+  await expect(page.locator('[data-scan-view="desktop"] h1')).toHaveText(name);
+  expect(await page.evaluate(() => (window as unknown as { __injected?: number }).__injected)).toBeUndefined();
+  expect(pageErrors).toEqual([]);
 });

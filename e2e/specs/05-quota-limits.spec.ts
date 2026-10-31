@@ -43,6 +43,8 @@ test('limit reached, rescans of a counted dish, and the 4th scan of a dish', { t
     await expect(scanCard(page)).toHaveAttribute('data-scan-card', 'failed');
     await expect(scanCard(page)).toContainText('Te quedan 2 escaneos para este plato');
     await scanCard(page).getByRole('link', { name: 'Intentar de nuevo' }).click();
+    await expectView(page, 'failed');
+    await page.locator('[data-scan-view="failed"] [data-scan-rescan]').click();
     await expectView(page, 'prepare');
     const rescan = await api.createSubmittedScan(dish1);
     expect(rescan.status).toBe('QUEUED');
