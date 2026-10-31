@@ -3,7 +3,9 @@ import { DARK_BRAND_INK, DEFAULT_BRAND_COLOR, LIGHT_BRAND_INK } from './constant
 import {
   buildDishHref,
   buildDishPageTitle,
+  buildMenuDescription,
   buildMenuPageTitle,
+  buildSectionId,
   canSwitchCurrency,
   canViewInAr,
   convertPrice,
@@ -200,5 +202,20 @@ describe('AR decision', () => {
   it('shows the viewer only with a web model', () => {
     expect(hasViewerModel(glbOnly)).toBe(true);
     expect(hasViewerModel({ modelGlbUrl: null })).toBe(false);
+  });
+});
+
+describe('page description and section anchors', () => {
+  it('describes the menu with the same place the cover shows', () => {
+    expect(buildMenuDescription({ name: 'La Casona', city: 'Granada', country: 'Nicaragua' })).toBe(
+      'Menú de La Casona en Granada. Mira los platos y velos en 3D sobre tu mesa.',
+    );
+    expect(buildMenuDescription({ name: 'Café $& Co', city: null, country: null })).toBe(
+      'Menú de Café $& Co. Mira los platos y velos en 3D sobre tu mesa.',
+    );
+  });
+
+  it('prefixes section ids so a category slug never takes an id of the page', () => {
+    expect(buildSectionId('fv-menu')).toBe('cat-fv-menu');
   });
 });

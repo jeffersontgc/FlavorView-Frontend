@@ -6,6 +6,8 @@ import {
   CURRENCY_STORAGE_PREFIX,
   DEFAULT_BRAND_COLOR,
   DISH_QUERY_PARAM,
+  FALLBACK_PAGE_DESCRIPTION,
+  FALLBACK_PAGE_TITLE,
   LIGHT_BRAND_INK,
   NOT_FOUND_STATUS,
   NO_STORE_CACHE_CONTROL,
@@ -16,6 +18,7 @@ import {
 import { loadPublicMenu } from '../../lib/menu/load-public-menu';
 import {
   buildDishPageTitle,
+  buildMenuDescription,
   buildMenuPageTitle,
   canSwitchCurrency,
   findDishBySlug,
@@ -43,11 +46,8 @@ if (result.kind === 'menu') {
 const { menu } = result.kind === 'menu' ? result : { menu: null };
 // `?plato=<slug>` renders that dish's sheet open (a shared link, or a reload while it was open)
 const openDish = menu ? findDishBySlug(getVisibleSections(menu), Astro.url.searchParams.get(DISH_QUERY_PARAM)) : null;
-const place = menu ? [menu.city, menu.country].filter(Boolean).join(', ') : '';
-const menuTitle = menu ? buildMenuPageTitle(menu.name) : 'Menú · FlavorView';
-const menuDescription = menu
-  ? `Menú de ${menu.name}${place ? ` en ${place}` : ''}. Mira los platos y velos en 3D sobre tu mesa.`
-  : 'Menú digital de restaurante.';
+const menuTitle = menu ? buildMenuPageTitle(menu.name) : FALLBACK_PAGE_TITLE;
+const menuDescription = menu ? buildMenuDescription(menu) : FALLBACK_PAGE_DESCRIPTION;
 // A shared dish link previews that dish, and opens straight on it: no splash over the sheet
 const title = menu && openDish ? buildDishPageTitle(openDish.name, menu.name) : menuTitle;
 const description = openDish?.description ?? menuDescription;
