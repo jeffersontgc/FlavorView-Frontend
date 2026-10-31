@@ -6,6 +6,7 @@ import ErrorRetry from '../../../components/ErrorRetry.astro';
 import RestaurantForm from '../../../components/RestaurantForm.astro';
 import ConsoleLayout from '../../../layouts/ConsoleLayout.astro';
 import { buildRestaurantPath } from '../../../lib/dashboard/dashboard-view';
+import { INVALID_FORM_STATUS } from '../../../lib/forms/read-form-post';
 import { loadRestaurant } from '../../../lib/restaurants/load-restaurant';
 import {
   buildFormContext,
@@ -29,6 +30,7 @@ if (loaded.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
 
 const restaurant = loaded.kind === 'found' ? loaded.restaurant : undefined;
 const submitted = await readSubmittedValues(Astro.request);
+if (submitted === null) Astro.response.status = INVALID_FORM_STATUS;
 const { values, errors, alertMessage } = buildFormContext(
   submitted,
   restaurant ? toFormValues(restaurant) : EMPTY_FORM_VALUES,
@@ -55,7 +57,7 @@ const detailPath = buildRestaurantPath(uuid);
           values={values}
           errors={errors}
           alertMessage={alertMessage}
-          hiddenFields={{ uuid: restaurant.uuid, isActive: String(restaurant.isActive) }}
+          hiddenFields={{ uuid: restaurant.uuid }}
         />
       )
     }

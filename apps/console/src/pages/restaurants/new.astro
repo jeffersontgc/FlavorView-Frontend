@@ -3,6 +3,7 @@ import { actions } from 'astro:actions';
 import RestaurantForm from '../../components/RestaurantForm.astro';
 import ConsoleLayout from '../../layouts/ConsoleLayout.astro';
 import { buildRestaurantPath } from '../../lib/dashboard/dashboard-view';
+import { INVALID_FORM_STATUS } from '../../lib/forms/read-form-post';
 import { buildFormContext, EMPTY_FORM_VALUES, readSubmittedValues } from '../../lib/restaurants/restaurant-form';
 import { RESTAURANTS_PATH, SEE_OTHER_STATUS } from '../../lib/restaurants/restaurants-view';
 
@@ -12,6 +13,7 @@ if (result?.data?.ok) {
 }
 
 const submitted = await readSubmittedValues(Astro.request);
+if (submitted === null) Astro.response.status = INVALID_FORM_STATUS;
 const { values, errors, alertMessage } = buildFormContext(submitted, EMPTY_FORM_VALUES, result);
 ---
 

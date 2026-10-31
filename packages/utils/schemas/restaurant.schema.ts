@@ -130,7 +130,4 @@ export const createRestaurantSchema = restaurantFieldsObject
   .extend({ owner: ownerSchema })
   .superRefine(checkMainCurrencyIsSupported);
 
-export const updateRestaurantSchema = restaurantFieldsObject.partial().superRefine(checkMainCurrencyIsSupported);
-
 export type CreateRestaurantData = z.output<typeof createRestaurantSchema>;
-export type UpdateRestaurantData = z.output<typeof updateRestaurantSchema>;

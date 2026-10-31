@@ -6,6 +6,7 @@ import Card from '@flavorview/ui/Card.astro';
 import FormField from '@flavorview/ui/FormField.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Layout from '../layouts/Layout.astro';
+import { INVALID_FORM_STATUS } from '../lib/forms/read-form-post';
 import { LOGIN_PATH, NEXT_PARAM, PASSWORD_MAX_LENGTH } from '../lib/auth/constants';
 import { pickLoginAlert, readSignInSubmission, resolveNextPath } from '../lib/auth/login-page';
 
@@ -16,12 +17,13 @@ const signOutResult = Astro.getActionResult(actions.auth.signOut);
 if (signOutResult && !signOutResult.error) return Astro.redirect(LOGIN_PATH);
 
 const submission = await readSignInSubmission(Astro.request);
+if (submission.isMalformed) Astro.response.status = INVALID_FORM_STATUS;
 const nextPath = resolveNextPath(submission.next, Astro.url);
 const signInError = signInResult?.error;
 const fieldErrors = isInputError(signInError) ? signInError.fields : {};
 const emailError = fieldErrors.email?.[0];
 const passwordError = fieldErrors.password?.[0];
-const alertMessage = pickLoginAlert({ signInError, signOutError: signOutResult?.error, url: Astro.url });
+const alertMessage = pickLoginAlert({ signInError, signOutError: signOutResult?.error, url: Astro.url, isMalformed: submission.isMalformed });
 const shouldFocusPassword = !emailError && Boolean(passwordError);
 
 ---

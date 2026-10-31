@@ -1,5 +1,6 @@
 import { CURRENCIES } from '@flavorview/utils/schemas/restaurant.schema';
 import type { UpdateRestaurantInput } from '../../../graphql/generated/graphql';
+import { readFormPost } from '../forms/read-form-post';
 import { FORM_ERROR_MESSAGES, type FieldErrors, type FormFailure } from '../form-errors';
 import type { RestaurantDetail } from './restaurants-view';
 
@@ -51,8 +52,6 @@ export const FORM_FIELD_ORDER = [
   OWNER_PASSWORD_FIELD,
 ] as const;
 
-const FORM_CONTENT_TYPES = ['application/x-www-form-urlencoded', 'multipart/form-data'];
-
 export const EMPTY_FORM_VALUES: RestaurantFormValues = {
   name: '',
   slug: '',
@@ -93,10 +92,10 @@ export const readRestaurantFormValues = (formData: FormData): RestaurantFormValu
   },
 });
 
-export const readSubmittedValues = async (request: Request): Promise<RestaurantFormValues | undefined> => {
-  const isFormPost =
-    request.method === 'POST' && FORM_CONTENT_TYPES.some((type) => request.headers.get('content-type')?.startsWith(type));
-  return isFormPost ? readRestaurantFormValues(await request.formData()) : undefined;
+// null: the body of the post could not be parsed
+export const readSubmittedValues = async (request: Request): Promise<RestaurantFormValues | null | undefined> => {
+  const formData = await readFormPost(request);
+  return formData ? readRestaurantFormValues(formData) : formData;
 };
 
 export const toFormValues = (restaurant: RestaurantDetail): RestaurantFormValues => ({
@@ -142,10 +141,7 @@ export const readOwnerInput = (formData: FormData): OwnerFormInput => ({
 });
 
 // An optional field the user emptied is sent as null so it is cleared; the slug can only be changed, not cleared
-export const toUpdateArgs = (
-  data: Omit<UpdateRestaurantInput, 'isActive'>,
-  isActive: boolean,
-): UpdateRestaurantInput => ({
+export const toUpdateArgs = (data: UpdateRestaurantInput): UpdateRestaurantInput => ({
   ...data,
   logoUrl: data.logoUrl ?? null,
   coverImageUrl: data.coverImageUrl ?? null,
@@ -153,7 +149,6 @@ export const toUpdateArgs = (
   city: data.city ?? null,
   country: data.country ?? null,
   phone: data.phone ?? null,
-  isActive,
 });
 
 export const getFirstErrorField = (errors: FieldErrors): string | undefined =>
@@ -161,7 +156,7 @@ export const getFirstErrorField = (errors: FieldErrors): string | undefined =>
 
 // A thrown ActionError (session lost, unexpected failure) has no fields: it is a generic alert
 export const buildFormContext = (
-  submitted: RestaurantFormValues | undefined,
+  submitted: RestaurantFormValues | null | undefined,
   initial: RestaurantFormValues,
   result: { data?: SavedRestaurant | FormFailure; error?: unknown } | undefined,
 ): FormContext => {
@@ -169,6 +164,9 @@ export const buildFormContext = (
   return {
     values: submitted ?? initial,
     errors: failure?.fieldErrors ?? {},
-    alertMessage: failure?.message ?? (result?.error ? FORM_ERROR_MESSAGES.SAVE_FAILED : undefined),
+    alertMessage:
+      submitted === null
+        ? FORM_ERROR_MESSAGES.INVALID_REQUEST
+        : (failure?.message ?? (result?.error ? FORM_ERROR_MESSAGES.SAVE_FAILED : undefined)),
   };
 };

@@ -1,7 +1,7 @@
 import { ActionError, defineAction } from 'astro:actions';
 import { validate as isUuid } from 'uuid';
 import { ApiError } from '@flavorview/utils/api-error';
-import { createRestaurantSchema, updateRestaurantSchema } from '@flavorview/utils/schemas/restaurant.schema';
+import { createRestaurantSchema, restaurantFieldsSchema } from '@flavorview/utils/schemas/restaurant.schema';
 import {
   CreateRestaurantDocument,
   RemoveRestaurantDocument,
@@ -57,12 +57,10 @@ const update = defineAction({
   handler: async (formData, context): Promise<SavedRestaurant | FormFailure> => {
     await requireRoot(context);
     const uuid = readRestaurantUuid(formData);
-    // An edit never toggles the state: the stored value travels with the form
-    const isActive = readFormText(formData, 'isActive') === 'true';
-    const parsed = updateRestaurantSchema.safeParse(buildRestaurantCandidate(readRestaurantFormValues(formData)));
+    const parsed = restaurantFieldsSchema.safeParse(buildRestaurantCandidate(readRestaurantFormValues(formData)));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
     try {
-      await apiRequest(UpdateRestaurantDocument, { uuid, args: toUpdateArgs(parsed.data, isActive) }, context);
+      await apiRequest(UpdateRestaurantDocument, { uuid, args: toUpdateArgs(parsed.data) }, context);
       setFlash(context.cookies, 'restaurantUpdated');
       return { ok: true, uuid };
     } catch (error) {

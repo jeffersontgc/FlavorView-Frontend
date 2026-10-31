@@ -12,6 +12,7 @@ export const FORM_ERROR_MESSAGES = {
   SLUG_TAKEN: 'Este slug ya está en uso por otro restaurante',
   CURRENCY_NOT_SUPPORTED: 'La moneda principal debe estar entre las monedas aceptadas',
   NOT_FOUND: 'Restaurante no encontrado',
+  INVALID_REQUEST: 'No se pudo leer el formulario. Inténtalo de nuevo.',
   SAVE_FAILED: 'No se pudo guardar el restaurante. Inténtalo de nuevo.',
 } as const;
 
