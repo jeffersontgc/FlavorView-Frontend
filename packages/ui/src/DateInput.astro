@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { CONTROL_CLASSES } from './control-classes';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  id: string;
+  name: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<input type="date" class:list={[CONTROL_CLASSES, className]} {...rest} />

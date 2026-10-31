@@ -1,0 +1,35 @@
+---
+import EmptyState from './EmptyState.astro';
+
+interface Props {
+  caption: string;
+  headers: string[];
+  isEmpty?: boolean;
+  emptyTitle?: string;
+  emptyMessage?: string;
+}
+
+const { caption, headers, isEmpty = false, emptyTitle = 'Sin resultados', emptyMessage } = Astro.props;
+---
+
+<div class="overflow-x-auto rounded-2xl border border-border bg-surface">
+  {
+    isEmpty ? (
+      <EmptyState title={emptyTitle} message={emptyMessage}>
+        <slot name="empty" />
+      </EmptyState>
+    ) : (
+      <table class="w-full text-left text-sm">
+        <caption class="sr-only">{caption}</caption>
+        <thead class="border-b border-border bg-background text-muted">
+          <tr>
+            {headers.map((header) => <th scope="col" class="px-4 py-3 font-semibold">{header}</th>)}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <slot />
+        </tbody>
+      </table>
+    )
+  }
+</div>

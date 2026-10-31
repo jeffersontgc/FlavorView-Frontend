@@ -1,0 +1,30 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { isActiveNavItem, NAV_ITEMS } from '../lib/navigation';
+
+const currentPath = Astro.url.pathname;
+---
+
+<aside class="border-b border-border bg-surface md:w-60 md:shrink-0 md:border-r md:border-b-0">
+  <div class="flex h-16 items-center px-6 text-lg font-bold text-primary">FlavorView</div>
+  <nav aria-label="Principal" class="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-0">
+    {
+      NAV_ITEMS.map((item) => {
+        const isActive = isActiveNavItem(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              isActive ? 'bg-primary-soft text-primary' : 'text-muted hover:bg-background hover:text-foreground',
+            ]}
+          >
+            <Icon name={item.icon} />
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </nav>
+</aside>

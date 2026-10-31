@@ -1,0 +1,68 @@
+---
+import { actions, isInputError } from 'astro:actions';
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Layout from '../layouts/Layout.astro';
+import { LOGIN_PATH, NEXT_PARAM, PASSWORD_MAX_LENGTH } from '../lib/auth/constants';
+import { pickLoginAlert, readSignInSubmission, resolveNextPath } from '../lib/auth/login-page';
+
+const signInResult = Astro.getActionResult(actions.auth.signIn);
+if (signInResult?.data) return Astro.redirect(signInResult.data.next);
+
+const signOutResult = Astro.getActionResult(actions.auth.signOut);
+if (signOutResult && !signOutResult.error) return Astro.redirect(LOGIN_PATH);
+
+const submission = await readSignInSubmission(Astro.request);
+const nextPath = resolveNextPath(submission.next, Astro.url);
+const signInError = signInResult?.error;
+const fieldErrors = isInputError(signInError) ? signInError.fields : {};
+const emailError = fieldErrors.email?.[0];
+const passwordError = fieldErrors.password?.[0];
+const alertMessage = pickLoginAlert({ signInError, signOutError: signOutResult?.error, url: Astro.url });
+const shouldFocusPassword = !emailError && Boolean(passwordError);
+
+---
+
+<Layout title="Iniciar sesión · Consola FlavorView">
+  <main class="flex min-h-screen items-center justify-center px-6 py-16">
+    <Card class="w-full max-w-sm p-8">
+      <h1 class="text-2xl font-bold text-foreground">Consola FlavorView</h1>
+      <p class="mt-1 text-sm text-muted">Inicia sesión con tu cuenta de administrador.</p>
+
+      {alertMessage && <Alert class="mt-6">{alertMessage}</Alert>}
+
+      <form method="POST" action={actions.auth.signIn} class="mt-6 space-y-5" novalidate>
+        <input type="hidden" name={NEXT_PARAM} value={nextPath} />
+
+        <FormField id="email" label="Correo" required error={emailError}>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            value={submission.email}
+            autofocus={!shouldFocusPassword}
+          />
+        </FormField>
+
+        <FormField id="password" label="Contraseña" required error={passwordError}>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength={PASSWORD_MAX_LENGTH}
+            autofocus={shouldFocusPassword}
+          />
+        </FormField>
+
+        <Button type="submit" class="w-full">Iniciar sesión</Button>
+      </form>
+    </Card>
+  </main>
+</Layout>

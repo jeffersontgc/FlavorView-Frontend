@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { CONTROL_CLASSES } from './control-classes';
+
+interface Props extends Omit<HTMLAttributes<'select'>, 'value'> {
+  id: string;
+  name: string;
+  options: { value: string; label: string }[];
+  value?: string;
+}
+
+const { options, value, class: className, ...rest } = Astro.props;
+---
+
+<select class:list={[CONTROL_CLASSES, 'cursor-pointer', className]} {...rest}>
+  {options.map((option) => <option value={option.value} selected={option.value === value}>{option.label}</option>)}
+</select>

@@ -1,0 +1,18 @@
+query DashboardStats {
+  dashboardStats {
+    activeRestaurants
+    inactiveRestaurants
+    totalDishes
+    latestRestaurants {
+      uuid
+      name
+      slug
+      createdAt
+      isActive
+      status
+      owner {
+        email
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@flavorview/ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Alert.astro": "./src/Alert.astro",
+    "./Badge.astro": "./src/Badge.astro",
+    "./Button.astro": "./src/Button.astro",
+    "./Card.astro": "./src/Card.astro",
+    "./ConfirmDialog.astro": "./src/ConfirmDialog.astro",
+    "./DateInput.astro": "./src/DateInput.astro",
+    "./EmptyState.astro": "./src/EmptyState.astro",
+    "./FormField.astro": "./src/FormField.astro",
+    "./Icon.astro": "./src/Icon.astro",
+    "./icon-registry": "./src/icon-registry.ts",
+    "./Input.astro": "./src/Input.astro",
+    "./Pagination.astro": "./src/Pagination.astro",
+    "./Select.astro": "./src/Select.astro",
+    "./Switch.astro": "./src/Switch.astro",
+    "./Table.astro": "./src/Table.astro",
+    "./Textarea.astro": "./src/Textarea.astro"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@lucide/astro": "1.66.0"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@flavorview/typescript-config": "*",
+    "astro": "^7.4.4",
+    "typescript": "^5.9.0",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,32 @@
+---
+interface Props {
+  pageInfo: { currentPage: number; lastPage: number };
+  buildHref: (page: number) => string;
+}
+
+const LINK_CLASSES =
+  'inline-flex min-h-11 items-center rounded-lg border border-input-border bg-surface px-4 font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+const { pageInfo, buildHref } = Astro.props;
+const { currentPage, lastPage } = pageInfo;
+const hasPrevious = currentPage > 1;
+const hasNext = currentPage < lastPage;
+---
+
+<nav aria-label="Paginación" class="flex items-center justify-between gap-4">
+  {
+    hasPrevious ? (
+      <a href={buildHref(currentPage - 1)} rel="prev" class:list={[LINK_CLASSES, 'cursor-pointer hover:bg-background']}>Anterior</a>
+    ) : (
+      <span aria-disabled="true" class:list={[LINK_CLASSES, 'cursor-not-allowed opacity-60']}>Anterior</span>
+    )
+  }
+  <p class="text-sm text-muted">Página {currentPage} de {Math.max(lastPage, 1)}</p>
+  {
+    hasNext ? (
+      <a href={buildHref(currentPage + 1)} rel="next" class:list={[LINK_CLASSES, 'cursor-pointer hover:bg-background']}>Siguiente</a>
+    ) : (
+      <span aria-disabled="true" class:list={[LINK_CLASSES, 'cursor-not-allowed opacity-60']}>Siguiente</span>
+    )
+  }
+</nav>

@@ -1,0 +1,82 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Badge from '@flavorview/ui/Badge.astro';
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Table from '@flavorview/ui/Table.astro';
+import { formatDate } from '@flavorview/utils/helpers';
+import ConsoleLayout from '../layouts/ConsoleLayout.astro';
+import {
+  buildRestaurantPath,
+  buildStatCards,
+  DASHBOARD_MESSAGES,
+  getRestaurantState,
+} from '../lib/dashboard/dashboard-view';
+import { loadDashboard } from '../lib/dashboard/load-dashboard';
+
+const TABLE_HEADERS = ['Restaurante', 'Owner', 'Creado', 'Estado'];
+const LINK_CLASSES =
+  'inline-flex min-h-11 cursor-pointer items-center font-semibold text-primary hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+
+const { stats, errorMessage } = await loadDashboard(Astro.cookies);
+const statCards = stats ? buildStatCards(stats) : [];
+---
+
+<ConsoleLayout title="Inicio">
+  {
+    errorMessage && (
+      <div class="max-w-xl space-y-4">
+        <Alert>{errorMessage}</Alert>
+        <a href={Astro.url.pathname} class={LINK_CLASSES}>Reintentar</a>
+      </div>
+    )
+  }
+  {
+    stats && (
+      <div class="space-y-8">
+        <section aria-label="Resumen" class="grid gap-4 sm:grid-cols-3">
+          {statCards.map(({ label, value, icon }) => (
+            <Card>
+              <div class="flex items-center gap-2 text-sm text-muted">
+                <Icon name={icon} size={18} />
+                <span>{label}</span>
+              </div>
+              <p class="mt-2 text-3xl font-bold text-foreground">{value}</p>
+            </Card>
+          ))}
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-lg font-bold text-foreground">Últimos restaurantes</h2>
+          <Table
+            caption="Últimos restaurantes"
+            headers={TABLE_HEADERS}
+            isEmpty={stats.latestRestaurants.length === 0}
+            emptyTitle="Todavía no hay restaurantes"
+          >
+            <a slot="empty" href="/restaurants/new" class={LINK_CLASSES}>
+              Crear restaurante
+            </a>
+            {stats.latestRestaurants.map((restaurant) => {
+              const state = getRestaurantState(restaurant);
+              return (
+                <tr>
+                  <td class="px-4 py-3">
+                    <a href={buildRestaurantPath(restaurant.uuid)} class={LINK_CLASSES}>
+                      {restaurant.name}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3 text-muted">{restaurant.owner?.email ?? DASHBOARD_MESSAGES.NO_OWNER}</td>
+                  <td class="px-4 py-3 text-muted">{formatDate(restaurant.createdAt)}</td>
+                  <td class="px-4 py-3">
+                    <Badge tone={state.tone}>{state.label}</Badge>
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+        </section>
+      </div>
+    )
+  }
+</ConsoleLayout>

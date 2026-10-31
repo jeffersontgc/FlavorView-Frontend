@@ -1,0 +1,27 @@
+---
+import { linkControlToMessages } from './form-field-helpers';
+
+interface Props {
+  id: string;
+  label: string;
+  required?: boolean;
+  helpText?: string;
+  error?: string;
+}
+
+const { id, label, required = false, helpText, error } = Astro.props;
+const errorId = `${id}-error`;
+const helpId = `${id}-help`;
+const describedBy = [error && errorId, helpText && helpId].filter(Boolean).join(' ') || undefined;
+const controlHtml = linkControlToMessages(await Astro.slots.render('default'), describedBy, Boolean(error));
+---
+
+<div class="space-y-1">
+  <label for={id} class="block text-sm font-medium text-foreground">
+    {label}
+    {required && <span class="text-danger" aria-hidden="true"> *</span>}
+  </label>
+  <Fragment set:html={controlHtml} />
+  {helpText && <p id={helpId} class="text-sm text-muted">{helpText}</p>}
+  {error && <p id={errorId} role="alert" class="text-sm text-danger">{error}</p>}
+</div>

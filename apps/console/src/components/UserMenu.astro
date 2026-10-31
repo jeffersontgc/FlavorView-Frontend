@@ -1,0 +1,73 @@
+---
+import { actions } from 'astro:actions';
+import Button from '@flavorview/ui/Button.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import { LOGIN_PATH } from '../lib/auth/constants';
+import type { MeUser } from '../lib/auth/session-guard';
+
+interface Props {
+  user: MeUser;
+}
+
+const ROLE_LABELS: Record<string, string> = { ROOT: 'Administrador' };
+
+const { user } = Astro.props;
+const fullName = `${user.firstName} ${user.lastName}`;
+const roleValue = user.role?.value;
+const roleLabel = roleValue ? (ROLE_LABELS[roleValue] ?? roleValue) : undefined;
+// The sign out result is handled on the login page, which redirects after the cookies are cleared
+const signOutAction = `${LOGIN_PATH}${actions.auth.signOut}`;
+---
+
+<div class="relative" data-user-menu>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-haspopup="true"
+    aria-controls="user-menu-panel"
+    data-user-menu-toggle
+    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 font-semibold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    {fullName}
+    <Icon name="chevron-down" size={18} />
+  </button>
+  <div
+    id="user-menu-panel"
+    hidden
+    class="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-border bg-surface p-4 shadow-lg"
+  >
+    <p class="font-semibold text-foreground">{fullName}</p>
+    <p class="text-sm text-muted">{user.email}</p>
+    {roleLabel && <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-primary">{roleLabel}</p>}
+    <form method="POST" action={signOutAction} class="mt-4">
+      <Button type="submit" variant="secondary" class="w-full">
+        <Icon name="log-out" size={18} />
+        Cerrar sesión
+      </Button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('[data-user-menu]');
+  const toggle = menu?.querySelector<HTMLButtonElement>('[data-user-menu-toggle]');
+  const panel = menu?.querySelector<HTMLElement>('#user-menu-panel');
+
+  const setOpen = (isOpen: boolean) => {
+    if (!toggle || !panel) return;
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    panel.hidden = !isOpen;
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Node && !menu?.contains(event.target)) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
+    setOpen(false);
+    toggle.focus();
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  id: string;
+  name: string;
+  label: string;
+  checked?: boolean;
+}
+
+const { id, label, class: className, ...rest } = Astro.props;
+---
+
+<label for={id} class:list={['inline-flex min-h-11 cursor-pointer items-center gap-3 text-foreground', className]}>
+  <input id={id} type="checkbox" role="switch" class="peer sr-only" {...rest} />
+  <span
+    aria-hidden="true"
+    class="relative h-6 w-11 rounded-full bg-input-border transition-colors duration-150 peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:opacity-60 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-surface after:transition-transform after:duration-150 peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"
+  ></span>
+  <span class="text-sm font-medium">{label}</span>
+</label>

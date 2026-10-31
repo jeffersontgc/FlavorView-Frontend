@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  tone?: 'danger' | 'success' | 'warning';
+  class?: string;
+}
+
+const TONE_STYLES = {
+  danger: { classes: 'border-danger bg-danger-soft text-danger', icon: 'alert-circle' },
+  success: { classes: 'border-success bg-success-soft text-success', icon: 'check-circle' },
+  warning: { classes: 'border-warning bg-warning-soft text-warning', icon: 'alert-triangle' },
+} as const;
+
+const { tone = 'danger', class: className } = Astro.props;
+const { classes, icon } = TONE_STYLES[tone];
+---
+
+<div role="alert" class:list={['flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', classes, className]}>
+  <Icon name={icon} size={18} class="mt-0.5 shrink-0" />
+  <div><slot /></div>
+</div>

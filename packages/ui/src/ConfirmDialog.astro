@@ -1,0 +1,48 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  id: string;
+  triggerLabel: string;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  formAction: string;
+  // Sent as hidden inputs with the confirmation form
+  hiddenFields?: Record<string, string>;
+}
+
+const { id, triggerLabel, title, message, confirmLabel, formAction, hiddenFields = {} } = Astro.props;
+const titleId = `${id}-title`;
+const messageId = `${id}-message`;
+---
+
+<Button variant="danger" data-dialog-open={id}>{triggerLabel}</Button>
+
+<dialog
+  id={id}
+  aria-labelledby={titleId}
+  aria-describedby={messageId}
+  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-surface p-6 text-foreground shadow-lg backdrop:bg-foreground/40"
+>
+  <h2 id={titleId} class="text-lg font-bold">{title}</h2>
+  <p id={messageId} class="mt-2 text-sm text-muted">{message}</p>
+  <form method="POST" action={formAction} class="mt-6 flex justify-end gap-3">
+    {Object.entries(hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+    <Button variant="secondary" data-dialog-close={id}>Cancelar</Button>
+    <Button variant="danger" type="submit">{confirmLabel}</Button>
+  </form>
+</dialog>
+
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const opener = event.target.closest<HTMLElement>('[data-dialog-open]');
+    const closer = event.target.closest<HTMLElement>('[data-dialog-close]');
+    const dialogId = opener?.dataset.dialogOpen ?? closer?.dataset.dialogClose;
+    const dialog = dialogId ? document.getElementById(dialogId) : null;
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    if (opener) dialog.showModal();
+    else dialog.close();
+  });
+</script>
