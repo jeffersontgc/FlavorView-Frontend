@@ -41,6 +41,6 @@ test.describe('without JavaScript', () => {
     await sheet.getByRole('link', { name: 'Cerrar' }).click();
     await expect(page).toHaveURL(menuUrl(menus.carta));
     await expect(getSheet(page)).toBeHidden();
-    await expect(page).toHaveTitle('La Casona · Menú');
+    await expect(page).toHaveTitle('Menú de La Casona en Granada · Precios y fotos');
   });
 });

@@ -1,6 +1,7 @@
 ---
 import { DISH_SHEET_TITLE_ID } from '../../lib/menu/constants';
-import { buildDishPageTitle, type MenuDish, type MenuSection, type PublicMenu } from '../../lib/menu/menu-view';
+import type { MenuDish, MenuSection, PublicMenu } from '../../lib/menu/menu-view';
+import { buildDishTitle } from '../../lib/menu/seo/menu-metadata';
 import DishSheetContent from './DishSheetContent.astro';
 
 interface Props {
@@ -48,7 +49,7 @@ const dishes = sections.flatMap((section) => section.dishes);
 <!-- Each dish's sheet content, cloned in when it opens (no request: the whole menu came with the page) -->
 {
   dishes.map((dish) => (
-    <template data-dish-template={dish.slug} data-dish-title={buildDishPageTitle(dish.name, menu.name)}>
+    <template data-dish-template={dish.slug} data-dish-title={buildDishTitle(dish.name, menu.name)}>
       <DishSheetContent dish={dish} menu={menu} closeHref={closeHref} />
     </template>
   ))

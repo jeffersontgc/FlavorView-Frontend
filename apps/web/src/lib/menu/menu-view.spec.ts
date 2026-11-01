@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { DARK_BRAND_INK, DEFAULT_BRAND_COLOR, LIGHT_BRAND_INK } from './constants';
 import {
   buildDishHref,
-  buildDishPageTitle,
-  buildMenuDescription,
-  buildMenuPageTitle,
   buildSectionId,
   canSwitchCurrency,
   canViewInAr,
@@ -169,13 +166,6 @@ describe('initials (logo placeholder)', () => {
   });
 });
 
-describe('page titles', () => {
-  it('names the menu and a dish of it', () => {
-    expect(buildMenuPageTitle('La Casona')).toBe('La Casona · Menú');
-    expect(buildDishPageTitle('Churrasco', 'La Casona')).toBe('Churrasco · La Casona');
-  });
-});
-
 describe('AR decision', () => {
   const fullModel = { modelGlbUrl: 'https://cdn/x.glb', modelUsdzUrl: 'https://cdn/x.usdz' };
   const glbOnly = { modelGlbUrl: 'https://cdn/x.glb', modelUsdzUrl: null };
@@ -205,16 +195,7 @@ describe('AR decision', () => {
   });
 });
 
-describe('page description and section anchors', () => {
-  it('describes the menu with the same place the cover shows', () => {
-    expect(buildMenuDescription({ name: 'La Casona', city: 'Granada', country: 'Nicaragua' })).toBe(
-      'Menú de La Casona en Granada. Mira los platos y velos en 3D sobre tu mesa.',
-    );
-    expect(buildMenuDescription({ name: 'Café $& Co', city: null, country: null })).toBe(
-      'Menú de Café $& Co. Mira los platos y velos en 3D sobre tu mesa.',
-    );
-  });
-
+describe('section anchors', () => {
   it('prefixes section ids so a category slug never takes an id of the page', () => {
     expect(buildSectionId('fv-menu')).toBe('cat-fv-menu');
   });

@@ -6,8 +6,6 @@ import {
   CURRENCY_STORAGE_PREFIX,
   DEFAULT_BRAND_COLOR,
   DISH_QUERY_PARAM,
-  FALLBACK_PAGE_DESCRIPTION,
-  FALLBACK_PAGE_TITLE,
   LIGHT_BRAND_INK,
   NOT_FOUND_STATUS,
   NO_STORE_CACHE_CONTROL,
@@ -15,11 +13,9 @@ import {
   SHARED_CACHE_CONTROL,
   SPLASH_STORAGE_PREFIX,
 } from '../../lib/menu/constants';
+import { getMenuIconUrl } from '../../lib/menu/images/menu-image';
 import { loadPublicMenu } from '../../lib/menu/load-public-menu';
 import {
-  buildDishPageTitle,
-  buildMenuDescription,
-  buildMenuPageTitle,
   canSwitchCurrency,
   findDishBySlug,
   getBrandInk,
@@ -27,6 +23,10 @@ import {
   getVisibleSections,
   resolveBrandColor,
 } from '../../lib/menu/menu-view';
+import { buildMenuPageSeo, buildStatusPageSeo } from '../../lib/menu/seo/menu-page-seo';
+import { buildMenuTitle } from '../../lib/menu/seo/menu-metadata';
+import { APPLE_TOUCH_ICON_SIZE } from '../../lib/menu/seo/seo-constants';
+import { getSiteUrl, isIndexableSite } from '../../lib/menu/seo/seo-env';
 
 const { slug = '' } = Astro.params;
 const result = await loadPublicMenu(slug, () => Astro.clientAddress);
@@ -44,23 +44,20 @@ if (result.kind === 'menu') {
 }
 
 const { menu } = result.kind === 'menu' ? result : { menu: null };
-// `?plato=<slug>` renders that dish's sheet open (a shared link, or a reload while it was open)
+// `?plato=<slug>` renders that dish's sheet open (a shared link, or a reload while it was open); it previews that dish
 const openDish = menu ? findDishBySlug(getVisibleSections(menu), Astro.url.searchParams.get(DISH_QUERY_PARAM)) : null;
-const menuTitle = menu ? buildMenuPageTitle(menu.name) : FALLBACK_PAGE_TITLE;
-const menuDescription = menu ? buildMenuDescription(menu) : FALLBACK_PAGE_DESCRIPTION;
-// A shared dish link previews that dish, and opens straight on it: no splash over the sheet
-const title = menu && openDish ? buildDishPageTitle(openDish.name, menu.name) : menuTitle;
-const description = openDish?.description ?? menuDescription;
-const shareImageUrl = menu ? (openDish?.imageUrl ?? menu.coverImageUrl ?? menu.logoUrl) : null;
+const isIndexable = isIndexableSite();
+const seo = menu ? buildMenuPageSeo({ menu, openDish, siteUrl: getSiteUrl(), isIndexable }) : buildStatusPageSeo(isIndexable);
+// Restored as the page title when a dish sheet closes
+const menuTitle = menu ? buildMenuTitle(menu) : seo.title;
+const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APPLE_TOUCH_ICON_SIZE) : null;
 ---
 
 <MenuLayout
-  title={title}
-  description={description}
+  seo={seo}
+  appleTouchIconUrl={appleTouchIconUrl}
   brandColor={brandColor}
   brandInk={brandInk}
-  imageUrl={shareImageUrl}
-  isIndexable={result.kind === 'menu'}
   brandText={brandText}
   splashKey={menu && !openDish ? `${SPLASH_STORAGE_PREFIX}${menu.slug}` : undefined}
   mainCurrency={menu?.currency}

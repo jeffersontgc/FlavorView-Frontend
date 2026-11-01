@@ -7,6 +7,10 @@ export const OPEN_GRAPH_LOCALE = 'es_NI';
 // contact properties Facebook validates and nobody else uses
 export const OPEN_GRAPH_TYPE = 'website';
 export const TWITTER_CARD = 'summary_large_image';
+// A page without a share image (status pages)
+export const TWITTER_TEXT_CARD = 'summary';
+// og:image:secure_url only names https images
+export const SECURE_URL_PREFIX = 'https:';
 
 // Search results show about 60 characters of a title and 155-160 of a description
 export const MAX_TITLE_LENGTH = 60;
@@ -84,7 +88,8 @@ export const SITEMAP_CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalid
 export const ROBOTS_CACHE_CONTROL = 'public, s-maxage=86400, stale-while-revalidate=604800';
 // Paths no search engine should crawl: the image resizer, the share images and anything API-like (never /_astro/:
 // Google needs the CSS and scripts to render the page)
-export const DISALLOWED_PATHS = ['/_image', '/og/', '/api/', '/graphql'] as const;
+export const IMAGE_RESIZER_PATH = '/_image';
+export const DISALLOWED_PATHS = [IMAGE_RESIZER_PATH, '/og/', '/api/', '/graphql'] as const;
 // Link-preview crawlers must still read the share images (X skips an image robots.txt blocks); iMessage presents
 // itself as facebookexternalhit and Twitterbot
 export const LINK_PREVIEW_CRAWLERS = [

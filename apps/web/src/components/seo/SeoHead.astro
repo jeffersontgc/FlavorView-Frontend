@@ -1,0 +1,61 @@
+---
+import type { PageSeo } from '../../lib/menu/seo/menu-page-seo';
+import {
+  OPEN_GRAPH_LOCALE,
+  OPEN_GRAPH_TYPE,
+  SECURE_URL_PREFIX,
+  SITE_NAME,
+  TWITTER_CARD,
+  TWITTER_TEXT_CARD,
+} from '../../lib/menu/seo/seo-constants';
+
+interface Props {
+  seo: PageSeo;
+  // Home screen icon cut from the logo (null: the browser's default)
+  appleTouchIconUrl?: string | null;
+}
+
+const { seo, appleTouchIconUrl = null } = Astro.props;
+const { shareImage } = seo;
+---
+
+<!-- Search and link-preview metadata, all in the server HTML: crawlers (Google, WhatsApp, Facebook, X...) run no
+     JavaScript. Values are escaped by Astro. First in <head>: some preview crawlers only read its beginning -->
+<title>{seo.title}</title>
+<meta name="description" content={seo.description} />
+<meta name="robots" content={seo.robots} />
+{seo.canonicalUrl && <link rel="canonical" href={seo.canonicalUrl} />}
+{seo.manifestPath && <link rel="manifest" href={seo.manifestPath} />}
+{appleTouchIconUrl && <link rel="apple-touch-icon" href={appleTouchIconUrl} />}
+
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={OPEN_GRAPH_LOCALE} />
+<meta property="og:type" content={OPEN_GRAPH_TYPE} />
+<meta property="og:title" content={seo.title} />
+<meta property="og:description" content={seo.description} />
+{seo.canonicalUrl && <meta property="og:url" content={seo.canonicalUrl} />}
+{
+  shareImage && (
+    <>
+      <meta property="og:image" content={shareImage.url} />
+      {shareImage.url.startsWith(SECURE_URL_PREFIX) && <meta property="og:image:secure_url" content={shareImage.url} />}
+      <meta property="og:image:type" content={shareImage.type} />
+      <meta property="og:image:width" content={String(shareImage.width)} />
+      <meta property="og:image:height" content={String(shareImage.height)} />
+      <meta property="og:image:alt" content={shareImage.alt} />
+    </>
+  )
+}
+
+<meta name="twitter:card" content={shareImage ? TWITTER_CARD : TWITTER_TEXT_CARD} />
+<meta name="twitter:title" content={seo.title} />
+<meta name="twitter:description" content={seo.description} />
+{
+  shareImage && (
+    <>
+      <meta name="twitter:image" content={shareImage.url} />
+      <meta name="twitter:image:alt" content={shareImage.alt} />
+    </>
+  )
+}
+

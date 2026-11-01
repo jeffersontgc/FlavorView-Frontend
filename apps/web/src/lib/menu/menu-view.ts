@@ -13,11 +13,8 @@ import {
   LIGHT_BRAND_INK,
   MAC_USER_AGENT_PATTERN,
   MIN_TEXT_CONTRAST,
-  MENU_DESCRIPTION_TEMPLATE,
-  MENU_TITLE_SUFFIX,
   MONEY_LOCALE,
   SECTION_ID_PREFIX,
-  TITLE_SEPARATOR,
 } from './constants';
 
 export type PublicMenu = PublicMenuQuery['publicMenu'];
@@ -129,12 +126,6 @@ export const buildDishHref = (dishSlug: string): string => `?${DISH_QUERY_PARAM}
 // "Managua" (or the country when the city is missing), shown under the restaurant name
 export const getMenuPlace = (menu: Pick<PublicMenu, 'city' | 'country'>): string => menu.city ?? menu.country ?? '';
 
-// Meta description of a menu page: "Menú de La Casona en Granada. …" (the same place the cover shows)
-export const buildMenuDescription = (menu: Pick<PublicMenu, 'name' | 'city' | 'country'>): string => {
-  const place = getMenuPlace(menu);
-  return MENU_DESCRIPTION_TEMPLATE.replace('{name}', () => menu.name).replace('{place}', () => (place ? ` en ${place}` : ''));
-};
-
 // Anchor of a category section: prefixed, so a category slug never collides with the page's own ids (fv-menu…)
 export const buildSectionId = (categorySlug: string): string => `${SECTION_ID_PREFIX}${categorySlug}`;
 
@@ -186,9 +177,3 @@ export const detectArPlatform = (userAgent: string, maxTouchPoints: number): ArP
   if (ANDROID_USER_AGENT_PATTERN.test(userAgent)) return 'android';
   return 'other';
 };
-
-// Page titles: the menu, and a dish whose sheet is open (a shared `?plato=` link previews that dish)
-export const buildMenuPageTitle = (menuName: string): string => `${menuName}${MENU_TITLE_SUFFIX}`;
-
-export const buildDishPageTitle = (dishName: string, menuName: string): string =>
-  `${dishName}${TITLE_SEPARATOR}${menuName}`;

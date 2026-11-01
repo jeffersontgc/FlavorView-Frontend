@@ -4,7 +4,7 @@ import DishRow from './DishRow.astro';
 
 interface Props {
   section: MenuSection;
-  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
 }
 
 const { section, menu } = Astro.props;

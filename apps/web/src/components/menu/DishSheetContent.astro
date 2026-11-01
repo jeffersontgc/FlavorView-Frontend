@@ -8,7 +8,7 @@ import SheetCloseLink from './SheetCloseLink.astro';
 
 interface Props {
   dish: MenuDish;
-  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
   closeHref: string;
 }
 
@@ -18,7 +18,7 @@ const isSoldOut = !dish.isAvailable;
 const optionGroups = dish.options.filter((option) => option.items.length > 0);
 ---
 
-{hasMedia && <DishSheetMedia dish={dish} closeHref={closeHref} />}
+{hasMedia && <DishSheetMedia dish={dish} menuName={menu.name} closeHref={closeHref} />}
 <div class="grid gap-3 px-4.5 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
   <div class="flex items-start gap-3">
     <div class="min-w-0 flex-1">

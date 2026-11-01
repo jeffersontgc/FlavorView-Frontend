@@ -6,20 +6,19 @@ import splashGateSource from '../lib/menu/client/splash-gate.js?raw';
 import splashPaintSource from '../lib/menu/client/splash-paint.js?raw';
 import { SPLASH_LATEST_PAINT_MS, SPLASH_PAINT_MARK, SPLASH_SCREEN_SELECTOR } from '../lib/menu/constants';
 import type { MenuCurrency } from '../lib/menu/menu-view';
+import type { PageSeo } from '../lib/menu/seo/menu-page-seo';
+import SeoHead from '../components/seo/SeoHead.astro';
 import '../styles/global.css';
 
 interface Props {
-  title: string;
-  description: string;
+  // Title, description, robots, canonical, Open Graph and JSON-LD of the page
+  seo: PageSeo;
+  appleTouchIconUrl?: string | null;
   // #RRGGBB, already validated: it becomes the accent and the browser bar color
   brandColor: string;
   brandInk: string;
   // Brand-colored small text (the 3D mark): the brand, or the ink when the brand is too light
   brandText?: string;
-  // Cover (or logo) shown when the link is shared
-  imageUrl?: string | null;
-  // Status pages must not be indexed
-  isIndexable?: boolean;
   // sessionStorage key of the splash (menu pages only): the splash shows on the first load of the session
   splashKey?: string;
   // Currency the prices show without JavaScript (the main one); it becomes <html data-currency>
@@ -29,13 +28,11 @@ interface Props {
 }
 
 const {
-  title,
-  description,
+  seo,
+  appleTouchIconUrl = null,
   brandColor,
   brandInk,
   brandText = brandColor,
-  imageUrl = null,
-  isIndexable = true,
   splashKey,
   mainCurrency,
   currencyMemory,
@@ -51,6 +48,7 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <SeoHead seo={seo} appleTouchIconUrl={appleTouchIconUrl} />
     <script is:inline data-splash-key={splashKey} set:html={splashGateSource} />
     {
       splashKey && (
@@ -79,16 +77,10 @@ const {
     <link rel="preload" href={interFontUrl} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={brandColor} />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {!isIndexable && <meta name="robots" content="noindex" />}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
-    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
   </head>
   <body class="bg-paper font-sans text-[15px] leading-[1.5] text-ink antialiased">
     <slot />
+    {/* Structured data for search engines (escaped for a <script>: a dish name cannot close it) */}
+    {seo.jsonLd && <script is:inline type="application/ld+json" set:html={seo.jsonLd} />}
   </body>
 </html>

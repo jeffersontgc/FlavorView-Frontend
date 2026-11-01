@@ -1,15 +1,18 @@
 ---
 import Icon from '@flavorview/ui/Icon.astro';
 import { hasViewerModel, type MenuDish } from '../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../lib/menu/seo/menu-page-seo';
 import MenuPicture from './MenuPicture.astro';
 import SheetCloseLink from './SheetCloseLink.astro';
 
 interface Props {
   dish: Pick<MenuDish, 'name' | 'imageUrl' | 'modelGlbUrl' | 'modelUsdzUrl'>;
+  // Named in the photo's alt text: "<dish> – <restaurant>"
+  menuName: string;
   closeHref: string;
 }
 
-const { dish, closeHref } = Astro.props;
+const { dish, menuName, closeHref } = Astro.props;
 const hasModel = hasViewerModel(dish);
 ---
 
@@ -64,7 +67,7 @@ const hasModel = hasViewerModel(dish);
         <MenuPicture
           src={dish.imageUrl}
           preset="sheetPhoto"
-          alt={`Foto de ${dish.name}`}
+          alt={buildDishImageAlt(dish.name, menuName)}
           isLazy
           class="size-full bg-line object-cover"
         />

@@ -25,6 +25,19 @@ type SrcSetCandidate = { url: string; descriptor?: string };
 const buildSignedSrcSet = (candidates: SrcSetCandidate[], key: Buffer): string =>
   candidates.map(({ url, descriptor }) => `${signImageUrl(url, key)} ${descriptor ?? ''}`.trim()).join(', ');
 
+// One square PNG cut from the logo (home screen and touch icons), signed for the image endpoint; null when the server
+// must not download that URL or the image cannot be prepared (the caller then falls back to the site icon)
+export const getMenuIconUrl = async (src: string, size: number): Promise<string | null> => {
+  if (!classifyImageSource(src, getStorageBaseUrl())) return null;
+  try {
+    const icon = await getImage({ src, width: size, height: size, format: 'png', fit: 'cover' });
+    return signImageUrl(icon.src, getImageSigningKey());
+  } catch (error) {
+    console.error('A menu icon could not be prepared; the site icon is used', error);
+    return null;
+  }
+};
+
 export const getMenuImage = async (src: string, presetName: MenuImagePresetName): Promise<MenuImage> => {
   const { width, height, widths, sizes } = MENU_IMAGE_PRESETS[presetName];
   const original: MenuImage = { src, sources: [], width, height };

@@ -19,7 +19,7 @@ import { expect, test } from './support/menu-test';
 
 const PHOTO_DISH = 'Pollo asado';
 const MODEL_DISH = 'Churrasco con chimichurri';
-const MENU_TITLE = 'La Casona · Menú';
+const MENU_TITLE = 'Menú de La Casona en Granada · Precios y fotos';
 const SWIPE_CLOSE_PX = 220;
 const SWIPE_SPRING_BACK_PX = 50;
 

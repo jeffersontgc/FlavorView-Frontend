@@ -39,5 +39,6 @@ export const buildMenu = (overrides: Partial<PublicMenu> = {}): PublicMenu => ({
   supportedCurrencies: ['NIO', 'USD'],
   exchangeRate: 36.6,
   categories: [buildSection()],
+  updatedAt: '2026-10-30T15:00:00.000Z',
   ...overrides,
 });

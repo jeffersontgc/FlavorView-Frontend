@@ -1,12 +1,13 @@
 ---
 import Icon from '@flavorview/ui/Icon.astro';
 import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../lib/menu/seo/menu-page-seo';
 import MenuPicture from './MenuPicture.astro';
 import MenuPrice from './MenuPrice.astro';
 
 interface Props {
   dish: Pick<MenuDish, 'name' | 'slug' | 'description' | 'price' | 'imageUrl' | 'modelGlbUrl' | 'isAvailable'>;
-  menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
 }
 
 const { dish, menu } = Astro.props;
@@ -46,7 +47,7 @@ const isSoldOut = !dish.isAvailable;
     </div>
     {
       dish.imageUrl && (
-        <MenuPicture src={dish.imageUrl} preset="thumbnail" alt="" isLazy class="size-23 rounded-[14px] bg-line object-cover" />
+        <MenuPicture src={dish.imageUrl} preset="thumbnail" alt={buildDishImageAlt(dish.name, menu.name)} isLazy class="size-23 rounded-[14px] bg-line object-cover" />
       )
     }
   </a>
