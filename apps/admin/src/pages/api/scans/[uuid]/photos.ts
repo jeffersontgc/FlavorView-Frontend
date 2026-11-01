@@ -2,9 +2,10 @@ import type { APIRoute } from 'astro';
 import { PUBLIC_ORIGIN } from 'astro:env/server';
 import { validate as isUuid } from 'uuid';
 import { readSessionTokens } from '../../../../lib/auth/session-cookies';
+import { errorResponse, isSameOriginRequest } from '@flavorview/utils/bff/bff-response';
+import { relayMultipart } from '@flavorview/utils/bff/multipart-relay';
 import { buildScanPhotosUrl } from '../../../../lib/scans/api-urls';
-import { errorResponse, isSameOriginRequest } from '../../../../lib/scans/bff-response';
-import { relayPhoto } from '../../../../lib/scans/relay-photo';
+import { MAX_PHOTO_BODY_BYTES } from '../../../../lib/scans/scan-constants';
 
 export const prerender = false;
 
@@ -15,5 +16,5 @@ export const POST: APIRoute = async ({ request, params, cookies, url }) => {
   if (!uuid || !isUuid(uuid)) return errorResponse(404);
   const { accessToken } = readSessionTokens(cookies);
   if (!accessToken) return errorResponse(401);
-  return relayPhoto({ request, apiPhotosUrl: buildScanPhotosUrl(uuid), accessToken });
+  return relayMultipart({ request, apiUrl: buildScanPhotosUrl(uuid), accessToken, maxBodyBytes: MAX_PHOTO_BODY_BYTES });
 };

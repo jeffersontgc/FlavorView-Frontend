@@ -1,0 +1,279 @@
+---
+import { ACCEPTED_IMAGE_TYPES_ATTRIBUTE, buildImageFileFieldName, IMAGE_UPLOAD_BFF_PATH } from '@flavorview/utils/image-upload-constants';
+import { formatImageSize, RESTAURANT_IMAGE_SPECS, type RestaurantImageKind } from '@flavorview/utils/restaurant-image-specs';
+import { isAllowedPhotoUrl } from '@flavorview/utils/schemas/model-url';
+import Icon from './Icon.astro';
+import ImageSpecLegend from './ImageSpecLegend.astro';
+import CameraTemplate from './image-upload/CameraTemplate.astro';
+import ImageCropTemplate from './image-upload/ImageCropTemplate.astro';
+import { buildSizeHint, IMAGE_UPLOAD_COPY } from './image-upload/image-upload-copy';
+import { FIELD_BUTTON_CLASSES, FIELD_ICON_BUTTON_CLASSES } from './image-upload/image-upload.styles';
+import { CONTROL_CLASSES } from './control-classes';
+
+/**
+ * Upload of a restaurant image (logo, cover, dish photo): pick, drop or shoot a photo, crop it to the exact size in
+ * the browser and upload it through the app's BFF. The URL field it fills is the one the form always posted, so
+ * saving works as before; it lives in a "Usar un enlace" disclosure for existing links. Without JS a plain file
+ * input posts the original and the server crops it.
+ */
+interface Props {
+  // Id and name of the URL field
+  id: string;
+  name: string;
+  kind: RestaurantImageKind;
+  label: string;
+  value?: string;
+  error?: string;
+  // FLAVORVIEW_FILES_URL: our storage, previewed even over http (development)
+  filesUrl?: string;
+  uploadUrl?: string;
+  // Root uploads for the restaurant it edits
+  restaurantUuid?: string;
+  // Set when uploading is not possible yet (a restaurant that does not exist): only the link remains
+  disabledMessage?: string;
+  // inline: a compact row (dish gallery); stacked: a full-width field
+  layout?: 'stacked' | 'inline';
+  canRemove?: boolean;
+  showLegend?: boolean;
+  // Shared legend of several fields (dish gallery)
+  describedBy?: string;
+  linkLabel?: string;
+  autofocus?: boolean;
+  // Extra attributes of the URL input (data hooks of the page scripts)
+  inputAttributes?: Record<string, string>;
+}
+
+const {
+  id,
+  name,
+  kind,
+  label,
+  value = '',
+  error,
+  filesUrl,
+  uploadUrl = IMAGE_UPLOAD_BFF_PATH,
+  restaurantUuid,
+  disabledMessage,
+  layout = 'stacked',
+  canRemove = true,
+  showLegend = true,
+  describedBy,
+  linkLabel = 'Enlace de la imagen (https)',
+  autofocus = false,
+  inputAttributes = {},
+} = Astro.props;
+
+// The URL columns of the API (COLUMN_LENGTH.URL)
+const URL_MAX_LENGTH = 2048;
+const spec = RESTAURANT_IMAGE_SPECS[kind];
+const sizeHint = buildSizeHint(`${formatImageSize(spec.size)} (${spec.aspectLabel})`);
+const trimmedValue = value.trim();
+const hasPreview = trimmedValue !== '' && isAllowedPhotoUrl(trimmedValue, filesUrl);
+const isUploadEnabled = !disabledMessage;
+const isInline = layout === 'inline';
+const isDishPhoto = kind === 'dishPhoto';
+const labelId = `${id}-label`;
+const statusId = `${id}-upload-status`;
+const errorId = `${id}-error`;
+const legendId = `${id}-legend`;
+const fileId = `${id}-file`;
+const describedByIds = [describedBy ?? (showLegend ? legendId : undefined), error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
+const previewShapeClasses = {
+  logo: 'aspect-square w-36 rounded-[26%]',
+  cover: 'aspect-video w-full max-w-md rounded-xl',
+  dishPhoto: isInline ? 'aspect-[4/3] w-28 rounded-lg sm:w-32' : 'aspect-[4/3] w-full max-w-sm rounded-xl',
+}[kind];
+---
+
+<div
+  data-image-upload
+  data-state={trimmedValue ? 'filled' : 'empty'}
+  data-upload-endpoint={uploadUrl}
+  data-upload-kind={spec.uploadKind}
+  data-restaurant-uuid={restaurantUuid}
+  data-files-url={filesUrl}
+  data-target-width={spec.size.width}
+  data-target-height={spec.size.height}
+  aria-describedby={describedByIds}
+  role="group"
+  aria-labelledby={labelId}
+  class="group/upload space-y-2.5"
+>
+  <p id={labelId} data-upload-label class="text-sm font-medium text-foreground">{label}</p>
+
+  <div class:list={['flex gap-3', isInline ? 'items-center' : 'flex-col items-start']}>
+    {
+      isUploadEnabled && (
+        <button
+          type="button"
+          data-upload-pick
+          data-upload-needs-js
+          hidden
+          aria-describedby={statusId}
+          autofocus={autofocus}
+          class:list={[
+            'group/drop flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-input-border bg-background transition-colors duration-150 hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-data-dragging/upload:border-primary group-data-dragging/upload:bg-primary-soft motion-reduce:transition-none',
+            isInline
+              ? 'min-h-21 min-w-0 flex-1 px-3 py-2.5 text-left'
+              : kind === 'cover'
+                ? 'aspect-video w-full max-w-md flex-col justify-center px-4 text-center'
+                : 'min-h-40 w-full max-w-md flex-col justify-center px-4 py-5 text-center',
+          ]}
+        >
+          <span class:list={['grid shrink-0 place-items-center rounded-full bg-primary-soft text-primary', isInline ? 'size-11' : 'size-14']}>
+            <Icon name="image-up" size={isInline ? 22 : 28} />
+          </span>
+          <span class="min-w-0 space-y-0.5">
+            <span class="block font-semibold text-foreground group-data-dragging/upload:hidden group-data-touch/upload:hidden">{IMAGE_UPLOAD_COPY.dropTitle}</span>
+            <span class="hidden font-semibold text-foreground group-data-touch/upload:block">{IMAGE_UPLOAD_COPY.dropTitleTouch}</span>
+            <span class="hidden font-semibold text-primary group-data-dragging/upload:block">{IMAGE_UPLOAD_COPY.dropActive}</span>
+            <span class="block text-[13px] text-muted">{sizeHint}</span>
+          </span>
+        </button>
+      )
+    }
+
+    <div data-upload-filled hidden={!trimmedValue} class:list={['relative shrink-0 overflow-hidden border border-border bg-background', previewShapeClasses]}>
+      <img data-upload-preview src={hasPreview ? trimmedValue : undefined} alt={`Vista previa: ${label}`} hidden={!hasPreview} class="size-full object-cover" />
+      <span data-upload-preview-broken hidden={hasPreview} class="grid size-full place-items-center text-muted">
+        <Icon name="image-off" size={24} />
+      </span>
+      <div data-upload-busy hidden class="absolute inset-0 flex flex-col justify-end gap-1.5 bg-foreground/55 p-2.5 text-on-primary">
+        <span data-upload-progress-label class="text-xs font-semibold tabular-nums" aria-hidden="true"></span>
+        <span class="h-1.5 overflow-hidden rounded-full bg-on-primary/30">
+          <span data-upload-progress-bar class="block h-full w-0 rounded-full bg-on-primary transition-[width] duration-200 motion-reduce:transition-none"></span>
+        </span>
+      </div>
+    </div>
+
+    {
+      isUploadEnabled && (
+        <div data-upload-needs-js hidden class="flex min-w-0 flex-wrap items-center gap-2">
+          <span data-upload-when="filled" class="contents">
+            <button type="button" data-upload-replace class={FIELD_BUTTON_CLASSES}>
+              <Icon name="refresh-cw" size={18} />
+              {IMAGE_UPLOAD_COPY.replace}
+            </button>
+            {
+              canRemove && (
+                <button type="button" data-upload-remove class:list={[FIELD_BUTTON_CLASSES, 'hover:text-danger']}>
+                  <Icon name="trash" size={18} />
+                  {IMAGE_UPLOAD_COPY.remove}
+                </button>
+              )
+            }
+          </span>
+          <span data-upload-when="busy" class="contents">
+            <button type="button" data-upload-cancel class={FIELD_BUTTON_CLASSES}>
+              <Icon name="x" size={18} />
+              {IMAGE_UPLOAD_COPY.cancel}
+            </button>
+          </span>
+          <span data-upload-when="empty filled error" class="contents">
+            <button
+              type="button"
+              data-upload-take-photo
+              hidden
+              aria-label={IMAGE_UPLOAD_COPY.takePhoto}
+              title={IMAGE_UPLOAD_COPY.takePhoto}
+              class:list={[isInline ? FIELD_ICON_BUTTON_CLASSES : FIELD_BUTTON_CLASSES]}
+            >
+              <Icon name="camera" size={20} />
+              {!isInline && <span aria-hidden="true">{IMAGE_UPLOAD_COPY.takePhoto}</span>}
+            </button>
+          </span>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    isUploadEnabled && (
+      <div data-upload-error hidden role="alert" class="flex flex-col gap-2.5 rounded-xl bg-danger-soft px-3 py-2.5 text-sm text-danger sm:flex-row sm:items-center">
+        <span class="flex min-w-0 flex-1 items-start gap-2 font-semibold">
+          <Icon name="alert-circle" size={18} class="mt-px shrink-0" />
+          <span data-upload-error-message></span>
+        </span>
+        <span class="flex flex-wrap gap-2">
+          <button type="button" data-upload-retry class={FIELD_BUTTON_CLASSES}>
+            <Icon name="rotate-ccw" size={18} />
+            {IMAGE_UPLOAD_COPY.retry}
+          </button>
+          <button type="button" data-upload-choose-another class={FIELD_BUTTON_CLASSES}>{IMAGE_UPLOAD_COPY.chooseAnother}</button>
+        </span>
+      </div>
+    )
+  }
+
+  {
+    disabledMessage && (
+      <p class="flex items-start gap-2 rounded-xl border border-dashed border-input-border bg-background px-3 py-3 text-sm text-muted">
+        <Icon name="info" size={18} class="mt-px shrink-0" />
+        {disabledMessage}
+      </p>
+    )
+  }
+
+  {
+    isUploadEnabled && (
+      <div data-upload-no-js class="space-y-1">
+        <label for={fileId} class="block text-sm font-medium text-foreground">{IMAGE_UPLOAD_COPY.noJsFile}</label>
+        <input
+          id={fileId}
+          type="file"
+          name={buildImageFileFieldName(name)}
+          accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE}
+          data-upload-file
+          class="block w-full min-h-11 text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-input-border file:bg-surface file:px-3 file:font-semibold"
+        />
+        <p class="text-sm text-muted">{sizeHint}. {IMAGE_UPLOAD_COPY.noJsHelp}</p>
+      </div>
+    )
+  }
+  {isUploadEnabled && <input type="file" data-upload-file-js hidden accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE} tabindex="-1" aria-hidden="true" />}
+  {
+    isUploadEnabled && !isDishPhoto && (
+      <input type="file" data-upload-capture hidden accept={ACCEPTED_IMAGE_TYPES_ATTRIBUTE} capture="environment" tabindex="-1" aria-hidden="true" />
+    )
+  }
+
+  <p id={statusId} data-upload-status role="status" aria-live="polite" class="sr-only"></p>
+  {error && <p id={errorId} role="alert" class="text-sm text-danger">{error}</p>}
+  {showLegend && <ImageSpecLegend kind={kind} inputId={id} part="legend" sharedLegendId={legendId} />}
+
+  <details data-upload-link open={Boolean(error) || (trimmedValue !== '' && !hasPreview) || !isUploadEnabled} class="group/link">
+    <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg text-sm font-semibold text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <Icon name="link" size={16} />
+      {IMAGE_UPLOAD_COPY.useLink}
+      <Icon name="chevron-down" size={16} class="transition-transform duration-150 group-open/link:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <div class="space-y-1 pt-1">
+      <label for={id} class="block text-sm font-medium text-foreground">{linkLabel}</label>
+      <input
+        id={id}
+        name={name}
+        type="url"
+        value={trimmedValue}
+        maxlength={URL_MAX_LENGTH}
+        placeholder="https://"
+        autocomplete="off"
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+        autofocus={autofocus && !isUploadEnabled}
+        data-upload-url
+        class={CONTROL_CLASSES}
+        {...inputAttributes}
+      />
+      <ImageSpecLegend kind={kind} inputId={id} part="check" sharedLegendId={describedBy ?? legendId} />
+    </div>
+  </details>
+
+  {isUploadEnabled && <ImageCropTemplate kind={kind} id={id} />}
+  {isUploadEnabled && isDishPhoto && <CameraTemplate id={id} />}
+</div>
+
+<script>
+  import { initImageUploadFields } from './image-upload/image-upload-field';
+
+  initImageUploadFields();
+</script>

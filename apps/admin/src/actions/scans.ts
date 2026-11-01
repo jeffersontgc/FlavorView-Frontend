@@ -10,7 +10,7 @@ import {
   type DishScanFieldsFragment,
 } from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
-import { isSameOriginRequest } from '../lib/scans/bff-response';
+import { isSameOriginRequest } from '@flavorview/utils/bff/bff-response';
 import { requireOwner } from '../lib/auth/require-owner';
 import {
   MAX_COVERAGE_PERCENT,

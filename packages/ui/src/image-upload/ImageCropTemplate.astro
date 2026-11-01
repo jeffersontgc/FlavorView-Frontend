@@ -1,0 +1,150 @@
+---
+import {
+  buildImageSpecLegend,
+  COVER_PHONE_BAND_RATIO,
+  LOGO_CORNER_RADIUS_RATIO,
+  LOGO_SAFE_AREA_RATIO,
+  type RestaurantImageKind,
+} from '@flavorview/utils/restaurant-image-specs';
+import Icon from '../Icon.astro';
+import { IMAGE_UPLOAD_COPY } from './image-upload-copy';
+import { DARK_ICON_BUTTON_CLASSES, DARK_SECONDARY_BUTTON_CLASSES, PRIMARY_ACTION_CLASSES } from './image-upload.styles';
+
+interface Props {
+  kind: RestaurantImageKind;
+  // Unique per field: the dialog is cloned into the page when cropping
+  id: string;
+}
+
+const { kind, id } = Astro.props;
+const titleId = `${id}-crop-title`;
+const legendId = `${id}-crop-legend`;
+const bandShadePercent = ((1 - COVER_PHONE_BAND_RATIO) / 2) * 100;
+const logoRadius = `${LOGO_CORNER_RADIUS_RATIO * 100}%`;
+// Rule of thirds over the dish photo
+const GRID_LINES = [100 / 3, 200 / 3];
+const logoSafeInsetPercent = ((1 - LOGO_SAFE_AREA_RATIO) / 2) * 100;
+---
+
+<template data-crop-template>
+  <dialog
+    aria-labelledby={titleId}
+    aria-describedby={legendId}
+    class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-foreground p-0 text-on-primary backdrop:bg-foreground/80 sm:inset-auto sm:m-auto sm:h-[min(92dvh,760px)] sm:w-[min(92vw,820px)] sm:rounded-2xl"
+  >
+    <div class="flex h-full flex-col">
+      <header class="flex items-start justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),14px)] pb-3 sm:px-6 sm:pt-5">
+        <div class="min-w-0">
+          <h2 id={titleId} class="text-lg font-bold">{IMAGE_UPLOAD_COPY.cropTitle}</h2>
+          <p id={legendId} class="text-sm text-on-primary/75">{buildImageSpecLegend(kind)}</p>
+        </div>
+        <button type="button" data-crop-cancel aria-label={IMAGE_UPLOAD_COPY.cancel} class={DARK_ICON_BUTTON_CLASSES}>
+          <Icon name="x" size={22} />
+        </button>
+      </header>
+
+      <div data-crop-stage class="relative grid min-h-0 flex-1 place-items-center p-4 sm:px-6">
+        <div
+          data-crop-frame
+          tabindex="0"
+          role="img"
+          aria-label={IMAGE_UPLOAD_COPY.cropFrameLabel}
+          class="relative cursor-grab touch-none overflow-hidden bg-on-primary/5 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-primary data-dragging:cursor-grabbing"
+        >
+          <img data-crop-image alt="" draggable="false" class="pointer-events-none absolute top-0 left-0 max-w-none origin-top-left" />
+          {
+            kind === 'logo' && (
+              <>
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 outline-[9999px] outline-solid outline-foreground/55"
+                  style={`border-radius:${logoRadius}`}
+                />
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute border border-dashed border-on-primary/80"
+                  style={`inset:${logoSafeInsetPercent}%;border-radius:${logoRadius}`}
+                />
+                <span class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-foreground/70 px-2 py-0.5 text-xs font-semibold">
+                  {IMAGE_UPLOAD_COPY.logoSafeArea}
+                </span>
+              </>
+            )
+          }
+          {
+            kind === 'cover' && (
+              <>
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 bg-foreground/55" style={`height:${bandShadePercent}%`} />
+                <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 bg-foreground/55" style={`height:${bandShadePercent}%`} />
+                <span
+                  class="pointer-events-none absolute left-2 rounded-full bg-foreground/70 px-2 py-0.5 text-xs font-semibold"
+                  style={`top:calc(${bandShadePercent}% + 8px)`}
+                >
+                  {IMAGE_UPLOAD_COPY.coverBand}
+                </span>
+              </>
+            )
+          }
+          {
+            kind === 'dishPhoto' && (
+              <span aria-hidden="true" class="pointer-events-none absolute inset-0">
+                {GRID_LINES.map((position) => (
+                  <>
+                    <span class="absolute inset-y-0 w-px bg-on-primary/35" style={`left:${position}%`} />
+                    <span class="absolute inset-x-0 h-px bg-on-primary/35" style={`top:${position}%`} />
+                  </>
+                ))}
+              </span>
+            )
+          }
+          <span aria-hidden="true" class="pointer-events-none absolute inset-0 ring-1 ring-on-primary/70 ring-inset" style={kind === 'logo' ? `border-radius:${logoRadius}` : undefined} />
+        </div>
+      </div>
+
+      <div data-crop-notice hidden role="status" class="mx-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning sm:mx-6">
+        <span class="flex min-w-0 flex-1 items-start gap-2">
+          <Icon name="alert-triangle" size={18} class="mt-px shrink-0" />
+          <span>{IMAGE_UPLOAD_COPY.lowResolution}</span>
+        </span>
+        <button
+          type="button"
+          data-crop-choose-another
+          class="inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {IMAGE_UPLOAD_COPY.chooseAnother}
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-4 pt-3 sm:px-6">
+        <button type="button" data-crop-zoom-out aria-label={IMAGE_UPLOAD_COPY.zoomOut} class={DARK_ICON_BUTTON_CLASSES}>
+          <Icon name="zoom-out" size={20} />
+        </button>
+        <input
+          type="range"
+          data-crop-zoom
+          step="0.01"
+          value="1"
+          aria-label={IMAGE_UPLOAD_COPY.zoom}
+          class="h-11 min-w-0 flex-1 cursor-pointer accent-primary"
+        />
+        <button type="button" data-crop-zoom-in aria-label={IMAGE_UPLOAD_COPY.zoomIn} class={DARK_ICON_BUTTON_CLASSES}>
+          <Icon name="zoom-in" size={20} />
+        </button>
+        <button type="button" data-crop-center class:list={[DARK_SECONDARY_BUTTON_CLASSES, 'ml-1 px-3']}>
+          <Icon name="crosshair" size={18} />
+          {IMAGE_UPLOAD_COPY.center}
+        </button>
+      </div>
+
+      <footer class="flex gap-3 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)] sm:px-6 sm:pb-6">
+        <button type="button" data-crop-cancel class:list={[DARK_SECONDARY_BUTTON_CLASSES, 'flex-1 sm:flex-none sm:px-5']}>
+          {IMAGE_UPLOAD_COPY.cancel}
+        </button>
+        <button type="button" data-crop-use class:list={[PRIMARY_ACTION_CLASSES, 'flex-[2] sm:ml-auto sm:flex-none sm:px-6']}>
+          <Icon name="check" size={18} />
+          {IMAGE_UPLOAD_COPY.usePhoto}
+        </button>
+      </footer>
+    </div>
+  </dialog>
+</template>

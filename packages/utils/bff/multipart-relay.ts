@@ -1,11 +1,14 @@
-import { buildForwardingHeaders } from '@flavorview/utils/forwarded-client';
+import { buildForwardingHeaders } from '../forwarded-client';
 import { errorResponse, jsonResponse } from './bff-response';
-import { MAX_PHOTO_BODY_BYTES, MULTIPART_CONTENT_TYPE } from './scan-constants';
 
-type RelayPhotoInput = {
+const MULTIPART_CONTENT_TYPE = 'multipart/form-data';
+
+type RelayMultipartInput = {
   request: Request;
-  apiPhotosUrl: URL;
+  apiUrl: URL;
   accessToken: string;
+  // The whole relayed body; above it the answer is 413 (from its Content-Length, or once the stream passes it)
+  maxBodyBytes: number;
 };
 
 // Thrown inside the stream when the body goes past the cap
@@ -64,18 +67,18 @@ const limitBodySize = (body: ReadableStream<Uint8Array>, maxBytes: number): Limi
 const isBodySizeFailure = (error: unknown): boolean =>
   error instanceof BodySizeExceededError || (error instanceof Error && error.cause instanceof BodySizeExceededError);
 
-// Streams the multipart body to the API as the signed-in owner; index and ring travel inside the body
-export const relayPhoto = async ({ request, apiPhotosUrl, accessToken }: RelayPhotoInput): Promise<Response> => {
+// Streams a multipart body (a scan photo, an image upload) to the API as the signed-in user; its fields travel untouched
+export const relayMultipart = async ({ request, apiUrl, accessToken, maxBodyBytes }: RelayMultipartInput): Promise<Response> => {
   const contentType = request.headers.get('content-type');
   if (!isMultipart(contentType)) return errorResponse(415);
   const contentLength = readContentLength(request);
-  if (contentLength !== undefined && contentLength > MAX_PHOTO_BODY_BYTES) return errorResponse(413);
+  if (contentLength !== undefined && contentLength > maxBodyBytes) return errorResponse(413);
   if (!request.body) return errorResponse(400);
 
-  const limitedBody = limitBodySize(request.body, MAX_PHOTO_BODY_BYTES);
+  const limitedBody = limitBodySize(request.body, maxBodyBytes);
   let apiResponse: Response;
   try {
-    apiResponse = await fetch(apiPhotosUrl, {
+    apiResponse = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         ...buildForwardingHeaders(),

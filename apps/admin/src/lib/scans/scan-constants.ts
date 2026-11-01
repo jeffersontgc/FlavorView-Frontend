@@ -17,6 +17,3 @@ export const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 // bytes at most, under 4,500,000 even read as decimal megabytes) must stay under it. Raising either cap above means hosting the admin elsewhere
 export const MAX_PHOTO_BODY_BYTES = MAX_PHOTO_BYTES + MULTIPART_OVERHEAD_BYTES;
 
-export const NO_STORE = 'no-store';
-export const MULTIPART_CONTENT_TYPE = 'multipart/form-data';
-export const BFF_API_PREFIX = '/api/';

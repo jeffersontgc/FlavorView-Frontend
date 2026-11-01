@@ -1,10 +1,12 @@
 import { defineAction } from 'astro:actions';
 import { toValidationFailure } from '@flavorview/utils/form-errors';
+import { POSTED_IMAGE_FAILED_MESSAGE } from '@flavorview/utils/image-upload';
 import {
-  ownerBrandSchema,
-  ownerRestaurantDetailsSchema,
+  buildOwnerBrandSchema,
+  buildOwnerRestaurantDetailsSchema,
   ownerSlugSchema,
 } from '@flavorview/utils/schemas/restaurant.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { MyRestaurantDocument, UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
@@ -21,12 +23,16 @@ import {
   toDetailsUpdateArgs,
 } from '../lib/restaurant/restaurant-form';
 import type { RestaurantActionResult } from '../lib/restaurant/restaurant-outcome';
+import { uploadPostedImages } from '../lib/uploads/posted-images';
 
 const updateDetails = defineAction({
   accept: 'form',
   handler: async (formData, context): Promise<RestaurantActionResult> => {
     await requireOwner(context);
-    const parsed = ownerRestaurantDetailsSchema.safeParse(buildDetailsCandidate(readDetailsFormValues(formData)));
+    const imageFailure = await uploadPostedImages(formData, [{ urlFieldName: 'coverImageUrl', kind: 'cover' }], context);
+    if (imageFailure) return { ok: false, fieldErrors: { coverImageUrl: POSTED_IMAGE_FAILED_MESSAGE } };
+    // Uploaded covers live in our storage (http on localhost in development)
+    const parsed = buildOwnerRestaurantDetailsSchema(FLAVORVIEW_FILES_URL).safeParse(buildDetailsCandidate(readDetailsFormValues(formData)));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
     try {
       await apiRequest(UpdateMyRestaurantDocument, { args: toDetailsUpdateArgs(parsed.data) }, context);
@@ -42,7 +48,9 @@ const saveBrand = defineAction({
   accept: 'form',
   handler: async (formData, context): Promise<RestaurantActionResult> => {
     await requireOwner(context);
-    const parsed = ownerBrandSchema.safeParse(buildBrandCandidate(readBrandFormValues(formData)));
+    const imageFailure = await uploadPostedImages(formData, [{ urlFieldName: 'logoUrl', kind: 'logo' }], context);
+    if (imageFailure) return { ok: false, fieldErrors: { logoUrl: POSTED_IMAGE_FAILED_MESSAGE } };
+    const parsed = buildOwnerBrandSchema(FLAVORVIEW_FILES_URL).safeParse(buildBrandCandidate(readBrandFormValues(formData)));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
     try {
       await apiRequest(UpdateMyRestaurantDocument, { args: toBrandUpdateArgs(parsed.data) }, context);

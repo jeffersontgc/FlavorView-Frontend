@@ -4,7 +4,7 @@ import { validate as isUuid } from 'uuid';
 import { ApiError } from '@flavorview/utils/api-error';
 import { MyDishScanDocument } from '../../../../../graphql/generated/graphql';
 import { apiRequest } from '../../../../lib/api';
-import { errorResponse, isSameOriginRequest, jsonResponse } from '../../../../lib/scans/bff-response';
+import { errorResponse, isSameOriginRequest, jsonResponse } from '@flavorview/utils/bff/bff-response';
 import { toScanSnapshot } from '../../../../lib/scans/scan-snapshot';
 
 export const prerender = false;

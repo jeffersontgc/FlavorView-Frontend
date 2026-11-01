@@ -4,12 +4,12 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import FormField from '@flavorview/ui/FormField.astro';
 import Icon from '@flavorview/ui/Icon.astro';
-import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
+import ImageUploadField from '@flavorview/ui/ImageUploadField.astro';
 import Input from '@flavorview/ui/Input.astro';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
 import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
-import { RESTAURANT_LIMITS, RESTAURANT_SCHEMA_MESSAGES } from '@flavorview/utils/schemas/restaurant.schema';
-import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import { RESTAURANT_SCHEMA_MESSAGES } from '@flavorview/utils/schemas/restaurant.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { BRAND_FIELD_IDS, BRAND_RESET_FORM_ID, BRAND_SWATCHES, PICKER_FALLBACK_COLOR } from '../../lib/qr/brand-constants';
 import { describeBrandContrast } from '../../lib/qr/brand-contrast';
 import { BRAND_FIELD_ORDER, type BrandFormValues } from '../../lib/restaurant/restaurant-form';
@@ -18,7 +18,6 @@ import {
   PANEL_CLASSES,
   PANEL_HINT_CLASSES,
   PANEL_TITLE_CLASSES,
-  PREVIEW_BOX_CLASSES,
 } from '../restaurant/restaurant.styles';
 
 interface Props {
@@ -36,7 +35,6 @@ const ids = BRAND_FIELD_IDS;
 const focusField = getFirstErrorField(BRAND_FIELD_ORDER, errors);
 const contrast = describeBrandContrast(values.brandColor);
 const pickerColor = isBrandColor(values.brandColor) ? values.brandColor.toLowerCase() : PICKER_FALLBACK_COLOR.toLowerCase();
-const hasLogoPreview = isHttpsUrl(values.logoUrl);
 ---
 
 <div
@@ -46,13 +44,14 @@ const hasLogoPreview = isHttpsUrl(values.logoUrl);
   data-contrast={ids.contrast}
   data-logo-input={ids.logoUrl}
   data-logo-error={ids.logoError}
+  data-files-url={FLAVORVIEW_FILES_URL}
   data-qr={qrId}
 >
 <Card class={PANEL_CLASSES}>
   <h2 class={PANEL_TITLE_CLASSES}>Tu marca</h2>
   <p class={PANEL_HINT_CLASSES}>El color se usa en el nombre y en los puntos de tu QR.</p>
 
-  <form method="POST" action={action} novalidate class="mt-4 space-y-5">
+  <form method="POST" action={action} enctype="multipart/form-data" novalidate class="mt-4 space-y-5">
     {alertMessage && <Alert>{alertMessage}</Alert>}
 
     <fieldset class="space-y-2.5">
@@ -117,32 +116,21 @@ const hasLogoPreview = isHttpsUrl(values.logoUrl);
       </p>
     </fieldset>
 
-    <FormField id={ids.logoUrl} label="Logo (URL)" helpText="Enlace https a tu logo. Se ve en el centro del QR." error={errors.logoUrl}>
-      <div class="flex items-center gap-2.5">
-        <Input
-          id={ids.logoUrl}
-          name="logoUrl"
-          type="url"
-          value={values.logoUrl}
-          maxlength={RESTAURANT_LIMITS.URL_MAX}
-          placeholder="https://"
-          autocomplete="off"
-          data-invalid-message={RESTAURANT_SCHEMA_MESSAGES.URL_INVALID}
-          autofocus={focusField === 'logoUrl'}
-        />
-        <span data-logo-preview class:list={[PREVIEW_BOX_CLASSES, 'size-14 rounded-[26%]']}>
-          <img
-            src={hasLogoPreview ? values.logoUrl : undefined}
-            alt="Vista previa del logo"
-            crossorigin="anonymous"
-            hidden={!hasLogoPreview}
-            class="size-full object-cover"
-          />
-          <span data-logo-placeholder hidden={hasLogoPreview}><Icon name="image" size={20} /></span>
-        </span>
-      </div>
-    </FormField>
-    <ImageSpecLegend kind="logo" inputId={ids.logoUrl} />
+    <div>
+      <ImageUploadField
+        id={ids.logoUrl}
+        name="logoUrl"
+        kind="logo"
+        label="Logo"
+        value={values.logoUrl}
+        error={errors.logoUrl}
+        filesUrl={FLAVORVIEW_FILES_URL}
+        linkLabel="Enlace a tu logo (https)"
+        autofocus={focusField === 'logoUrl'}
+        inputAttributes={{ 'data-invalid-message': RESTAURANT_SCHEMA_MESSAGES.URL_INVALID }}
+      />
+      <p class={PANEL_HINT_CLASSES}>Se ve en el centro del QR.</p>
+    </div>
     <p id={ids.logoError} role="alert" hidden class={INLINE_ERROR_CLASSES}></p>
 
     <div class="flex flex-wrap gap-2.5">

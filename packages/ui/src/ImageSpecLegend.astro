@@ -1,5 +1,5 @@
 ---
-import { buildImageSpecLegend, type RestaurantImageKind } from '@flavorview/utils/restaurant-image-specs';
+import { buildImageSpecLegend, RESTAURANT_IMAGE_SPECS, type RestaurantImageKind } from '@flavorview/utils/restaurant-image-specs';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -49,7 +49,9 @@ const isDishPhoto = kind === 'dishPhoto';
             <rect x="1" y="5" width="78" height="26" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
           </svg>
         )}
-        <p id={legendId} data-image-legend class="text-[13px] leading-snug text-muted">{buildImageSpecLegend(kind)}</p>
+        <p id={legendId} data-image-legend class="text-[13px] leading-snug text-muted">
+          {buildImageSpecLegend(kind)} {RESTAURANT_IMAGE_SPECS[kind].tip}.
+        </p>
       </div>
     )
   }

@@ -1,4 +1,5 @@
-import { BFF_API_PREFIX, NO_STORE } from './scan-constants';
+const NO_STORE = 'no-store';
+const BFF_API_PREFIX = '/api/';
 
 export type BffErrorCode =
   | 'UNAUTHENTICATED'

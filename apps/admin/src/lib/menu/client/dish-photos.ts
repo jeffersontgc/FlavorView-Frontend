@@ -1,5 +1,5 @@
 import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
-import { buildPhotoActionLabels, buildPhotoCount, buildPhotoLabel } from '../dish-photos-copy';
+import { buildPhotoActionLabels, buildPhotoCount, buildPhotoLabel, buildPhotoLinkLabel } from '../dish-photos-copy';
 
 // Fired on the gallery when rows move or are removed, so the preview reads the main photo again
 export const DISH_PHOTOS_CHANGED_EVENT = 'dish-photos:changed';
@@ -8,7 +8,10 @@ type PhotoRow = {
   row: HTMLLIElement;
   url: HTMLInputElement;
   main: HTMLInputElement;
-  label: HTMLLabelElement | null;
+  label: HTMLElement | null;
+  linkLabel: HTMLLabelElement | null;
+  // The upload dropzone of the row (opens the photo picker)
+  pick: HTMLButtonElement | null;
   up: HTMLButtonElement;
   down: HTMLButtonElement;
   remove: HTMLButtonElement;
@@ -21,7 +24,17 @@ const readRow = (row: HTMLLIElement): PhotoRow | undefined => {
   const down = row.querySelector<HTMLButtonElement>('[data-photo-down]');
   const remove = row.querySelector<HTMLButtonElement>('[data-photo-remove]');
   if (!url || !main || !up || !down || !remove) return undefined;
-  return { row, url, main, up, down, remove, label: row.querySelector<HTMLLabelElement>(`label[for="${url.id}"]`) };
+  return {
+    row,
+    url,
+    main,
+    up,
+    down,
+    remove,
+    label: row.querySelector<HTMLElement>('[data-upload-label]'),
+    linkLabel: row.querySelector<HTMLLabelElement>(`label[for="${url.id}"]`),
+    pick: row.querySelector<HTMLButtonElement>('button[data-upload-pick]'),
+  };
 };
 
 const isFilled = (photoRow: PhotoRow): boolean => photoRow.url.value.trim() !== '';
@@ -69,6 +82,7 @@ const initGallery = (gallery: HTMLElement): void => {
       const position = index + 1;
       const labels = buildPhotoActionLabels(position);
       if (photoRow.label) photoRow.label.textContent = buildPhotoLabel(position);
+      if (photoRow.linkLabel) photoRow.linkLabel.textContent = buildPhotoLinkLabel(position);
       photoRow.main.setAttribute('aria-label', labels.main);
       photoRow.up.setAttribute('aria-label', labels.up);
       photoRow.down.setAttribute('aria-label', labels.down);
@@ -93,7 +107,9 @@ const initGallery = (gallery: HTMLElement): void => {
     if (lastVisible) lastVisible.row.after(next.row);
     next.row.hidden = false;
     refresh();
-    next.url.focus();
+    // Straight to the photo picker (still inside the click, so the browser allows it)
+    if (next.pick) next.pick.click();
+    else next.url.focus();
   };
 
   // The main photo removed: the photo that took its place (or the one before, at the end) becomes main
@@ -108,7 +124,7 @@ const initGallery = (gallery: HTMLElement): void => {
     if (remaining.length === 0) {
       photoRow.main.checked = true;
       refresh();
-      photoRow.url.focus();
+      (photoRow.pick ?? photoRow.url).focus();
       return;
     }
     hideRow(photoRow);

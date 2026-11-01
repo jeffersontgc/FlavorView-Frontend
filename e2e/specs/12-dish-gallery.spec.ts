@@ -11,6 +11,13 @@ const buildPhotoUrl = (name: string): string => `${getRuntime().filesUrl}/e2e-ga
 const getGallery = (page: Page) => page.locator('fieldset[data-dish-photos]');
 const getVisibleUrlInputs = (page: Page) => getGallery(page).locator('li[data-photo-row]:not([hidden]) input[data-photo-url]');
 
+// Links still work (existing photos, migration): behind the "Usar un enlace" disclosure of each row
+const fillPhotoLink = async (page: Page, position: number, url: string): Promise<void> => {
+  const row = getGallery(page).getByRole('group', { name: `Foto ${position}`, exact: true });
+  await row.getByText('Usar un enlace').click();
+  await row.getByLabel(`Enlace de la foto ${position} (https)`).fill(url);
+};
+
 const readVisibleUrls = (page: Page): Promise<string[]> => getVisibleUrlInputs(page).evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
 
 test('the owner adds three photos, picks the main one and reorders them; saved and reloaded they stay', { tag: '@desktop' }, async ({ tenantA, openOwnerPage }) => {
@@ -22,11 +29,11 @@ test('the owner adds three photos, picks the main one and reorders them; saved a
 
   await test.step('add three photos', async () => {
     await expect(getVisibleUrlInputs(page)).toHaveCount(1);
-    await gallery.getByLabel('Foto 1', { exact: true }).fill(first);
+    await fillPhotoLink(page, 1, first);
     await gallery.getByRole('button', { name: 'Agregar foto' }).click();
-    await gallery.getByLabel('Foto 2', { exact: true }).fill(second);
+    await fillPhotoLink(page, 2, second);
     await gallery.getByRole('button', { name: 'Agregar foto' }).click();
-    await gallery.getByLabel('Foto 3', { exact: true }).fill(third);
+    await fillPhotoLink(page, 3, third);
     await expect(gallery.locator('[data-photo-count]')).toHaveText('3 de 5');
   });
 

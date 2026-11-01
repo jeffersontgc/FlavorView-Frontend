@@ -4,12 +4,13 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import { LINK_CLASSES } from '@flavorview/ui/control-classes';
 import FormField from '@flavorview/ui/FormField.astro';
-import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
+import ImageUploadField from '@flavorview/ui/ImageUploadField.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Select from '@flavorview/ui/Select.astro';
 import Switch from '@flavorview/ui/Switch.astro';
 import Textarea from '@flavorview/ui/Textarea.astro';
 import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import type { FieldErrors } from '../lib/form-errors';
 import {
   AR_SWITCH_ON_VALUE,
@@ -30,13 +31,17 @@ interface Props {
   // Only when creating: the owner account is created with the restaurant and is not edited here
   showOwner?: boolean;
   hiddenFields?: Record<string, string>;
+  // The restaurant being edited: images are uploaded for it (a new one gets them after it is created)
+  restaurantUuid?: string;
 }
 
-const { action, submitLabel, cancelHref, values, errors = {}, alertMessage, showOwner = false, hiddenFields = {} } = Astro.props;
+const UPLOAD_AFTER_CREATE_MESSAGE = 'Podrás subir la imagen después de crear el restaurante. Mientras tanto puedes usar un enlace.';
+
+const { action, submitLabel, cancelHref, values, errors = {}, alertMessage, showOwner = false, hiddenFields = {}, restaurantUuid } = Astro.props;
 const focusField = getFirstErrorField(errors);
 ---
 
-<form method="POST" action={action} class="max-w-3xl space-y-6" novalidate>
+<form method="POST" action={action} enctype="multipart/form-data" class="max-w-3xl space-y-6" novalidate>
   {Object.entries(hiddenFields).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
 
   {alertMessage && <Alert>{alertMessage}</Alert>}
@@ -50,18 +55,32 @@ const focusField = getFirstErrorField(errors);
       <FormField id="slug" label="Slug" helpText="Parte final de la URL del menú. Si lo dejas vacío se genera del nombre" error={errors.slug}>
         <Input id="slug" name="slug" value={values.slug} maxlength={RESTAURANT_LIMITS.SLUG_MAX} autofocus={focusField === 'slug'} />
       </FormField>
-      <div>
-        <FormField id="logoUrl" label="URL del logo" error={errors.logoUrl}>
-          <Input id="logoUrl" name="logoUrl" type="url" value={values.logoUrl} autocomplete="off" autofocus={focusField === 'logoUrl'} />
-        </FormField>
-        <ImageSpecLegend kind="logo" inputId="logoUrl" showPreview previewUrl={values.logoUrl} />
-      </div>
-      <div>
-        <FormField id="coverImageUrl" label="URL de la portada" error={errors.coverImageUrl}>
-          <Input id="coverImageUrl" name="coverImageUrl" type="url" value={values.coverImageUrl} autocomplete="off" autofocus={focusField === 'coverImageUrl'} />
-        </FormField>
-        <ImageSpecLegend kind="cover" inputId="coverImageUrl" showPreview previewUrl={values.coverImageUrl} />
-      </div>
+      <ImageUploadField
+        id="logoUrl"
+        name="logoUrl"
+        kind="logo"
+        label="Logo"
+        value={values.logoUrl}
+        error={errors.logoUrl}
+        filesUrl={FLAVORVIEW_FILES_URL}
+        restaurantUuid={restaurantUuid}
+        disabledMessage={restaurantUuid ? undefined : UPLOAD_AFTER_CREATE_MESSAGE}
+        linkLabel="Enlace del logo (https)"
+        autofocus={focusField === 'logoUrl'}
+      />
+      <ImageUploadField
+        id="coverImageUrl"
+        name="coverImageUrl"
+        kind="cover"
+        label="Portada"
+        value={values.coverImageUrl}
+        error={errors.coverImageUrl}
+        filesUrl={FLAVORVIEW_FILES_URL}
+        restaurantUuid={restaurantUuid}
+        disabledMessage={restaurantUuid ? undefined : UPLOAD_AFTER_CREATE_MESSAGE}
+        linkLabel="Enlace de la portada (https)"
+        autofocus={focusField === 'coverImageUrl'}
+      />
       <div class="sm:col-span-2">
         <FormField id="address" label="Dirección" error={errors.address}>
           <Textarea id="address" name="address" value={values.address} rows={2} autofocus={focusField === 'address'} />

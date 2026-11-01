@@ -56,6 +56,7 @@ const hasSavedModel = Boolean(isArEnabled && dishUuid && (values.originalModelGl
 <form
   method="POST"
   action={action}
+  enctype="multipart/form-data"
   novalidate
   data-dish-form
   data-model-removal-dialog={hasSavedModel ? MODEL_REMOVAL_DIALOG_ID : undefined}

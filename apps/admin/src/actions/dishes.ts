@@ -1,5 +1,6 @@
 import { defineAction } from 'astro:actions';
 import { toValidationFailure } from '@flavorview/utils/form-errors';
+import { POSTED_IMAGE_FAILED_MESSAGE } from '@flavorview/utils/image-upload';
 import { buildDishSchema } from '@flavorview/utils/schemas/dish.schema';
 import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { CreateDishDocument, RemoveDishDocument, UpdateDishDocument } from '../../graphql/generated/graphql';
@@ -14,7 +15,8 @@ import {
   toDishUpdateArgs,
   type DishFormValues,
 } from '../lib/menu/dish-form';
-import { toDishPhotosCandidate, toPhotoSlotErrors } from '../lib/menu/dish-photos-form';
+import { DISH_PHOTO_FORM_NAMES, getPhotoSlotField, toDishPhotosCandidate, toPhotoSlotErrors } from '../lib/menu/dish-photos-form';
+import { uploadPostedImages } from '../lib/uploads/posted-images';
 import { fetchAllDishes } from '../lib/menu/load-studio';
 import { dishErrors, MENU_ERROR_MESSAGES, toMenuActionError } from '../lib/menu/menu-errors';
 import {
@@ -36,10 +38,18 @@ const toDishValidationFailure = (values: DishFormValues, issues: Parameters<type
   return { ...failure, fieldErrors: toPhotoSlotErrors(failure.fieldErrors, toDishPhotosCandidate(values.photos).slotIndexes) };
 };
 
+// Without JS each photo slot may post its original photo: uploaded first, its URL fills the slot
+const uploadPostedPhotos = async (formData: FormData, context: Parameters<typeof uploadPostedImages>[2]) => {
+  const failure = await uploadPostedImages(formData, [{ urlFieldName: DISH_PHOTO_FORM_NAMES.url, kind: 'dish' }], context);
+  return failure ? { ok: false as const, fieldErrors: { [getPhotoSlotField(failure.index)]: POSTED_IMAGE_FAILED_MESSAGE } } : undefined;
+};
+
 const create = defineAction({
   accept: 'form',
   handler: async (formData, context): Promise<StudioActionResult> => {
     await requireOwner(context);
+    const photoFailure = await uploadPostedPhotos(formData, context);
+    if (photoFailure) return photoFailure;
     const values = readDishFormValues(formData);
     const parsed = parseDishValues(values);
     if (!parsed.success) return toDishValidationFailure(values, parsed.error.issues);
@@ -62,6 +72,8 @@ const update = defineAction({
   handler: async (formData, context): Promise<StudioActionResult> => {
     await requireOwner(context);
     const uuid = readDishUuid(formData);
+    const photoFailure = await uploadPostedPhotos(formData, context);
+    if (photoFailure) return photoFailure;
     const values = readDishFormValues(formData);
     const parsed = parseDishValues(values);
     if (!parsed.success) return toDishValidationFailure(values, parsed.error.issues);

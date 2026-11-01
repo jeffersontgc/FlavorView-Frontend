@@ -4,15 +4,14 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
 import FormField from '@flavorview/ui/FormField.astro';
-import Icon from '@flavorview/ui/Icon.astro';
-import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
+import ImageUploadField from '@flavorview/ui/ImageUploadField.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Select from '@flavorview/ui/Select.astro';
 import Switch from '@flavorview/ui/Switch.astro';
 import Textarea from '@flavorview/ui/Textarea.astro';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
-import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
 import { RESTAURANT_LIMITS } from '@flavorview/utils/schemas/restaurant.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { buildExchangeExample } from '../../lib/restaurant/exchange-example';
 import {
   CURRENCY_OPTIONS,
@@ -21,7 +20,7 @@ import {
   SUPPORTED_CURRENCIES_ERROR_ID,
   type DetailsFormValues,
 } from '../../lib/restaurant/restaurant-form';
-import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES, PREVIEW_BOX_CLASSES } from './restaurant.styles';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from './restaurant.styles';
 
 interface Props {
   action: string;
@@ -33,10 +32,9 @@ interface Props {
 const { action, values, errors, alertMessage } = Astro.props;
 const ids = DETAILS_FIELD_IDS;
 const focusField = getFirstErrorField(DETAILS_FIELD_ORDER, errors);
-const hasCoverPreview = isHttpsUrl(values.coverImageUrl);
 ---
 
-<form method="POST" action={action} novalidate data-exchange-form class="space-y-3.5">
+<form method="POST" action={action} enctype="multipart/form-data" novalidate data-exchange-form class="space-y-3.5">
   {alertMessage && <Alert>{alertMessage}</Alert>}
 
   <Card class={PANEL_CLASSES}>
@@ -99,31 +97,17 @@ const hasCoverPreview = isHttpsUrl(values.coverImageUrl);
     <h2 class={PANEL_TITLE_CLASSES}>Imagen de portada</h2>
     <p class={PANEL_HINT_CLASSES}>Se ve arriba de tu menú público.</p>
     <div class="mt-4">
-      <FormField id={ids.coverImageUrl} label="Portada (URL)" helpText="Enlace https a la imagen" error={errors.coverImageUrl}>
-        <Input
-          id={ids.coverImageUrl}
-          name="coverImageUrl"
-          type="url"
-          value={values.coverImageUrl}
-          maxlength={RESTAURANT_LIMITS.URL_MAX}
-          placeholder="https://"
-          autocomplete="off"
-          autofocus={focusField === 'coverImageUrl'}
-        />
-      </FormField>
-      <ImageSpecLegend kind="cover" inputId={ids.coverImageUrl} />
-      <span
-        data-image-preview={ids.coverImageUrl}
-        class:list={[PREVIEW_BOX_CLASSES, 'mt-3 aspect-[39/17] w-full max-w-md rounded-xl']}
-      >
-        <img
-          src={hasCoverPreview ? values.coverImageUrl : undefined}
-          alt="Vista previa de la portada"
-          hidden={!hasCoverPreview}
-          class="size-full object-cover"
-        />
-        <span data-preview-placeholder hidden={hasCoverPreview}><Icon name="image" size={24} /></span>
-      </span>
+      <ImageUploadField
+        id={ids.coverImageUrl}
+        name="coverImageUrl"
+        kind="cover"
+        label="Portada"
+        value={values.coverImageUrl}
+        error={errors.coverImageUrl}
+        filesUrl={FLAVORVIEW_FILES_URL}
+        linkLabel="Enlace a la portada (https)"
+        autofocus={focusField === 'coverImageUrl'}
+      />
     </div>
   </Card>
 
@@ -207,10 +191,7 @@ const hasCoverPreview = isHttpsUrl(values.coverImageUrl);
 </form>
 
 <script>
-  import { initDishMedia } from '../../lib/menu/client/dish-media';
   import { initExchangePreviews } from '../../lib/restaurant/client/exchange-preview';
 
-  // The cover thumbnail uses the same preview as the dish photo
-  initDishMedia();
   initExchangePreviews();
 </script>

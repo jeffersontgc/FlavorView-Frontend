@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { BRAND_COLOR_PATTERN } from './brand-color';
+import { isAllowedPhotoUrl } from './model-url';
 
 export const CURRENCIES = ['NIO', 'USD'] as const;
 
@@ -60,10 +61,12 @@ const requiredText = (maxLength: number, tooLongMessage: string) =>
 const optionalText = (maxLength: number, tooLongMessage: string) =>
   z.string().trim().max(maxLength, { error: tooLongMessage }).optional();
 
-const optionalHttpsUrl = () =>
+// https, or an image of our own storage (filesBaseUrl: plain http on localhost in development), as the API checks
+const optionalImageUrl = (filesBaseUrl: string | undefined) =>
   z
-    .url({ protocol: /^https$/, error: MESSAGES.URL_INVALID })
+    .string()
     .max(RESTAURANT_LIMITS.URL_MAX, { error: MESSAGES.URL_TOO_LONG })
+    .refine((url) => isAllowedPhotoUrl(url, filesBaseUrl), { error: MESSAGES.URL_INVALID })
     .optional();
 
 const currencySchema = z.enum(CURRENCIES, { error: MESSAGES.CURRENCY_INVALID });
@@ -86,27 +89,28 @@ const slugSchema = z
   .max(RESTAURANT_LIMITS.SLUG_MAX, { error: MESSAGES.SLUG_TOO_LONG })
   .regex(SLUG_PATTERN, { error: MESSAGES.SLUG_INVALID });
 
-const restaurantFieldsObject = z.object({
-  name: requiredText(RESTAURANT_LIMITS.NAME_MAX, MESSAGES.NAME_TOO_LONG),
-  slug: slugSchema.optional(),
-  logoUrl: optionalHttpsUrl(),
-  coverImageUrl: optionalHttpsUrl(),
-  address: z.string().trim().optional(),
-  city: optionalText(RESTAURANT_LIMITS.LOCATION_MAX, MESSAGES.LOCATION_TOO_LONG),
-  country: optionalText(RESTAURANT_LIMITS.LOCATION_MAX, MESSAGES.LOCATION_TOO_LONG),
-  phone: optionalText(RESTAURANT_LIMITS.PHONE_MAX, MESSAGES.PHONE_TOO_LONG),
-  currency: currencySchema,
-  supportedCurrencies: z
-    .array(currencySchema)
-    .min(1, { error: MESSAGES.SUPPORTED_CURRENCIES_EMPTY })
-    .refine((currencies) => new Set(currencies).size === currencies.length, {
-      error: MESSAGES.SUPPORTED_CURRENCIES_DUPLICATED,
-    }),
-  exchangeRate: exchangeRateSchema,
-  // 3D (AR) dishes access: only root edits it, so the owner schemas below never pick it
-  arDishesActive: z.boolean().default(false),
-  arDishesLimit: arDishesLimitSchema.default(0),
-});
+const buildRestaurantFieldsObject = (filesBaseUrl?: string) =>
+  z.object({
+    name: requiredText(RESTAURANT_LIMITS.NAME_MAX, MESSAGES.NAME_TOO_LONG),
+    slug: slugSchema.optional(),
+    logoUrl: optionalImageUrl(filesBaseUrl),
+    coverImageUrl: optionalImageUrl(filesBaseUrl),
+    address: z.string().trim().optional(),
+    city: optionalText(RESTAURANT_LIMITS.LOCATION_MAX, MESSAGES.LOCATION_TOO_LONG),
+    country: optionalText(RESTAURANT_LIMITS.LOCATION_MAX, MESSAGES.LOCATION_TOO_LONG),
+    phone: optionalText(RESTAURANT_LIMITS.PHONE_MAX, MESSAGES.PHONE_TOO_LONG),
+    currency: currencySchema,
+    supportedCurrencies: z
+      .array(currencySchema)
+      .min(1, { error: MESSAGES.SUPPORTED_CURRENCIES_EMPTY })
+      .refine((currencies) => new Set(currencies).size === currencies.length, {
+        error: MESSAGES.SUPPORTED_CURRENCIES_DUPLICATED,
+      }),
+    exchangeRate: exchangeRateSchema,
+    // 3D (AR) dishes access: only root edits it, so the owner schemas below never pick it
+    arDishesActive: z.boolean().default(false),
+    arDishesLimit: arDishesLimitSchema.default(0),
+  });
 
 type CurrencyFields = { currency?: (typeof CURRENCIES)[number]; supportedCurrencies?: (typeof CURRENCIES)[number][] };
 
@@ -138,31 +142,42 @@ export const ownerSchema = z.object({
     .regex(PASSWORD_COMPLEXITY_PATTERN, { error: MESSAGES.PASSWORD_WEAK }),
 });
 
-export const restaurantFieldsSchema = restaurantFieldsObject.superRefine(checkMainCurrencyIsSupported);
+// filesBaseUrl (FLAVORVIEW_FILES_URL): uploaded logos and covers live there, http in development
+export const buildRestaurantFieldsSchema = (filesBaseUrl?: string) =>
+  buildRestaurantFieldsObject(filesBaseUrl).superRefine(checkMainCurrencyIsSupported);
 
-export const createRestaurantSchema = restaurantFieldsObject
-  .extend({ owner: ownerSchema })
-  .superRefine(checkMainCurrencyIsSupported);
+export const buildCreateRestaurantSchema = (filesBaseUrl?: string) =>
+  buildRestaurantFieldsObject(filesBaseUrl).extend({ owner: ownerSchema }).superRefine(checkMainCurrencyIsSupported);
+
+export const restaurantFieldsSchema = buildRestaurantFieldsSchema();
+
+export const createRestaurantSchema = buildCreateRestaurantSchema();
 
 // Owner variants: the owner edits their own restaurant in independent forms that reuse the field schemas above
-export const ownerRestaurantDetailsSchema = restaurantFieldsObject
-  .pick({
-    name: true,
-    phone: true,
-    address: true,
-    city: true,
-    country: true,
-    coverImageUrl: true,
-    currency: true,
-    supportedCurrencies: true,
-    exchangeRate: true,
-  })
-  .superRefine(checkMainCurrencyIsSupported);
+export const buildOwnerRestaurantDetailsSchema = (filesBaseUrl?: string) =>
+  buildRestaurantFieldsObject(filesBaseUrl)
+    .pick({
+      name: true,
+      phone: true,
+      address: true,
+      city: true,
+      country: true,
+      coverImageUrl: true,
+      currency: true,
+      supportedCurrencies: true,
+      exchangeRate: true,
+    })
+    .superRefine(checkMainCurrencyIsSupported);
 
-export const ownerBrandSchema = z.object({
-  logoUrl: restaurantFieldsObject.shape.logoUrl,
-  brandColor: z.string().trim().regex(BRAND_COLOR_PATTERN, { error: MESSAGES.BRAND_COLOR_INVALID }).optional(),
-});
+export const ownerRestaurantDetailsSchema = buildOwnerRestaurantDetailsSchema();
+
+export const buildOwnerBrandSchema = (filesBaseUrl?: string) =>
+  z.object({
+    logoUrl: optionalImageUrl(filesBaseUrl),
+    brandColor: z.string().trim().regex(BRAND_COLOR_PATTERN, { error: MESSAGES.BRAND_COLOR_INVALID }).optional(),
+  });
+
+export const ownerBrandSchema = buildOwnerBrandSchema();
 
 // The slug cannot be cleared: it is the address printed on the QR codes
 export const ownerSlugSchema = z.object({

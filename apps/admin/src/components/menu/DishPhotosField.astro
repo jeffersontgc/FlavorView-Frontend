@@ -1,13 +1,10 @@
 ---
-import FormField from '@flavorview/ui/FormField.astro';
 import Icon from '@flavorview/ui/Icon.astro';
 import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
-import Input from '@flavorview/ui/Input.astro';
+import ImageUploadField from '@flavorview/ui/ImageUploadField.astro';
 import type { FieldErrors } from '@flavorview/utils/form-errors';
-import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
-import { isAllowedPhotoUrl } from '@flavorview/utils/schemas/model-url';
 import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
-import { buildPhotoActionLabels, buildPhotoCount, buildPhotoLabel, DISH_PHOTOS_COPY } from '../../lib/menu/dish-photos-copy';
+import { buildPhotoActionLabels, buildPhotoCount, buildPhotoLabel, buildPhotoLinkLabel, DISH_PHOTOS_COPY } from '../../lib/menu/dish-photos-copy';
 import {
   countFilledSlots,
   DISH_PHOTO_FORM_NAMES,
@@ -61,34 +58,26 @@ const hasFocus = (slotIndex: number) =>
         const position = slotIndex + 1;
         const inputId = getInputId(slotIndex);
         const labels = buildPhotoActionLabels(position);
-        const hasPreview = isAllowedPhotoUrl(slot.url.trim(), FLAVORVIEW_FILES_URL);
         return (
           <li data-photo-row class="flex items-start gap-2.5 rounded-xl border border-border bg-surface p-2.5">
             <input type="hidden" name={DISH_PHOTO_FORM_NAMES.key} value={slot.key} />
-            <span
-              data-image-preview={inputId}
-              class="mt-6 grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-2 text-subtle"
-            >
-              <img src={hasPreview ? slot.url.trim() : undefined} alt="" hidden={!hasPreview} class="size-full object-cover" />
-              <span data-preview-placeholder hidden={hasPreview}>
-                <Icon name="image" size={18} />
-              </span>
-            </span>
             <div class="min-w-0 flex-1 space-y-1.5">
-              <FormField id={inputId} label={buildPhotoLabel(position)} error={errors[getPhotoSlotField(slotIndex)]}>
-                <Input
-                  id={inputId}
-                  name={DISH_PHOTO_FORM_NAMES.url}
-                  type="url"
-                  value={slot.url}
-                  maxlength={MENU_LIMITS.URL_MAX}
-                  placeholder="https://"
-                  autocomplete="off"
-                  data-photo-url
-                  autofocus={hasFocus(slotIndex)}
-                />
-              </FormField>
-              <ImageSpecLegend kind="dishPhoto" inputId={inputId} part="check" sharedLegendId={legendId} />
+              <ImageUploadField
+                id={inputId}
+                name={DISH_PHOTO_FORM_NAMES.url}
+                kind="dishPhoto"
+                label={buildPhotoLabel(position)}
+                value={slot.url}
+                error={errors[getPhotoSlotField(slotIndex)]}
+                filesUrl={FLAVORVIEW_FILES_URL}
+                layout="inline"
+                canRemove={false}
+                showLegend={false}
+                describedBy={legendId}
+                linkLabel={buildPhotoLinkLabel(position)}
+                autofocus={hasFocus(slotIndex)}
+                inputAttributes={{ 'data-photo-url': '' }}
+              />
               <div class="flex items-center justify-between gap-2">
                 <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
                   <input

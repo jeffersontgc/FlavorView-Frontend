@@ -55,6 +55,13 @@ import Square from '@lucide/astro/icons/square';
 import Sun from '@lucide/astro/icons/sun';
 import Undo2 from '@lucide/astro/icons/undo-2';
 import WifiOff from '@lucide/astro/icons/wifi-off';
+import Crosshair from '@lucide/astro/icons/crosshair';
+import ImageUp from '@lucide/astro/icons/image-up';
+import LinkIcon from '@lucide/astro/icons/link';
+import Zap from '@lucide/astro/icons/zap';
+import ZapOff from '@lucide/astro/icons/zap-off';
+import ZoomIn from '@lucide/astro/icons/zoom-in';
+import ZoomOut from '@lucide/astro/icons/zoom-out';
 
 export const ICON_REGISTRY = {
   'arrow-down': ArrowDown,
@@ -114,6 +121,13 @@ export const ICON_REGISTRY = {
   'sun': Sun,
   'undo-2': Undo2,
   'wifi-off': WifiOff,
+  crosshair: Crosshair,
+  'image-up': ImageUp,
+  link: LinkIcon,
+  zap: Zap,
+  'zap-off': ZapOff,
+  'zoom-in': ZoomIn,
+  'zoom-out': ZoomOut,
 } as const;
 
 export type IconName = keyof typeof ICON_REGISTRY;

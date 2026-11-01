@@ -1,5 +1,5 @@
 import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
-import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
+import { isAllowedPhotoUrl } from '@flavorview/utils/schemas/model-url';
 import { LOGO_ERROR_MESSAGE, PICKER_FALLBACK_COLOR } from '../brand-constants';
 import { describeBrandContrast } from '../brand-contrast';
 import { remountMenuQr } from '../init-menu-qrs';
@@ -13,8 +13,6 @@ type StudioParts = {
   swatches: HTMLButtonElement[];
   contrast: HTMLElement;
   logoInput: HTMLInputElement;
-  logoImage: HTMLImageElement;
-  logoPlaceholder: HTMLElement;
   logoError: HTMLElement;
   qr: HTMLElement;
   qrName: HTMLElement | null;
@@ -34,8 +32,6 @@ const findParts = (root: HTMLElement): StudioParts | undefined => {
     logoInput: byId(logoInput, HTMLInputElement),
     logoError: byId(logoError, HTMLElement),
     qr: byId(qr, HTMLElement),
-    logoImage: root.querySelector<HTMLImageElement>('[data-logo-preview] img'),
-    logoPlaceholder: root.querySelector<HTMLElement>('[data-logo-placeholder]'),
   };
   if (Object.values(parts).some((part) => part === null)) return undefined;
   return {
@@ -54,8 +50,12 @@ const debounce = (callback: () => void): (() => void) => {
 };
 
 const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
-  const { colorInput, picker, swatches, contrast, logoInput, logoImage, logoPlaceholder, logoError, qr, qrName } = parts;
+  const { colorInput, picker, swatches, contrast, logoInput, logoError, qr, qrName } = parts;
   const invalidUrlMessage = logoInput.dataset.invalidMessage ?? LOGO_ERROR_MESSAGE;
+  const filesUrl = root.dataset.filesUrl;
+  // The upload field shows the logo; this probe makes the same CORS request as the QR, so the QR only gets a logo it can draw
+  const logoProbe = new Image();
+  logoProbe.crossOrigin = 'anonymous';
 
   const redrawQr = (): void => remountMenuQr(qr);
   const redrawQrLater = debounce(redrawQr);
@@ -85,14 +85,10 @@ const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
 
   const showLogo = (url: string): void => {
     logoError.hidden = true;
-    logoImage.hidden = false;
-    logoPlaceholder.hidden = true;
     setQrLogo(url);
   };
 
   const showNoLogo = (errorMessage?: string): void => {
-    logoImage.hidden = true;
-    logoPlaceholder.hidden = false;
     logoError.hidden = errorMessage === undefined;
     logoError.textContent = errorMessage ?? '';
     setQrLogo('');
@@ -101,19 +97,20 @@ const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
   const renderLogo = (): void => {
     const url = logoInput.value.trim();
     if (url === '') return showNoLogo();
-    if (!isHttpsUrl(url)) return showNoLogo(invalidUrlMessage);
-    // The same CORS request the QR makes, so what the preview shows is what the QR can use
-    if (logoImage.getAttribute('src') === url && logoImage.complete) {
-      return logoImage.naturalWidth > 0 ? showLogo(url) : showNoLogo(LOGO_ERROR_MESSAGE);
+    if (!isAllowedPhotoUrl(url, filesUrl)) return showNoLogo(invalidUrlMessage);
+    if (logoProbe.getAttribute('src') === url && logoProbe.complete) {
+      return logoProbe.naturalWidth > 0 ? showLogo(url) : showNoLogo(LOGO_ERROR_MESSAGE);
     }
-    logoImage.src = url;
+    logoProbe.src = url;
   };
 
-  logoImage.addEventListener('load', () => {
+  logoProbe.addEventListener('load', () => {
     const url = logoInput.value.trim();
-    if (isHttpsUrl(url)) showLogo(url);
+    if (logoProbe.getAttribute('src') === url) showLogo(url);
   });
-  logoImage.addEventListener('error', () => showNoLogo(LOGO_ERROR_MESSAGE));
+  logoProbe.addEventListener('error', () => {
+    if (logoProbe.getAttribute('src') === logoInput.value.trim()) showNoLogo(LOGO_ERROR_MESSAGE);
+  });
 
   colorInput.addEventListener('input', () => renderColor(true));
   picker.addEventListener('input', () => {
@@ -135,7 +132,7 @@ const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
     element.hidden = false;
   });
   renderColor(false);
-  if (logoInput.value.trim() !== '' && logoImage.complete && logoImage.naturalWidth === 0) showNoLogo(LOGO_ERROR_MESSAGE);
+  if (logoInput.value.trim() !== '') renderLogo();
 };
 
 export const initBrandStudios = (): void => {

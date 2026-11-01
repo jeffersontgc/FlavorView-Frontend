@@ -6,7 +6,7 @@ import { ADMIN_TITLE } from './lib/auth/constants';
 import { consumeFlash } from './lib/flash';
 import { resolveRequestSession } from './lib/auth/resolve-request-session';
 import { readSessionTokens } from './lib/auth/session-cookies';
-import { isBffPath, toBffAuthResponse } from './lib/scans/bff-response';
+import { isBffPath, toBffAuthResponse } from '@flavorview/utils/bff/bff-response';
 
 const authMiddleware = createAuthMiddleware({
   resolveRequestSession,

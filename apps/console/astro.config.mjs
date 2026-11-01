@@ -48,6 +48,13 @@ export default defineConfig({
         url: true,
         default: 'http://localhost:4321',
       }),
+      // Public base of the API's file storage: uploaded logos and covers live there (http on localhost in development)
+      FLAVORVIEW_FILES_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:3000/files',
+      }),
     },
   },
   vite: {

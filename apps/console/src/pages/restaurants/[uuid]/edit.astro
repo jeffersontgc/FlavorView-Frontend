@@ -58,6 +58,7 @@ const detailPath = buildRestaurantPath(uuid);
           errors={errors}
           alertMessage={alertMessage}
           hiddenFields={{ uuid: restaurant.uuid }}
+          restaurantUuid={restaurant.uuid}
         />
       )
     }

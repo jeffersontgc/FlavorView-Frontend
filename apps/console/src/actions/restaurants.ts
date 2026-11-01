@@ -1,7 +1,9 @@
 import { ActionError, defineAction } from 'astro:actions';
 import { validate as isUuid } from 'uuid';
 import { ApiError } from '@flavorview/utils/api-error';
-import { createRestaurantSchema, restaurantFieldsSchema } from '@flavorview/utils/schemas/restaurant.schema';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
+import { POSTED_IMAGE_FAILED_MESSAGE } from '@flavorview/utils/image-upload';
+import { buildCreateRestaurantSchema, buildRestaurantFieldsSchema } from '@flavorview/utils/schemas/restaurant.schema';
 import {
   CreateRestaurantDocument,
   RemoveRestaurantDocument,
@@ -19,6 +21,13 @@ import {
   readRestaurantFormValues,
   toUpdateArgs,
 } from '../lib/restaurants/restaurant-form';
+import { uploadPostedImages } from '../lib/uploads/posted-images';
+
+// Without JS the edit form posts the original logo and cover: uploaded for this restaurant before saving
+const RESTAURANT_IMAGE_FIELDS = [
+  { urlFieldName: 'logoUrl', kind: 'logo' },
+  { urlFieldName: 'coverImageUrl', kind: 'cover' },
+] as const;
 
 const readRestaurantUuid = (formData: FormData): string => {
   const uuid = readFormText(formData, 'uuid');
@@ -37,7 +46,8 @@ const create = defineAction({
   accept: 'form',
   handler: async (formData, context): Promise<SavedRestaurant | FormFailure> => {
     await requireRoot(context);
-    const parsed = createRestaurantSchema.safeParse({
+    // Uploaded logos and covers live in our storage (http on localhost in development)
+    const parsed = buildCreateRestaurantSchema(FLAVORVIEW_FILES_URL).safeParse({
       ...buildRestaurantCandidate(readRestaurantFormValues(formData)),
       owner: readOwnerInput(formData),
     });
@@ -57,7 +67,9 @@ const update = defineAction({
   handler: async (formData, context): Promise<SavedRestaurant | FormFailure> => {
     await requireRoot(context);
     const uuid = readRestaurantUuid(formData);
-    const parsed = restaurantFieldsSchema.safeParse(buildRestaurantCandidate(readRestaurantFormValues(formData)));
+    const imageFailure = await uploadPostedImages(formData, RESTAURANT_IMAGE_FIELDS, context, uuid);
+    if (imageFailure) return { ok: false, fieldErrors: { [imageFailure.urlFieldName]: POSTED_IMAGE_FAILED_MESSAGE } };
+    const parsed = buildRestaurantFieldsSchema(FLAVORVIEW_FILES_URL).safeParse(buildRestaurantCandidate(readRestaurantFormValues(formData)));
     if (!parsed.success) return toValidationFailure(parsed.error.issues);
     try {
       await apiRequest(UpdateRestaurantDocument, { uuid, args: toUpdateArgs(parsed.data) }, context);
