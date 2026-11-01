@@ -4,8 +4,8 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN"],
-      "outputs": ["dist/**"]
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN", "VERCEL"],
+      "outputs": ["dist/**", ".vercel/output/**"]
     },
     "dev": {
       "cache": false,

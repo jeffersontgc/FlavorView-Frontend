@@ -1,5 +1,6 @@
 // @ts-check
 import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField } from 'astro/config';
 import { loadEnv } from 'vite';
@@ -15,10 +16,18 @@ const buildAllowedDomains = (publicOrigin) => {
   return [{ protocol: protocol.replace(':', ''), hostname, ...(port ? { port } : {}) }];
 };
 
+// Vercel sets VERCEL=1 in its builds: there each page and endpoint runs in a Node.js function (never Edge: the
+// server code needs node:crypto and AsyncLocalStorage). Anywhere else (local production runs, the e2e harness) the
+// app stays a standalone Node server (dist/server/entry.mjs). No app uses Astro.session, so neither needs a session
+// driver; the region (iad1) is set in vercel.json
+// sharp (the /_image endpoint) and its native binaries for the build platform are traced into the function by the
+// adapter. The endpoint's in-memory image caches live per function instance: a cold instance just downloads again
+const adapter = process.env.VERCEL ? vercel() : node({ mode: 'standalone' });
+
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter,
   // The public menu has no forms or sessions; checkOrigin stays on as the default
   security: { checkOrigin: true, allowedDomains: buildAllowedDomains(PUBLIC_ORIGIN) },
   env: {

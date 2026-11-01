@@ -13,6 +13,8 @@ export const MAX_COVERAGE_PERCENT = 100;
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 // Multipart framing (boundaries, the index and ring fields, the file headers) on top of the photo itself
 export const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
+// Vercel functions refuse request bodies over 4.5 MB before our code runs: the whole relayed body (4,259,840
+// bytes at most, under 4,500,000 even read as decimal megabytes) must stay under it. Raising either cap above means hosting the admin elsewhere
 export const MAX_PHOTO_BODY_BYTES = MAX_PHOTO_BYTES + MULTIPART_OVERHEAD_BYTES;
 
 export const NO_STORE = 'no-store';
