@@ -1,13 +1,14 @@
 import type { Options } from 'qr-code-styling';
 import { QR_BACKGROUND_COLOR } from './qr-constants';
 
-type QrOptionsInput = { menuUrl: string; color: string; size: number; image?: string };
+// `data`: what the QR encodes (the menu URL, a Wi-Fi network...)
+type QrOptionsInput = { data: string; color: string; size: number; image?: string };
 
 // Exact style chosen by the owner (B1): rounded dots, level H, logo on a clear area
-export const buildQrOptions = ({ menuUrl, color, size, image }: QrOptionsInput): Options => ({
+export const buildQrOptions = ({ data, color, size, image }: QrOptionsInput): Options => ({
   width: size,
   height: size,
-  data: menuUrl,
+  data,
   image,
   qrOptions: { errorCorrectionLevel: 'H' },
   imageOptions: { margin: 4, imageSize: 0.32, hideBackgroundDots: true },

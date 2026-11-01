@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { formatMenuUrlLabel } from '../../lib/home/home-view';
+import { TABLE_CARD_COPY } from '../../lib/qr/table-card';
+import { buildWifiQrPayload, type WifiNetwork } from '../../lib/qr/wifi-qr-payload';
+import { QR_NAME_CLASSES } from './menu-qr.styles';
+import MenuQr from './MenuQr.astro';
+import {
+  WIFI_CARD_ACCENT_CLASSES,
+  WIFI_CARD_CLASSES,
+  WIFI_CARD_COLUMN_CLASSES,
+  WIFI_CARD_COLUMNS_CLASSES,
+  WIFI_CARD_DETAIL_CLASSES,
+  WIFI_CARD_DETAIL_VALUE_CLASSES,
+  WIFI_CARD_STEP_CLASSES,
+} from './wifi-table-card.styles';
+
+interface Props extends HTMLAttributes<'div'> {
+  // Unique per page: the full card PNG composes both QRs by id
+  wifiQrId: string;
+  menuQrId: string;
+  wifi: WifiNetwork;
+  menuUrl: string;
+  name: string;
+  brandColor?: string | null;
+  logoUrl?: string | null;
+  size: number;
+  // The password line exists only for a network that has one; it starts hidden unless asked for
+  isPasswordShown?: boolean;
+}
+
+const { wifiQrId, menuQrId, wifi, menuUrl, name, brandColor, logoUrl, size, isPasswordShown = false, class: className, ...rest } =
+  Astro.props;
+const accentStyle = brandColor ? `color:${brandColor}` : undefined;
+const password = wifi.security === 'NONE' ? null : wifi.password;
+---
+
+<div data-table-card class:list={[WIFI_CARD_CLASSES, className]} {...rest}>
+  <p data-qr-name class={QR_NAME_CLASSES} style={accentStyle}>{name}</p>
+  <div data-qr-columns class={WIFI_CARD_COLUMNS_CLASSES}>
+    <div data-qr-column class={WIFI_CARD_COLUMN_CLASSES}>
+      <MenuQr
+        id={wifiQrId}
+        menuUrl={buildWifiQrPayload(wifi)}
+        center="wifi"
+        brandColor={brandColor}
+        size={size}
+        label={TABLE_CARD_COPY.WIFI_QR_LABEL}
+      />
+      <p data-qr-step class={WIFI_CARD_STEP_CLASSES}>
+        <span data-qr-accent class={WIFI_CARD_ACCENT_CLASSES} style={accentStyle}>{TABLE_CARD_COPY.WIFI_STEP_NUMBER}</span> · {
+          TABLE_CARD_COPY.WIFI_STEP
+        }
+      </p>
+      <p data-qr-detail class={WIFI_CARD_DETAIL_CLASSES}>
+        {TABLE_CARD_COPY.NETWORK}: <span class={WIFI_CARD_DETAIL_VALUE_CLASSES}>{wifi.ssid}</span>
+      </p>
+      {
+        password && (
+          <p data-qr-detail data-card-password hidden={!isPasswordShown} class={WIFI_CARD_DETAIL_CLASSES}>
+            {TABLE_CARD_COPY.PASSWORD}: <span class={WIFI_CARD_DETAIL_VALUE_CLASSES}>{password}</span>
+          </p>
+        )
+      }
+    </div>
+    <div data-qr-column class={WIFI_CARD_COLUMN_CLASSES}>
+      <MenuQr id={menuQrId} menuUrl={menuUrl} brandColor={brandColor} logoUrl={logoUrl} size={size} />
+      <p data-qr-step class={WIFI_CARD_STEP_CLASSES}>
+        <span data-qr-accent class={WIFI_CARD_ACCENT_CLASSES} style={accentStyle}>{TABLE_CARD_COPY.MENU_STEP_NUMBER}</span> · {
+          TABLE_CARD_COPY.MENU_STEP
+        }
+      </p>
+      <p data-qr-detail class={WIFI_CARD_DETAIL_CLASSES}>{formatMenuUrlLabel(menuUrl)}</p>
+    </div>
+  </div>
+</div>

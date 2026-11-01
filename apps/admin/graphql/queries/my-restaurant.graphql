@@ -13,5 +13,11 @@ query MyRestaurant {
     currency
     supportedCurrencies
     exchangeRate
+    wifi {
+      ssid
+      password
+      security
+      hidden
+    }
   }
 }

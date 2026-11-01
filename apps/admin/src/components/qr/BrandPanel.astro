@@ -26,11 +26,12 @@ interface Props {
   values: BrandFormValues;
   errors: FieldErrors;
   alertMessage?: string;
-  // The QR the live preview recolors
+  // The QR the live preview recolors (logo and color), and the other previews that follow the brand color
   qrId: string;
+  extraQrIds?: string[];
 }
 
-const { action, resetAction, values, errors, alertMessage, qrId } = Astro.props;
+const { action, resetAction, values, errors, alertMessage, qrId, extraQrIds = [] } = Astro.props;
 const ids = BRAND_FIELD_IDS;
 const focusField = getFirstErrorField(BRAND_FIELD_ORDER, errors);
 const contrast = describeBrandContrast(values.brandColor);
@@ -46,6 +47,7 @@ const pickerColor = isBrandColor(values.brandColor) ? values.brandColor.toLowerC
   data-logo-error={ids.logoError}
   data-files-url={FLAVORVIEW_FILES_URL}
   data-qr={qrId}
+  data-extra-qrs={extraQrIds.join(' ')}
 >
 <Card class={PANEL_CLASSES}>
   <h2 class={PANEL_TITLE_CLASSES}>Tu marca</h2>

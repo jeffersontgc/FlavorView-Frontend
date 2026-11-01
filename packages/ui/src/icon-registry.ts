@@ -54,6 +54,7 @@ import Smartphone from '@lucide/astro/icons/smartphone';
 import Square from '@lucide/astro/icons/square';
 import Sun from '@lucide/astro/icons/sun';
 import Undo2 from '@lucide/astro/icons/undo-2';
+import Wifi from '@lucide/astro/icons/wifi';
 import WifiOff from '@lucide/astro/icons/wifi-off';
 import Crosshair from '@lucide/astro/icons/crosshair';
 import ImageUp from '@lucide/astro/icons/image-up';
@@ -120,6 +121,7 @@ export const ICON_REGISTRY = {
   'square': Square,
   'sun': Sun,
   'undo-2': Undo2,
+  'wifi': Wifi,
   'wifi-off': WifiOff,
   crosshair: Crosshair,
   'image-up': ImageUp,

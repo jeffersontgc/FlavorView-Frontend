@@ -17,13 +17,14 @@ const handles = new Map<string, Promise<MenuQrHandle | undefined>>();
 const queuedRemounts = new Set<string>();
 
 const mountNode = async (node: HTMLElement): Promise<MenuQrHandle | undefined> => {
-  const { menuUrl, brandColor, logoUrl, size } = node.dataset;
+  const { menuUrl, brandColor, logoUrl, size, qrCenter } = node.dataset;
   if (!menuUrl) return undefined;
   try {
     const handle = await mountMenuQr(node, {
       menuUrl,
       brandColor: brandColor || null,
       logoUrl: logoUrl || null,
+      center: qrCenter === 'wifi' ? 'wifi' : 'logo',
       size: Number(size) || undefined,
     });
     node.dataset.state = 'ready';
@@ -52,7 +53,10 @@ export const remountMenuQr = (node: HTMLElement): void => {
   );
 };
 
-const showFeedback = (statusId: string | undefined, message: string): void => {
+// The latest drawing of a QR (undefined when it failed), e.g. to compose the full table card
+export const getMenuQrHandle = (id: string): Promise<MenuQrHandle | undefined> => handles.get(id) ?? Promise.resolve(undefined);
+
+export const showFeedback = (statusId: string | undefined, message: string): void => {
   const status = statusId ? document.getElementById(statusId) : null;
   if (!status) return;
   status.textContent = message;

@@ -11,14 +11,20 @@ import {
   PRINT_PAGE_CLASSES,
   PRINT_QR_DRAW_SIZE,
   PRINT_TOOLBAR_CLASSES,
+  PRINT_WIFI_CARD_CLASSES,
 } from '../../components/qr/print-card.styles';
+import WifiTableCard from '../../components/qr/WifiTableCard.astro';
 import Layout from '../../layouts/Layout.astro';
 import { buildPublicMenuUrl } from '../../lib/home/home-view';
-import { PRINT_QR_ID, QR_PATHS } from '../../lib/qr/brand-constants';
+import { PRINT_CARD_QR_IDS, PRINT_QR_ID, QR_PATHS } from '../../lib/qr/brand-constants';
+import { readTableCardOptions } from '../../lib/qr/table-card';
 import { loadMyRestaurant } from '../../lib/restaurant/load-my-restaurant';
 
 const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
 const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
+// ?wifi=1 asks for the "Menú + Wi-Fi" card; without a saved Wi-Fi it falls back to the menu card
+const { mode, isPasswordShown } = readTableCardOptions(Astro.url.searchParams);
+const wifi = mode === 'wifi' ? restaurant?.wifi : null;
 ---
 
 <Layout title={restaurant ? `Tarjeta QR · ${restaurant.name}` : 'Tarjeta QR'}>
@@ -42,16 +48,31 @@ const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.s
       restaurant && (
         <>
           <p class={PRINT_HINT_CLASSES}>En el diálogo de impresión, elige «Guardar como PDF» para obtener el archivo.</p>
-          <MenuQr
-            id={PRINT_QR_ID}
-            variant="card"
-            class={PRINT_CARD_CLASSES}
-            menuUrl={menuUrl}
-            brandColor={restaurant.brandColor}
-            logoUrl={restaurant.logoUrl}
-            size={PRINT_QR_DRAW_SIZE}
-            name={restaurant.name}
-          />
+          {wifi ? (
+            <WifiTableCard
+              class={PRINT_WIFI_CARD_CLASSES}
+              wifiQrId={PRINT_CARD_QR_IDS.wifi}
+              menuQrId={PRINT_CARD_QR_IDS.menu}
+              wifi={wifi}
+              menuUrl={menuUrl}
+              name={restaurant.name}
+              brandColor={restaurant.brandColor}
+              logoUrl={restaurant.logoUrl}
+              size={PRINT_QR_DRAW_SIZE}
+              isPasswordShown={isPasswordShown}
+            />
+          ) : (
+            <MenuQr
+              id={PRINT_QR_ID}
+              variant="card"
+              class={PRINT_CARD_CLASSES}
+              menuUrl={menuUrl}
+              brandColor={restaurant.brandColor}
+              logoUrl={restaurant.logoUrl}
+              size={PRINT_QR_DRAW_SIZE}
+              name={restaurant.name}
+            />
+          )}
         </>
       )
     }

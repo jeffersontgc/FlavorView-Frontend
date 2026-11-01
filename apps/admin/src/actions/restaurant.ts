@@ -6,10 +6,12 @@ import {
   buildOwnerRestaurantDetailsSchema,
   ownerSlugSchema,
 } from '@flavorview/utils/schemas/restaurant.schema';
+import { ownerWifiSchema } from '@flavorview/utils/schemas/restaurant-wifi.schema';
 import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { MyRestaurantDocument, UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
+import { readWifiFormValues, toWifiUpdateArgs, WIFI_REMOVE_ARGS } from '../lib/qr/wifi-form';
 import { setFlash } from '../lib/flash';
 import { RESTAURANT_ERROR_MESSAGES, restaurantErrors } from '../lib/restaurant/restaurant-errors';
 import {
@@ -100,4 +102,35 @@ const updateSlug = defineAction({
   },
 });
 
-export const restaurant = { updateDetails, saveBrand, resetBrandColor, updateSlug };
+// The guests' Wi-Fi printed on the table card, saved whole
+const saveWifi = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    const parsed = ownerWifiSchema.safeParse(readWifiFormValues(formData));
+    if (!parsed.success) return toValidationFailure(parsed.error.issues);
+    try {
+      await apiRequest(UpdateMyRestaurantDocument, { args: toWifiUpdateArgs(parsed.data) }, context);
+      setFlash(context.cookies, 'wifiSaved');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+const removeWifi = defineAction({
+  accept: 'form',
+  handler: async (_formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    try {
+      await apiRequest(UpdateMyRestaurantDocument, { args: WIFI_REMOVE_ARGS }, context);
+      setFlash(context.cookies, 'wifiRemoved');
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+export const restaurant = { updateDetails, saveBrand, resetBrandColor, updateSlug, saveWifi, removeWifi };

@@ -21,9 +21,15 @@ export const BRAND_FIELD_IDS = {
 export const QR_PAGE_IDS = {
   preview: 'qr-preview',
   status: 'qr-status',
+  // The "Menú + Wi-Fi" card of the page
+  cardWifiQr: 'qr-card-wifi',
+  cardMenuQr: 'qr-card-menu',
+  showPassword: 'qr-card-show-password',
 } as const;
 
 export const PRINT_QR_ID = 'qr-print';
+
+export const PRINT_CARD_QR_IDS = { wifi: 'qr-print-wifi', menu: 'qr-print-menu' } as const;
 
 export const QR_PATHS = { PAGE: '/qr', PRINT: '/qr/imprimir' } as const;
 

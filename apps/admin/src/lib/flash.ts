@@ -22,6 +22,8 @@ export const FLASH_MESSAGES = {
   brandSaved: 'Marca guardada',
   brandReset: 'Color restablecido',
   slugSaved: 'Enlace del menú actualizado',
+  wifiSaved: 'Wi-Fi guardado',
+  wifiRemoved: 'Wi-Fi quitado',
 } as const;
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;

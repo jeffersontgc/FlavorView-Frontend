@@ -13,3 +13,8 @@ export const PRINT_CARD_CLASSES =
   'w-[calc(10cm+84px)]! gap-5! rounded-[35px]! px-[42px]! pt-[42px]! pb-[35px]! shadow-none! [&_[data-qr-name]]:text-[27px] [&_[data-qr-caption]]:text-[23px] [&_[data-qr-caption]]:-mt-3';
 
 export const PRINT_QR_DRAW_SIZE = 960;
+
+// "Menú + Wi-Fi" on paper: the same scale as the menu card, with two QRs of 7 cm (well above the 4 cm minimum, and
+// both fit side by side on Letter). On a narrow screen the columns stack; on paper they never do
+export const PRINT_WIFI_CARD_CLASSES =
+  'w-[calc(15.2cm+84px)]! gap-6! rounded-[35px]! px-[42px]! pt-[42px]! pb-[35px]! shadow-none! print:max-w-none! [&_[data-qr-columns]]:gap-x-[1.2cm]! [&_[data-qr-columns]]:gap-y-8! print:[&_[data-qr-columns]]:flex-nowrap! [&_[data-qr-column]]:w-[7cm]! [&_[data-qr-column]]:gap-3! [&_[data-qr-name]]:text-[27px] [&_[data-qr-step]]:text-[25px] [&_[data-qr-detail]]:text-[21px]';

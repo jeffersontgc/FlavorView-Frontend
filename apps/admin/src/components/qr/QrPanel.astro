@@ -3,10 +3,20 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import Icon from '@flavorview/ui/Icon.astro';
 import LinkButton from '@flavorview/ui/LinkButton.astro';
+import Switch from '@flavorview/ui/Switch.astro';
 import { formatMenuUrlLabel } from '../../lib/home/home-view';
 import { QR_PAGE_IDS, QR_PATHS, QR_PREVIEW_SIZE } from '../../lib/qr/brand-constants';
+import { TABLE_CARD_FILE_SUFFIX } from '../../lib/qr/table-card';
+import { WIFI_FIELD_IDS } from '../../lib/qr/wifi-form';
+import type { WifiNetwork } from '../../lib/qr/wifi-qr-payload';
 import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from '../restaurant/restaurant.styles';
 import MenuQr from './MenuQr.astro';
+import {
+  CARD_CHOICE_GROUP_CLASSES,
+  CARD_CHOICE_OPTION_CLASSES,
+  CARD_CHOICE_RADIO_CLASSES,
+} from './table-card-choice.styles';
+import WifiTableCard from './WifiTableCard.astro';
 
 interface Props {
   name: string;
@@ -14,34 +24,115 @@ interface Props {
   menuUrl: string;
   brandColor: string;
   logoUrl: string;
+  // The saved guests' Wi-Fi; null until the owner sets it ("Menú + Wi-Fi" stays disabled)
+  wifi: WifiNetwork | null;
+  class?: string;
 }
 
-const { name, slug, menuUrl, brandColor, logoUrl } = Astro.props;
+// Each QR of the two-QR card: two of them side by side fit the panel on desktop and stack on a phone
+const WIFI_CARD_QR_SIZE = 168;
+
+const { name, slug, menuUrl, brandColor, logoUrl, wifi, class: className } = Astro.props;
+const hasPassword = Boolean(wifi && wifi.security !== 'NONE' && wifi.password);
 ---
 
+<div data-table-card-options class={className}>
 <Card class={PANEL_CLASSES}>
   <h2 class={PANEL_TITLE_CLASSES}>Tu QR</h2>
   <p class={PANEL_HINT_CLASSES}>Así se imprime la tarjeta.</p>
 
+  <fieldset data-needs-js hidden class="mt-4 space-y-2">
+    <legend class="text-sm font-medium text-foreground">Tarjeta</legend>
+    <div class={CARD_CHOICE_GROUP_CLASSES}>
+      <label class={CARD_CHOICE_OPTION_CLASSES}>
+        <input type="radio" name="cardMode" value="menu" checked class={CARD_CHOICE_RADIO_CLASSES} />
+        <Icon name="qr-code" size={18} />
+        Solo menú
+      </label>
+      <label class={CARD_CHOICE_OPTION_CLASSES}>
+        <input type="radio" name="cardMode" value="wifi" disabled={!wifi} class={CARD_CHOICE_RADIO_CLASSES} />
+        <Icon name="wifi" size={18} />
+        Menú + Wi-Fi
+      </label>
+    </div>
+    {
+      !wifi && (
+        <p class="text-[13px] text-muted">
+          Para incluir el Wi-Fi,{' '}
+          <a href={`#${WIFI_FIELD_IDS.panel}`} class="font-semibold text-primary underline underline-offset-2">
+            configura la red para tus clientes
+          </a>
+          .
+        </p>
+      )
+    }
+    {
+      hasPassword && (
+        <div data-password-option hidden>
+          <Switch id={QR_PAGE_IDS.showPassword} name="showPassword" label="Mostrar la contraseña en la tarjeta" />
+        </div>
+      )
+    }
+  </fieldset>
+
   <div class="mt-4 flex flex-wrap items-start gap-5">
-    <MenuQr
-      id={QR_PAGE_IDS.preview}
-      variant="card"
-      menuUrl={menuUrl}
-      brandColor={brandColor}
-      logoUrl={logoUrl}
-      size={QR_PREVIEW_SIZE}
-      name={name}
-    />
+    <div data-card-variant="menu">
+      <MenuQr
+        id={QR_PAGE_IDS.preview}
+        variant="card"
+        menuUrl={menuUrl}
+        brandColor={brandColor}
+        logoUrl={logoUrl}
+        size={QR_PREVIEW_SIZE}
+        name={name}
+      />
+    </div>
+    {
+      wifi && (
+        <WifiTableCard
+          data-card-variant="wifi"
+          hidden
+          wifiQrId={QR_PAGE_IDS.cardWifiQr}
+          menuQrId={QR_PAGE_IDS.cardMenuQr}
+          wifi={wifi}
+          menuUrl={menuUrl}
+          name={name}
+          brandColor={brandColor}
+          logoUrl={logoUrl}
+          size={WIFI_CARD_QR_SIZE}
+        />
+      )
+    }
     <div class="grid min-w-56 flex-1 gap-2.5">
       <p class="text-[13px] text-muted">
         Estilo fijo: tu logo al centro, tu nombre en tu color y la indicación debajo. Si no hay logo, el QR va sin logo.
       </p>
-      <Button variant="secondary" data-qr-download={QR_PAGE_IDS.preview} data-file-name={slug} data-status-id={QR_PAGE_IDS.status}>
+      <Button
+        variant="secondary"
+        data-download-variant="menu"
+        data-qr-download={QR_PAGE_IDS.preview}
+        data-file-name={slug}
+        data-status-id={QR_PAGE_IDS.status}
+      >
         <Icon name="download" size={18} />
         Descargar PNG
       </Button>
-      <LinkButton href={QR_PATHS.PRINT} target="_blank" rel="noopener" variant="secondary">
+      {
+        wifi && (
+          <Button
+            variant="secondary"
+            hidden
+            data-download-variant="wifi"
+            data-card-download
+            data-file-name={`${slug}${TABLE_CARD_FILE_SUFFIX}`}
+            data-status-id={QR_PAGE_IDS.status}
+          >
+            <Icon name="download" size={18} />
+            Descargar tarjeta (PNG)
+          </Button>
+        )
+      }
+      <LinkButton href={QR_PATHS.PRINT} target="_blank" rel="noopener" variant="secondary" data-print-link>
         <Icon name="printer" size={18} />
         Tarjeta para imprimir (PDF)
       </LinkButton>
@@ -65,3 +156,10 @@ const { name, slug, menuUrl, brandColor, logoUrl } = Astro.props;
   </div>
   <p id={QR_PAGE_IDS.status} role="status" aria-live="polite" class="mt-2 min-h-5 text-[13px] font-semibold text-success"></p>
 </Card>
+</div>
+
+<script>
+  import { initTableCardOptions } from '../../lib/qr/client/table-card-options';
+
+  initTableCardOptions();
+</script>

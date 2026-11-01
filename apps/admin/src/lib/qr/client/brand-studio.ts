@@ -14,8 +14,10 @@ type StudioParts = {
   contrast: HTMLElement;
   logoInput: HTMLInputElement;
   logoError: HTMLElement;
-  qr: HTMLElement;
-  qrName: HTMLElement | null;
+  // Every QR the brand recolors live (the cards and the Wi-Fi test QR); the logo only goes in the menu ones
+  qrs: HTMLElement[];
+  // Restaurant names and step numbers of the cards, in the brand color
+  brandTexts: HTMLElement[];
 };
 
 const byId = <TElement extends HTMLElement>(id: string | undefined, type: new () => TElement): TElement | null => {
@@ -24,7 +26,7 @@ const byId = <TElement extends HTMLElement>(id: string | undefined, type: new ()
 };
 
 const findParts = (root: HTMLElement): StudioParts | undefined => {
-  const { colorInput, picker, contrast, logoInput, logoError, qr } = root.dataset;
+  const { colorInput, picker, contrast, logoInput, logoError, qr, extraQrs } = root.dataset;
   const parts = {
     colorInput: byId(colorInput, HTMLInputElement),
     picker: byId(picker, HTMLInputElement),
@@ -34,10 +36,14 @@ const findParts = (root: HTMLElement): StudioParts | undefined => {
     qr: byId(qr, HTMLElement),
   };
   if (Object.values(parts).some((part) => part === null)) return undefined;
+  const { qr: mainQr, ...fields } = parts as { [Key in keyof typeof parts]: NonNullable<(typeof parts)[Key]> };
   return {
-    ...(parts as { [Key in keyof typeof parts]: NonNullable<(typeof parts)[Key]> }),
+    ...fields,
     swatches: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-brand-swatch]')),
-    qrName: document.querySelector<HTMLElement>(`#${CSS.escape(parts.qr?.id ?? '')} ~ [data-qr-name]`),
+    qrs: [mainQr, ...(extraQrs ?? '').split(' ').map((id) => byId(id, HTMLElement))].filter(
+      (qrNode): qrNode is HTMLElement => qrNode !== null,
+    ),
+    brandTexts: Array.from(document.querySelectorAll<HTMLElement>('[data-qr-name], [data-qr-accent]')),
   };
 };
 
@@ -50,15 +56,16 @@ const debounce = (callback: () => void): (() => void) => {
 };
 
 const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
-  const { colorInput, picker, swatches, contrast, logoInput, logoError, qr, qrName } = parts;
+  const { colorInput, picker, swatches, contrast, logoInput, logoError, qrs, brandTexts } = parts;
+  const logoQrs = qrs.filter((qr) => qr.dataset.qrCenter !== 'wifi');
   const invalidUrlMessage = logoInput.dataset.invalidMessage ?? LOGO_ERROR_MESSAGE;
   const filesUrl = root.dataset.filesUrl;
   // The upload field shows the logo; this probe makes the same CORS request as the QR, so the QR only gets a logo it can draw
   const logoProbe = new Image();
   logoProbe.crossOrigin = 'anonymous';
 
-  const redrawQr = (): void => remountMenuQr(qr);
-  const redrawQrLater = debounce(redrawQr);
+  const redrawQrs = (): void => qrs.forEach(remountMenuQr);
+  const redrawQrsLater = debounce(redrawQrs);
 
   const renderColor = (isLive: boolean): void => {
     const typedColor = colorInput.value.trim();
@@ -72,15 +79,17 @@ const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
     if (kind === 'invalid') return;
     picker.value = isBrandColor(typedColor) ? typedColor.toLowerCase() : PICKER_FALLBACK_COLOR.toLowerCase();
     // The name keeps the token color when there is no brand color
-    if (qrName) qrName.style.color = typedColor;
-    qr.dataset.brandColor = typedColor;
-    if (isLive) redrawQrLater();
+    brandTexts.forEach((text) => (text.style.color = typedColor));
+    qrs.forEach((qr) => (qr.dataset.brandColor = typedColor));
+    if (isLive) redrawQrsLater();
   };
 
   const setQrLogo = (url: string): void => {
-    if ((qr.dataset.logoUrl ?? '') === url) return;
-    qr.dataset.logoUrl = url;
-    redrawQr();
+    const changed = logoQrs.filter((qr) => (qr.dataset.logoUrl ?? '') !== url);
+    changed.forEach((qr) => {
+      qr.dataset.logoUrl = url;
+      remountMenuQr(qr);
+    });
   };
 
   const showLogo = (url: string): void => {
@@ -121,7 +130,7 @@ const initBrandStudio = (root: HTMLElement, parts: StudioParts): void => {
     swatch.addEventListener('click', () => {
       colorInput.value = swatch.dataset.color ?? '';
       renderColor(false);
-      redrawQr();
+      redrawQrs();
     }),
   );
   logoInput.addEventListener('input', debounce(renderLogo));

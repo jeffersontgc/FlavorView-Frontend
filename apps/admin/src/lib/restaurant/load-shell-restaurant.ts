@@ -13,9 +13,6 @@ export const SHELL_MESSAGES = {
   FALLBACK_NAME: 'Mi restaurante',
 } as const;
 
-// The public menu shows only when root keeps the restaurant on and its owner is active
-export const isRestaurantLive = ({ isActive, status }: ShellRestaurant): boolean => isActive && status === 'ACTIVE';
-
 export const loadShellRestaurant = async (cookies: AstroCookies): Promise<ShellRestaurantResult> => {
   try {
     const { data } = await apiRequest(ShellRestaurantDocument, {}, { cookies });

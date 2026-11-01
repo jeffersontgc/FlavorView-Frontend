@@ -7,51 +7,75 @@ import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
 import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
 import BrandPanel from '../components/qr/BrandPanel.astro';
 import QrPanel from '../components/qr/QrPanel.astro';
+import WifiPanel from '../components/qr/WifiPanel.astro';
 import AdminLayout from '../layouts/AdminLayout.astro';
 import { buildPublicMenuUrl } from '../lib/home/home-view';
 import { QR_PAGE_IDS, QR_PATHS } from '../lib/qr/brand-constants';
+import { readWifiFormValues, toWifiFormValues, WIFI_FIELD_IDS } from '../lib/qr/wifi-form';
 import { loadMyRestaurant } from '../lib/restaurant/load-my-restaurant';
 import { readBrandFormValues, toBrandFormValues } from '../lib/restaurant/restaurant-form';
 import { readRestaurantOutcome, resolveFeedbackValues } from '../lib/restaurant/restaurant-outcome';
 
 const SEE_OTHER_STATUS = 303;
 const BRAND_FORMS = ['brand', 'brandReset'] as const;
+const WIFI_FORMS = ['wifi', 'wifiRemove'] as const;
 
 const outcome = await readRestaurantOutcome(Astro.request, [
   { form: 'brand', result: Astro.getActionResult(actions.restaurant.saveBrand) },
   { form: 'brandReset', result: Astro.getActionResult(actions.restaurant.resetBrandColor) },
+  { form: 'wifi', result: Astro.getActionResult(actions.restaurant.saveWifi) },
+  { form: 'wifiRemove', result: Astro.getActionResult(actions.restaurant.removeWifi) },
 ]);
 if (outcome.kind === 'redirect') return Astro.redirect(QR_PATHS.PAGE, SEE_OTHER_STATUS);
 const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
 if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
+// Each panel only shows the feedback of its own forms
+const brandFeedback = feedback && (BRAND_FORMS as readonly string[]).includes(feedback.form) ? feedback : undefined;
+const wifiFeedback = feedback && (WIFI_FORMS as readonly string[]).includes(feedback.form) ? feedback : undefined;
 
 const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
 const values = restaurant
   ? resolveFeedbackValues(feedback, BRAND_FORMS, readBrandFormValues, toBrandFormValues(restaurant))
   : undefined;
+const wifiValues = restaurant
+  ? resolveFeedbackValues(feedback, WIFI_FORMS, readWifiFormValues, toWifiFormValues(restaurant))
+  : undefined;
 const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
+const brandColor = values && isBrandColor(values.brandColor) ? values.brandColor : '';
 ---
 
 <AdminLayout title="QR y marca">
   <h1 class="mb-4 text-2xl font-extrabold tracking-tight text-foreground">QR y marca</h1>
   {errorMessage && <ErrorRetry message={errorMessage} retryHref={Astro.url.pathname} />}
   {
-    restaurant && values && (
+    restaurant && values && wifiValues && (
       <div class="grid items-start gap-3.5 rail:grid-cols-2">
         <BrandPanel
           action={`${QR_PATHS.PAGE}${actions.restaurant.saveBrand.queryString}`}
           resetAction={`${QR_PATHS.PAGE}${actions.restaurant.resetBrandColor.queryString}`}
           values={values}
-          errors={feedback?.errors ?? {}}
-          alertMessage={feedback?.alertMessage}
+          errors={brandFeedback?.errors ?? {}}
+          alertMessage={brandFeedback?.alertMessage}
           qrId={QR_PAGE_IDS.preview}
+          extraQrIds={[QR_PAGE_IDS.cardWifiQr, QR_PAGE_IDS.cardMenuQr, WIFI_FIELD_IDS.preview]}
         />
         <QrPanel
+          class="rail:row-span-2"
           name={restaurant.name}
           slug={restaurant.slug}
           menuUrl={menuUrl}
-          brandColor={isBrandColor(values.brandColor) ? values.brandColor : ''}
+          brandColor={brandColor}
           logoUrl={isHttpsUrl(values.logoUrl) ? values.logoUrl : ''}
+          wifi={restaurant.wifi}
+        />
+        <WifiPanel
+          action={`${QR_PATHS.PAGE}${actions.restaurant.saveWifi.queryString}`}
+          removeAction={`${QR_PATHS.PAGE}${actions.restaurant.removeWifi.queryString}`}
+          values={wifiValues}
+          errors={wifiFeedback?.errors ?? {}}
+          alertMessage={wifiFeedback?.alertMessage}
+          isConfigured={Boolean(restaurant.wifi)}
+          brandColor={brandColor}
         />
       </div>
     )

@@ -1,4 +1,5 @@
 ---
+import type { QrCenter } from '../../lib/qr/menu-qr';
 import { QR_ARIA_LABEL, QR_CAPTION, DEFAULT_QR_SIZE } from '../../lib/qr/qr-constants';
 import { QR_CARD_CLASSES, QR_CAPTION_CLASSES, QR_NAME_CLASSES, QR_SURFACE_CLASSES } from './menu-qr.styles';
 
@@ -9,6 +10,8 @@ interface Props {
   // Falls back to the primary color token when the owner has not chosen one
   brandColor?: string | null;
   logoUrl?: string | null;
+  // The logo (menu) or the Wi-Fi badge in the middle of the QR
+  center?: QrCenter;
   size?: number;
   // `card` adds the restaurant name and the fixed caption (the printable card)
   variant?: 'plain' | 'card';
@@ -24,6 +27,7 @@ const {
   menuUrl,
   brandColor,
   logoUrl,
+  center = 'logo',
   size = DEFAULT_QR_SIZE,
   variant = 'plain',
   name,
@@ -41,6 +45,7 @@ const isCard = variant === 'card';
     data-menu-url={menuUrl}
     data-brand-color={brandColor ?? ''}
     data-logo-url={logoUrl ?? ''}
+    data-qr-center={center}
     data-size={size}
     role="img"
     aria-label={label}

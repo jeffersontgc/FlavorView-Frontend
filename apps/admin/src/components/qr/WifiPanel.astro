@@ -1,0 +1,163 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import Input from '@flavorview/ui/Input.astro';
+import Select from '@flavorview/ui/Select.astro';
+import Switch from '@flavorview/ui/Switch.astro';
+import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
+import { WIFI_LIMITS, type WifiSecurityValue } from '@flavorview/utils/schemas/restaurant-wifi.schema';
+import { TABLE_CARD_COPY } from '../../lib/qr/table-card';
+import {
+  WIFI_FIELD_IDS,
+  WIFI_FIELD_ORDER,
+  WIFI_REMOVE_FORM_ID,
+  WIFI_SECURITY_OPTIONS,
+  type WifiFormValues,
+} from '../../lib/qr/wifi-form';
+import { buildWifiQrPayload } from '../../lib/qr/wifi-qr-payload';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from '../restaurant/restaurant.styles';
+import MenuQr from './MenuQr.astro';
+
+interface Props {
+  action: string;
+  removeAction: string;
+  values: WifiFormValues;
+  errors: FieldErrors;
+  alertMessage?: string;
+  // A saved Wi-Fi can be removed
+  isConfigured: boolean;
+  brandColor: string;
+}
+
+// The test QR next to the form: big enough to scan from the screen
+const WIFI_PREVIEW_QR_SIZE = 148;
+
+const { action, removeAction, values, errors, alertMessage, isConfigured, brandColor } = Astro.props;
+const ids = WIFI_FIELD_IDS;
+const focusField = getFirstErrorField(WIFI_FIELD_ORDER, errors);
+const security = WIFI_SECURITY_OPTIONS.some((option) => option.value === values.security)
+  ? (values.security as WifiSecurityValue)
+  : 'WPA';
+const isOpenNetwork = security === 'NONE';
+const previewPayload = values.ssid ? buildWifiQrPayload({ ...values, security }) : '';
+---
+
+<div
+  id={ids.panel}
+  data-wifi-studio
+  data-ssid={ids.ssid}
+  data-password={ids.password}
+  data-password-field={ids.passwordField}
+  data-password-toggle={ids.passwordToggle}
+  data-security={ids.security}
+  data-hidden={ids.hidden}
+  data-qr={ids.preview}
+  class="scroll-mt-20"
+>
+<Card class={PANEL_CLASSES}>
+  <h2 class={PANEL_TITLE_CLASSES}>Wi-Fi para tus clientes</h2>
+  <p class={PANEL_HINT_CLASSES}>Tus clientes escanean un QR y se conectan sin pedir la contraseña.</p>
+
+  <div class="mt-3 flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning-soft px-3.5 py-3 text-[13px] text-warning">
+    <Icon name="alert-triangle" size={18} class="mt-px shrink-0" />
+    <p>
+      La contraseña quedará impresa en la tarjeta: cualquiera que la vea podrá conectarse. Usa una red para clientes, separada
+      de la de tu negocio.
+    </p>
+  </div>
+
+  <form method="POST" action={action} novalidate class="mt-4 space-y-4">
+    {alertMessage && <Alert>{alertMessage}</Alert>}
+
+    <FormField id={ids.ssid} label="Nombre de la red (SSID)" required error={errors.ssid}>
+      <Input
+        id={ids.ssid}
+        name="ssid"
+        value={values.ssid}
+        maxlength={WIFI_LIMITS.SSID_MAX}
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Clientes La Terraza"
+        autofocus={focusField === 'ssid'}
+      />
+    </FormField>
+
+    <FormField id={ids.security} label="Seguridad" error={errors.security}>
+      <Select id={ids.security} name="security" options={WIFI_SECURITY_OPTIONS} value={security} autofocus={focusField === 'security'} />
+    </FormField>
+
+    <div id={ids.passwordField} hidden={isOpenNetwork}>
+      <FormField id={ids.password} label="Contraseña" required error={errors.password}>
+        <div class="flex items-stretch gap-2">
+          <Input
+            id={ids.password}
+            name="password"
+            type="password"
+            value={values.password}
+            maxlength={WIFI_LIMITS.PASSWORD_MAX}
+            autocomplete="off"
+            spellcheck="false"
+            class="font-mono"
+            autofocus={focusField === 'password'}
+          />
+          <button
+            type="button"
+            id={ids.passwordToggle}
+            data-needs-js
+            hidden
+            aria-pressed="false"
+            aria-controls={ids.password}
+            aria-label="Mostrar contraseña"
+            class="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-input-border bg-surface text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+          >
+            <Icon name="eye" size={18} class="group-aria-pressed:hidden" />
+            <Icon name="eye-off" size={18} class="hidden group-aria-pressed:block" />
+          </button>
+        </div>
+      </FormField>
+    </div>
+
+    <div>
+      <Switch id={ids.hidden} name="hidden" label="Red oculta" checked={values.hidden} />
+      <p class={PANEL_HINT_CLASSES}>Actívalo solo si tu red no aparece en la lista de redes del teléfono.</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-background p-3.5">
+      <MenuQr
+        id={ids.preview}
+        menuUrl={previewPayload}
+        center="wifi"
+        brandColor={brandColor}
+        size={WIFI_PREVIEW_QR_SIZE}
+        label={TABLE_CARD_COPY.WIFI_QR_LABEL}
+        class="shrink-0 rounded-lg bg-white p-1.5 ring-1 ring-border"
+      />
+      <div class="min-w-40 flex-1">
+        <p class="flex items-center gap-1.5 text-sm font-bold text-foreground">
+          <Icon name="smartphone" size={16} />
+          Probar
+        </p>
+        <p class="mt-1 text-[13px] text-muted">Escanéalo con tu teléfono para comprobar que se conecta.</p>
+        <p data-wifi-empty hidden={Boolean(previewPayload)} class="mt-1 text-[13px] font-semibold text-muted">
+          Escribe el nombre de la red para ver el QR.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5">
+      <Button type="submit">Guardar Wi-Fi</Button>
+      {isConfigured && <Button type="submit" variant="secondary" form={WIFI_REMOVE_FORM_ID}>Quitar Wi-Fi</Button>}
+    </div>
+  </form>
+  {isConfigured && <form id={WIFI_REMOVE_FORM_ID} method="POST" action={removeAction}></form>}
+</Card>
+</div>
+
+<script>
+  import { initWifiStudios } from '../../lib/qr/client/wifi-studio';
+
+  initWifiStudios();
+</script>

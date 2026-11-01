@@ -5,7 +5,7 @@ import FlashToast from '../components/FlashToast.astro';
 import NavRail from '../components/NavRail.astro';
 import TopBar from '../components/TopBar.astro';
 import UserMenu from '../components/UserMenu.astro';
-import { isRestaurantLive, loadShellRestaurant, SHELL_MESSAGES } from '../lib/restaurant/load-shell-restaurant';
+import { loadShellRestaurant, SHELL_MESSAGES } from '../lib/restaurant/load-shell-restaurant';
 import Layout from './Layout.astro';
 
 interface Props {
@@ -31,11 +31,7 @@ const restaurantName = restaurant?.name ?? SHELL_MESSAGES.FALLBACK_NAME;
       {user && <UserMenu slot="account" user={user} id="rail-account" placement="rail" />}
     </NavRail>
     <div class="flex min-w-0 flex-col pb-[70px] rail:pb-0">
-      <TopBar
-        restaurantName={restaurantName}
-        pageLabel={title}
-        isLive={restaurant ? isRestaurantLive(restaurant) : undefined}
-      >
+      <TopBar restaurantName={restaurantName} pageLabel={title}>
         {user && <UserMenu slot="account" user={user} id="bar-account" placement="bar" class="rail:hidden" />}
       </TopBar>
       <main id="contenido" class="flex-1 p-5">

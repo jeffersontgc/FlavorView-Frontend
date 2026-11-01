@@ -40,7 +40,7 @@ afterEach(() => {
 
 describe('buildQrOptions', () => {
   it('pins the B1 style: level H, rounded dots in the brand color on white, logo with a clear area', () => {
-    const options = buildQrOptions({ menuUrl: 'https://flavorview.app/menu/la-terraza', color: '#1F4E5F', size: 196, image: LOGO_DATA_URL });
+    const options = buildQrOptions({ data: 'https://flavorview.app/menu/la-terraza', color: '#1F4E5F', size: 196, image: LOGO_DATA_URL });
 
     expect(options).toEqual({
       width: 196,
@@ -57,7 +57,7 @@ describe('buildQrOptions', () => {
   });
 
   it('builds a QR without a logo', () => {
-    expect(buildQrOptions({ menuUrl: 'https://x.test/menu/a', color: '#000000', size: 1024 }).image).toBeUndefined();
+    expect(buildQrOptions({ data: 'https://x.test/menu/a', color: '#000000', size: 1024 }).image).toBeUndefined();
   });
 });
 

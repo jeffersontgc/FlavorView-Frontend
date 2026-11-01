@@ -2,7 +2,5 @@ query ShellRestaurant {
   myRestaurant {
     uuid
     name
-    isActive
-    status
   }
 }
