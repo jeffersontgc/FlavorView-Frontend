@@ -37,8 +37,19 @@ export const LOWEST_PRICE_PREFIX = ' desde ';
 export const VIEW_IN_3D_SENTENCE = 'Míralo en 3D.';
 export const DISH_VIEW_IN_3D_SENTENCE = 'Míralo en 3D sobre tu mesa.';
 // Added in order while a description is shorter than MIN_DESCRIPTION_LENGTH
-export const MENU_DESCRIPTION_FILLERS = ['Precios y fotos de cada plato.', 'Escanea, elige y disfruta.'] as const;
-export const DISH_DESCRIPTION_FILLERS = ['Mira la foto, el precio y el resto del menú.'] as const;
+const ALWAYS_UP_TO_DATE_SENTENCE = 'Menú digital siempre actualizado, sin descargar nada.';
+// Longest first; the short ones close the gap when a long one no longer fits
+export const MENU_DESCRIPTION_FILLERS = [
+  'Precios y fotos de cada plato.',
+  ALWAYS_UP_TO_DATE_SENTENCE,
+  'Escanea, elige y disfruta.',
+  'Fotos y precios al día.',
+] as const;
+export const DISH_DESCRIPTION_FILLERS = [
+  'Mira la foto, el precio y el resto del menú.',
+  ALWAYS_UP_TO_DATE_SENTENCE,
+  'Mira el resto del menú.',
+] as const;
 export const PRICE_RANGE_SEPARATOR = ' – ';
 
 // robots meta: menus are indexable with large image previews; status pages and preview deployments are not

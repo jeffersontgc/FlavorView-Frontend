@@ -171,11 +171,12 @@ const globalSetup = async (): Promise<void> => {
     };
     const admin = startAstro(ADMIN_SERVER_ENTRY, adminPort, astroEnv, 'admin.log');
     const consoleApp = startAstro(CONSOLE_SERVER_ENTRY, consolePort, astroEnv, 'console.log');
-    const web = startAstro(WEB_SERVER_ENTRY, webPort, astroEnv, 'web.log');
+    // Each menu server is its own canonical site, so the share images and the sitemap it names can be fetched
+    const web = startAstro(WEB_SERVER_ENTRY, webPort, { ...astroEnv, PUBLIC_SITE_URL: state.webUrl }, 'web.log');
     const webApiDown = startAstro(
       WEB_SERVER_ENTRY,
       webApiDownPort,
-      { ...astroEnv, FLAVORVIEW_API_URL: `http://${HOST}:${deadApiPort}/graphql` },
+      { ...astroEnv, FLAVORVIEW_API_URL: `http://${HOST}:${deadApiPort}/graphql`, PUBLIC_SITE_URL: state.webApiDownUrl },
       'web-api-down.log',
     );
     state.pids.push(admin.pid ?? 0, consoleApp.pid ?? 0, web.pid ?? 0, webApiDown.pid ?? 0);

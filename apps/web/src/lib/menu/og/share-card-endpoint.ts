@@ -76,6 +76,7 @@ export const buildShareCardData = async (
       price: formatMenuMoney(dish.price, menu.currency),
       restaurantName: normalizeWhitespace(menu.name),
       initial: getInitials(menu.name),
+      dishInitial: getInitials(dish.name),
       brandText: getBrandTextColor(brandColor),
       hasModel: hasViewerModel(dish),
       photoDataUrl,

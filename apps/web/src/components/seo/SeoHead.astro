@@ -15,12 +15,12 @@ interface Props {
   appleTouchIconUrl?: string | null;
 }
 
+// Search and link-preview metadata, all in the server HTML: crawlers (Google, WhatsApp, Facebook, X...) run no
+// JavaScript. Values are escaped by Astro. First in <head>: some preview crawlers only read its beginning
 const { seo, appleTouchIconUrl = null } = Astro.props;
 const { shareImage } = seo;
 ---
 
-<!-- Search and link-preview metadata, all in the server HTML: crawlers (Google, WhatsApp, Facebook, X...) run no
-     JavaScript. Values are escaped by Astro. First in <head>: some preview crawlers only read its beginning -->
 <title>{seo.title}</title>
 <meta name="description" content={seo.description} />
 <meta name="robots" content={seo.robots} />

@@ -35,6 +35,8 @@ export type DishCardData = {
   restaurantName: string;
   place: string;
   initial: string;
+  // Shown large in place of the photo when there is no logo either
+  dishInitial: string;
   brandColor: string;
   brandInk: string;
   // Brand-colored text on the paper (the price): the brand, or the ink for a light brand
@@ -63,6 +65,10 @@ const CARD_PADDING = 64;
 const LOGO_SIZE = 148;
 const LOGO_RADIUS = 36;
 const DISH_PANEL_WIDTH = 600;
+// satori sizes boxes without their padding: the text column is the rest of the card minus its own padding
+const DISH_PANEL_PADDING_Y = 56;
+const DISH_PANEL_PADDING_RIGHT = 56;
+const DISH_TEXT_WIDTH = SHARE_IMAGE_WIDTH - DISH_PANEL_WIDTH - CARD_PADDING - DISH_PANEL_PADDING_RIGHT;
 const FULL_SIZE: CardStyle = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' };
 // Name sizes by length: short names large, long ones smaller over two lines
 const NAME_SIZE_STEPS: readonly { maxLength: number; fontSize: number }[] = [
@@ -79,6 +85,11 @@ const DISH_NAME_SIZE_STEPS: readonly { maxLength: number; fontSize: number }[] =
 ];
 const LONG_DISH_NAME_FONT_SIZE = 44;
 const NAME_LINES = 2;
+// Size of the initial inside its square
+const INITIAL_SIZE_SHARE = 0.46;
+// Shadows: deeper over a photo, soft on the paper
+const PHOTO_SHADOW = '0 10px 30px rgba(0, 0, 0, 0.25)';
+const PAPER_SHADOW = '0 6px 18px rgba(31, 26, 22, 0.14)';
 const DISH_NAME_LINES = 3;
 
 export const pickFontSize = (
@@ -105,7 +116,7 @@ const buildBoxIcon = (color: string): string =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
   )}`;
 
-const actionPill = (label: string, background: string, color: string): CardElement =>
+const actionPill = (label: string, background: string, color: string, shadow: string): CardElement =>
   box(
     {
       alignItems: 'center',
@@ -117,15 +128,18 @@ const actionPill = (label: string, background: string, color: string): CardEleme
       fontFamily: CARD_FONT_TEXT,
       fontWeight: 600,
       fontSize: 28,
-      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)',
+      boxShadow: shadow,
     },
     [label, image(buildArrowIcon(color), { width: 28, height: 28 })],
   );
 
 // The logo in its rounded frame, or the initial on the brand color (as the menu cover does)
-const logoBadge = (data: { logoDataUrl: string | null; initial: string; brandColor: string; brandInk: string }, size: number, radius: number, frame: string): CardElement =>
+type BadgeData = { logoDataUrl: string | null; initial: string; brandColor: string; brandInk: string };
+type BadgeFrame = { size: number; radius: number; color: string; shadow: string };
+
+const logoBadge = (data: BadgeData, { size, radius, color: frame, shadow }: BadgeFrame): CardElement =>
   data.logoDataUrl
-    ? box({ width: size, height: size, borderRadius: radius, border: `6px solid ${frame}`, background: frame, overflow: 'hidden', flexShrink: 0 }, [
+    ? box({ width: size, height: size, borderRadius: radius, border: `6px solid ${frame}`, background: frame, overflow: 'hidden', flexShrink: 0, boxShadow: shadow }, [
         image(data.logoDataUrl, { width: '100%', height: '100%', objectFit: 'cover' }),
       ])
     : box(
@@ -140,8 +154,9 @@ const logoBadge = (data: { logoDataUrl: string | null; initial: string; brandCol
           justifyContent: 'center',
           fontFamily: CARD_FONT_DISPLAY,
           fontWeight: 600,
-          fontSize: Math.round(size * 0.46),
+          fontSize: Math.round(size * INITIAL_SIZE_SHARE),
           flexShrink: 0,
+          boxShadow: shadow,
         },
         data.initial,
       );
@@ -171,7 +186,8 @@ const buildMenuCard = (card: MenuCardData): CardElement => {
   const textColor = card.coverDataUrl ? CARD_WHITE : card.brandInk;
   const softTextColor = card.coverDataUrl ? 'rgba(255, 255, 255, 0.86)' : card.brandInk;
   // On the photo the button is the brand; on the brand color it is the paper
-  const pill = card.coverDataUrl ? actionPill(MENU_CARD_ACTION, card.brandColor, card.brandInk) : actionPill(MENU_CARD_ACTION, CARD_PAPER, CARD_INK);
+  const pill = card.coverDataUrl ? actionPill(MENU_CARD_ACTION, card.brandColor, card.brandInk, PHOTO_SHADOW)
+    : actionPill(MENU_CARD_ACTION, CARD_PAPER, CARD_INK, PHOTO_SHADOW);
   return box({ position: 'relative', width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, background: CARD_INK, fontFamily: CARD_FONT_TEXT }, [
     ...buildMenuBackdrop(card),
     box({ position: 'absolute', top: 56, left: CARD_PADDING, alignItems: 'center', gap: 16 }, [
@@ -180,7 +196,7 @@ const buildMenuCard = (card: MenuCardData): CardElement => {
     ]),
     box({ position: 'absolute', left: CARD_PADDING, right: CARD_PADDING, bottom: 60, alignItems: 'flex-end', justifyContent: 'space-between', gap: 40 }, [
       box({ alignItems: 'center', gap: 34, flexShrink: 1, minWidth: 0 }, [
-        logoBadge(card, LOGO_SIZE, LOGO_RADIUS, CARD_WHITE),
+        logoBadge(card, { size: LOGO_SIZE, radius: LOGO_RADIUS, color: CARD_WHITE, shadow: PHOTO_SHADOW }),
         box({ flexDirection: 'column', flexShrink: 1, minWidth: 0, maxWidth: 640 }, [
           clampedText(
             card.name,
@@ -207,7 +223,7 @@ const buildMenuCard = (card: MenuCardData): CardElement => {
 // The dish photo, or the brand color with the restaurant logo (or the dish initial) when there is none
 const buildDishVisual = (card: DishCardData): CardElement =>
   card.photoDataUrl
-    ? box({ position: 'relative', width: DISH_PANEL_WIDTH, height: SHARE_IMAGE_HEIGHT }, [
+    ? box({ position: 'relative', width: DISH_PANEL_WIDTH, height: SHARE_IMAGE_HEIGHT, flexShrink: 0 }, [
         image(card.photoDataUrl, { width: DISH_PANEL_WIDTH, height: SHARE_IMAGE_HEIGHT, objectFit: 'cover' }),
         card.hasModel
           ? box(
@@ -233,19 +249,20 @@ const buildDishVisual = (card: DishCardData): CardElement =>
         {
           width: DISH_PANEL_WIDTH,
           height: SHARE_IMAGE_HEIGHT,
+          flexShrink: 0,
           alignItems: 'center',
           justifyContent: 'center',
           background: card.brandColor,
           backgroundImage: 'radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%)',
         },
-        [logoBadge({ ...card, initial: card.initial }, 236, 56, CARD_PAPER)],
+        [logoBadge({ ...card, initial: card.dishInitial }, { size: 236, radius: 56, color: CARD_PAPER, shadow: PHOTO_SHADOW })],
       );
 
 const buildDishCard = (card: DishCardData): CardElement =>
   box({ width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, background: CARD_PAPER, fontFamily: CARD_FONT_TEXT }, [
-    box({ flexDirection: 'column', justifyContent: 'space-between', width: SHARE_IMAGE_WIDTH - DISH_PANEL_WIDTH, padding: `56px ${CARD_PADDING - 8}px 56px ${CARD_PADDING}px` }, [
+    box({ flexDirection: 'column', justifyContent: 'space-between', width: DISH_TEXT_WIDTH, flexShrink: 0, padding: `${DISH_PANEL_PADDING_Y}px ${DISH_PANEL_PADDING_RIGHT}px ${DISH_PANEL_PADDING_Y}px ${CARD_PADDING}px` }, [
       box({ alignItems: 'center', gap: 18 }, [
-        logoBadge(card, 72, 20, CARD_WHITE),
+        logoBadge(card, { size: 72, radius: 20, color: CARD_WHITE, shadow: PAPER_SHADOW }),
         box({ flexDirection: 'column', minWidth: 0 }, [
           clampedText(card.restaurantName, { fontSize: 26, fontWeight: 600, color: CARD_INK, lineHeight: 1.2 }, 1),
           card.place ? clampedText(card.place, { fontSize: 22, fontWeight: 500, color: CARD_INK_SOFT, lineHeight: 1.3 }, 1) : null,
@@ -267,7 +284,7 @@ const buildDishCard = (card: DishCardData): CardElement =>
         ),
         element('div', { fontFamily: CARD_FONT_DISPLAY, fontWeight: 600, fontSize: 48, color: card.brandText }, card.price),
       ]),
-      box({}, [actionPill(DISH_CARD_ACTION, card.brandColor, card.brandInk)]),
+      box({}, [actionPill(DISH_CARD_ACTION, card.brandColor, card.brandInk, PAPER_SHADOW)]),
     ]),
     buildDishVisual(card),
   ]);
