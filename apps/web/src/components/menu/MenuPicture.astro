@@ -23,8 +23,9 @@ const image = await getMenuImage(src, preset);
 ---
 
 <!-- display: contents, so the <img> keeps its place in the layout (grid cell, absolute cover) as if there were no
-     wrapper -->
-<picture class="contents" slot={isViewerPoster ? 'poster' : undefined}>
+     wrapper. The <source> elements are hidden: under display: contents they would otherwise become grid cells and
+     push the photo to a second row -->
+<picture class="contents [&>source]:hidden" slot={isViewerPoster ? 'poster' : undefined}>
   {image.sources.map((source) => <source type={source.type} srcset={source.srcset} sizes={image.sizes} />)}
   <img
     src={image.src}

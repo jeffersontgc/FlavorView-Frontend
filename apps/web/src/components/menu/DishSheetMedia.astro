@@ -20,7 +20,11 @@ const hasModel = hasViewerModel(dish);
      <model-viewer> only when this opens; until then (and without JavaScript) the photo is what shows */}
 <div
   data-dish-media
-  class="dish-media relative mx-3.5 mt-1.5 h-[clamp(230px,64vw,280px)] overflow-hidden rounded-[20px]"
+  class:list={[
+    'dish-media relative mx-3.5 mt-1.5 h-[clamp(230px,64vw,280px)] overflow-hidden rounded-[20px]',
+    // A photo without 3D floats centered on the cream gradient, like the dish in the mockup
+    { 'flex items-center justify-center': !hasModel },
+  ]}
 >
   {
     hasModel ? (
@@ -69,7 +73,7 @@ const hasModel = hasViewerModel(dish);
           preset="sheetPhoto"
           alt={buildDishImageAlt(dish.name, menuName)}
           isLazy
-          class="size-full bg-line object-cover"
+          class="aspect-4/3 h-auto w-[82%] max-h-[84%] rounded-[18px] bg-line object-cover shadow-[0_24px_30px_rgb(31_26_22/0.25)]"
         />
       )
     )

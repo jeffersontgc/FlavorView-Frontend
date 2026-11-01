@@ -64,7 +64,8 @@ export const startCategoryTabs = (): void => {
 
   const syncWithScroll = (): void => {
     if (isJumping || isHoldingJumpTarget) return;
-    if (isMenuEndVisible) return activate(lastSection.id);
+    // Only once the diner has scrolled: a short menu shows its end on load, and the first tab must stay current there
+    if (isMenuEndVisible && window.scrollY > 0) return activate(lastSection.id);
     const current = sections.find((section) => sectionsOnLine.has(section.id));
     if (current) return activate(current.id);
     // Back above the first section (the cover is on screen): the first tab is the current one again
