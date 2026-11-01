@@ -33,7 +33,7 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
   data-glb-input={isArEnabled ? DISH_FIELD_IDS.modelGlbUrl : undefined}
   data-usdz-input={isArEnabled ? DISH_FIELD_IDS.modelUsdzUrl : undefined}
   data-files-url={FLAVORVIEW_FILES_URL}
-  class="relative mx-3.5 aspect-4/3 overflow-hidden rounded-xl border border-border bg-[radial-gradient(60%_50%_at_50%_60%,var(--color-surface),var(--color-surface-2))] studio:aspect-square"
+  class="relative mx-3.5 aspect-4/3 overflow-hidden rounded-xl border border-border bg-[radial-gradient(60%_50%_at_50%_60%,var(--color-surface),var(--color-surface-2))] studio:aspect-square data-[state=empty]:hidden"
 >
   {
     isArEnabled && (
@@ -70,21 +70,9 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
     alt={`Foto de ${dishName}`}
     class="block size-full object-cover"
   />
-  <div data-viewer-empty hidden={hasModel || hasPhoto} class="grid size-full place-items-center p-6 text-center">
-    <div class="grid justify-items-center gap-2">
-      <span class="grid size-12 place-items-center rounded-xl bg-surface text-subtle shadow-sm">
-        <Icon name="image-plus" size={22} />
-      </span>
-      <p class="font-semibold">{isArEnabled ? 'Agrega una foto o un modelo 3D' : 'Agrega una foto de tu plato'}</p>
-      <p class="max-w-[30ch] text-[13px] text-muted">
-        {
-          isArEnabled
-            ? 'Pega sus enlaces abajo y verás aquí cómo luce tu plato.'
-            : 'Pega su enlace abajo y verás aquí cómo luce tu plato.'
-        }
-      </p>
-    </div>
-  </div>
+  {/* No placeholder: with neither photo nor model the whole preview is hidden (data-state="empty"); dish-media.ts
+       still toggles this element */}
+  <div data-viewer-empty hidden={hasModel || hasPhoto}></div>
   {
     isArEnabled && (
       <>
