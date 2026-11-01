@@ -29,6 +29,7 @@ query HomeSummary {
     exchangeRate
     currency
     supportedCurrencies
+    arDishesActive
   }
   myDishScanNotices {
     scanUuid

@@ -15,6 +15,7 @@ import { buildStudioFormActions } from '../lib/menu/studio-form-actions';
 import { readStudioOutcome } from '../lib/menu/studio-outcome';
 import { buildStudioPage } from '../lib/menu/studio-page';
 import { buildStudioPath, readStudioUrlState } from '../lib/menu/studio-url';
+import { isArEnabled } from '../lib/restaurant/ar-enabled';
 import { loadScanCard } from '../lib/scans/load-scan-page';
 import { buildScanPagePath } from '../lib/scans/scan-paths';
 
@@ -26,12 +27,11 @@ if (outcome.kind === 'redirect') return Astro.redirect(outcome.location, SEE_OTH
 const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
 if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
 
-const [studio, detail, scanCard] = await Promise.all([
-  loadStudio(Astro.cookies),
-  loadDishDetail(Astro.cookies, state.dishUuid),
-  loadScanCard(Astro.cookies, state.dishUuid),
-]);
-const scanUrl = state.dishUuid ? new URL(buildScanPagePath(state.dishUuid), Astro.url.origin).href : undefined;
+const [studio, detail] = await Promise.all([loadStudio(Astro.cookies), loadDishDetail(Astro.cookies, state.dishUuid)]);
+const hasAr = studio.data ? isArEnabled(studio.data.restaurant) : false;
+// The 3D scan card is not even requested when the restaurant has no 3D
+const scanCard = hasAr ? await loadScanCard(Astro.cookies, state.dishUuid) : ({ kind: 'none' } as const);
+const scanUrl = hasAr && state.dishUuid ? new URL(buildScanPagePath(state.dishUuid), Astro.url.origin).href : undefined;
 const page = studio.data ? buildStudioPage(studio.data, state, detail, feedback) : undefined;
 const formActions = page ? buildStudioFormActions(page.formState) : undefined;
 const createCategoryFeedback = pickFeedback(feedback, 'categoryCreate');
@@ -67,6 +67,7 @@ const createCategoryFeedback = pickFeedback(feedback, 'categoryCreate');
                 dishes={page.dishCards}
                 newDishHref={page.newDishHref}
                 isNewDishOpen={page.inspector.kind === 'new'}
+                isArEnabled={hasAr}
               />
             </>
           ) : (
@@ -93,6 +94,7 @@ const createCategoryFeedback = pickFeedback(feedback, 'categoryCreate');
             areaAlert={page.inspectorAlert}
             scanCard={scanCard}
             scanUrl={scanUrl}
+            isArEnabled={hasAr}
           />
         )}
       </div>

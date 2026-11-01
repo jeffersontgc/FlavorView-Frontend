@@ -11,7 +11,7 @@ import type { StudioFormActions } from '../../lib/menu/studio-form-actions';
 import { SCAN_COPY } from '../../lib/scans/capture/scan-copy';
 import type { ScanCardResult } from '../../lib/scans/load-scan-page';
 import ScanCard from '../scan/ScanCard.astro';
-import { buildRemoveDishMessage, STUDIO_MESSAGES, type InspectorState } from '../../lib/menu/studio-view';
+import { buildInspectorEmptyMessage, buildRemoveDishMessage, STUDIO_MESSAGES, type InspectorState } from '../../lib/menu/studio-view';
 import DishForm from './DishForm.astro';
 import DishOptionsEditor from './DishOptionsEditor.astro';
 import DishViewer from './DishViewer.astro';
@@ -36,6 +36,8 @@ interface Props {
   // "Dale vida en 3D": the dish's 3D scan state, and the absolute scan URL for the computer's QR
   scanCard: ScanCardResult;
   scanUrl?: string;
+  // Without 3D: photo only, no model fields and no scan card
+  isArEnabled: boolean;
 }
 
 const {
@@ -52,6 +54,7 @@ const {
   areaAlert,
   scanCard,
   scanUrl,
+  isArEnabled,
 } = Astro.props;
 
 const isOpen = inspector.kind !== 'closed';
@@ -122,7 +125,7 @@ const closeLabel = `Cerrar y volver a ${categoryName}`;
             <Icon name="utensils-crossed" size={22} />
           </span>
           <p class="font-semibold">{STUDIO_MESSAGES.INSPECTOR_EMPTY_TITLE}</p>
-          <p class:list={[SOFT_TEXT_CLASSES, 'max-w-[32ch]']}>{STUDIO_MESSAGES.INSPECTOR_EMPTY_MESSAGE}</p>
+          <p class:list={[SOFT_TEXT_CLASSES, 'max-w-[32ch]']}>{buildInspectorEmptyMessage(isArEnabled)}</p>
         </div>
       )
     }
@@ -144,9 +147,9 @@ const closeLabel = `Cerrar y volver a ${categoryName}`;
       formValues && (
         <>
           <div class="pt-3.5">
-            <DishViewer values={formValues} dishName={dish?.name ?? STUDIO_MESSAGES.NEW_DISH} />
+            <DishViewer values={formValues} dishName={dish?.name ?? STUDIO_MESSAGES.NEW_DISH} isArEnabled={isArEnabled} />
           </div>
-          {dish && scanUrl && (
+          {isArEnabled && dish && scanUrl && (
             <ScanCard
               dishUuid={dish.uuid}
               isSlotConsumed={dish.arSlotConsumed}
@@ -155,7 +158,7 @@ const closeLabel = `Cerrar y volver a ${categoryName}`;
               retryHref={retryHref}
             />
           )}
-          {inspector.kind === 'new' && (
+          {isArEnabled && inspector.kind === 'new' && (
             <p class:list={[SOFT_TEXT_CLASSES, 'mx-3.5 mt-3 flex items-start gap-2']}>
               <Icon name="scan-line" size={16} class="mt-0.5 shrink-0" />
               {SCAN_COPY.card.saveFirst}
@@ -170,6 +173,7 @@ const closeLabel = `Cerrar y volver a ${categoryName}`;
             currency={currency}
             categoryOptions={categoryOptions}
             dishUuid={dish?.uuid}
+            isArEnabled={isArEnabled}
           />
         </>
       )

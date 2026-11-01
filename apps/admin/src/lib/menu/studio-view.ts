@@ -9,15 +9,23 @@ export const STUDIO_MESSAGES = {
   NO_CATEGORIES_YET: 'Aún no tienes categorías.',
   NO_CATEGORIES_MESSAGE: 'Agrupa tus platos como en tu carta: Entradas, Platos fuertes, Bebidas…',
   EMPTY_CATEGORY_TITLE: 'Esta categoría aún no tiene platos',
-  EMPTY_CATEGORY_MESSAGE: 'Agrega el primero con su foto, su precio y, si quieres, su modelo 3D.',
   EMPTY_CATEGORY_ACTION: 'Crear el primer plato',
   INSPECTOR_EMPTY_TITLE: 'Elige un plato',
-  INSPECTOR_EMPTY_MESSAGE: 'Aquí editas su precio, sus fotos, su modelo 3D y sus opciones.',
   DISH_NOT_FOUND: 'Este plato ya no existe. Puede que lo hayan eliminado.',
   NEED_CATEGORY: 'Crea una categoría antes de agregar platos.',
   HIDDEN_CATEGORY: 'Oculta',
   NEW_DISH: 'Nuevo plato',
 } as const;
+
+export const buildEmptyCategoryMessage = (isArEnabled: boolean): string =>
+  isArEnabled
+    ? 'Agrega el primero con su foto, su precio y, si quieres, su modelo 3D.'
+    : 'Agrega el primero con su foto y su precio.';
+
+export const buildInspectorEmptyMessage = (isArEnabled: boolean): string =>
+  isArEnabled
+    ? 'Aquí editas su precio, sus fotos, su modelo 3D y sus opciones.'
+    : 'Aquí editas su precio, sus fotos y sus opciones.';
 
 export type CategoryView = {
   uuid: string;
@@ -95,6 +103,7 @@ export const buildDishCards = (
   categoryUuid: string,
   currency: Currency,
   selectedDishUuid: string | undefined,
+  isArEnabled: boolean,
 ): DishCardView[] =>
   dishes
     .filter((dish) => dish.category?.uuid === categoryUuid)
@@ -104,7 +113,7 @@ export const buildDishCards = (
       priceLabel: formatPrice(dish.price, currency),
       optionsLabel: describeOptionsCount(dish.options?.length ?? 0),
       imageUrl: dish.imageUrl,
-      hasModel: Boolean(dish.modelGlbUrl),
+      hasModel: isArEnabled && Boolean(dish.modelGlbUrl),
       isAvailable: dish.isAvailable,
       href: buildStudioPath({ categoryUuid, dishUuid: dish.uuid }),
       isSelected: dish.uuid === selectedDishUuid,

@@ -1,4 +1,5 @@
 import type { DishDetailResult, StudioData } from './load-studio';
+import { isArEnabled } from '../restaurant/ar-enabled';
 import { getMoveAvailability } from './reorder';
 import { getAreaAlert, resolveOpenOptionUuid } from './studio-feedback';
 import type { StudioFeedback } from './studio-outcome';
@@ -35,7 +36,7 @@ export const buildStudioPage = (
     selectedCategory: categories[selectedIndex],
     categoryMove: getMoveAvailability(selectedIndex, categories.length),
     dishCards: selectedCategoryUuid
-      ? buildDishCards(data.dishes, selectedCategoryUuid, data.restaurant.currency, dish?.uuid)
+      ? buildDishCards(data.dishes, selectedCategoryUuid, data.restaurant.currency, dish?.uuid, isArEnabled(data.restaurant))
       : [],
     newDishHref: buildStudioPath({ categoryUuid: selectedCategoryUuid, isNewDish: true }),
     closeInspectorHref: buildStudioPath({ categoryUuid: selectedCategoryUuid }),

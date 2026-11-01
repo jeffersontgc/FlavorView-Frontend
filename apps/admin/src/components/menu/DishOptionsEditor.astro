@@ -32,7 +32,10 @@ const createFeedback = pickFeedback(feedback, 'optionCreate');
     <h3 id="dish-options-title" class="font-bold">Opciones del plato</h3>
     <span class={SOFT_TEXT_CLASSES}>{describeOptionsCount(options.length)}</span>
   </div>
-  <p class={SOFT_TEXT_CLASSES}>Tamaños, términos, acompañamientos… Agrúpalas y di cuántas puede elegir el cliente.</p>
+  <ol class="space-y-1 rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-muted">
+    <li><span class="font-semibold text-foreground">1.</span> Crea un grupo, por ejemplo <span class="text-foreground">Término</span> o <span class="text-foreground">Acompañamiento</span>.</li>
+    <li><span class="font-semibold text-foreground">2.</span> Ábrelo y agrega sus opciones: <span class="text-foreground">Medio, Tres cuartos…</span></li>
+  </ol>
 
   {
     options.length > 0 && (
@@ -74,7 +77,8 @@ const createFeedback = pickFeedback(feedback, 'optionCreate');
         values={resolveFormValues(createFeedback, readOptionFormValues, EMPTY_OPTION_VALUES)}
         errors={getFormErrors(createFeedback)}
       />
-      <Button type="submit" class="w-full">Agregar grupo</Button>
+      <p class={SOFT_TEXT_CLASSES}>Después de crearlo podrás agregarle sus opciones.</p>
+      <Button type="submit" class="w-full">Crear grupo</Button>
     </form>
   </details>
 </section>

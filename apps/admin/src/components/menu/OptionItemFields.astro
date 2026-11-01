@@ -19,9 +19,9 @@ const nameErrorId = `${idPrefix}-name-error`;
 const priceErrorId = `${idPrefix}-price-error`;
 ---
 
-<!-- Compact row: the labels are for assistive tech, the column headers above say the same visually -->
-<div class="grid grid-cols-[1fr_7rem] items-start gap-2">
-  <div class="space-y-1">
+<!-- One line: name, extra price with its "+ C$" prefix, then the row's actions (slot) -->
+<div class="space-y-1">
+  <div class="flex flex-wrap items-center gap-2">
     <label for={`${idPrefix}-name`} class="sr-only">Nombre de la opción</label>
     <input
       id={`${idPrefix}-name`}
@@ -35,33 +35,40 @@ const priceErrorId = `${idPrefix}-price-error`;
       aria-invalid={errors.name ? 'true' : undefined}
       aria-describedby={errors.name ? nameErrorId : undefined}
       autofocus={focusField === 'name'}
-      class={CONTROL_CLASSES}
+      class:list={[CONTROL_CLASSES, 'min-w-0 flex-1 basis-40']}
     />
-    {errors.name && <p id={nameErrorId} role="alert" class="text-[13px] text-danger">{errors.name}</p>}
+    <div class="relative w-32 shrink-0">
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[13px] font-semibold text-muted"
+      >
+        + {currencySymbol}
+      </span>
+      <label for={`${idPrefix}-price`} class="sr-only">Precio extra en {currencySymbol} (0 si no cuesta más)</label>
+      <input
+        id={`${idPrefix}-price`}
+        form={formId}
+        name="additionalPrice"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        step="0.01"
+        value={values.additionalPrice}
+        placeholder="0"
+        aria-invalid={errors.additionalPrice ? 'true' : undefined}
+        aria-describedby={errors.additionalPrice ? priceErrorId : undefined}
+        autofocus={focusField === 'additionalPrice'}
+        class:list={[CONTROL_CLASSES, 'pl-12 text-right tabular-nums']}
+      />
+    </div>
+    <slot />
   </div>
-  <div class="space-y-1">
-    <label for={`${idPrefix}-price`} class="sr-only">Precio adicional en {currencySymbol}</label>
-    <input
-      id={`${idPrefix}-price`}
-      form={formId}
-      name="additionalPrice"
-      type="number"
-      inputmode="decimal"
-      min="0"
-      step="0.01"
-      value={values.additionalPrice}
-      placeholder="0.00"
-      aria-invalid={errors.additionalPrice ? 'true' : undefined}
-      aria-describedby={errors.additionalPrice ? priceErrorId : undefined}
-      autofocus={focusField === 'additionalPrice'}
-      class:list={[CONTROL_CLASSES, 'text-right tabular-nums']}
-    />
-    {
-      errors.additionalPrice && (
-        <p id={priceErrorId} role="alert" class="text-[13px] text-danger">
-          {errors.additionalPrice}
-        </p>
-      )
-    }
-  </div>
+  {errors.name && <p id={nameErrorId} role="alert" class="text-[13px] text-danger">{errors.name}</p>}
+  {
+    errors.additionalPrice && (
+      <p id={priceErrorId} role="alert" class="text-[13px] text-danger">
+        {errors.additionalPrice}
+      </p>
+    )
+  }
 </div>

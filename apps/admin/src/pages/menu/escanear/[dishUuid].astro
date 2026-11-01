@@ -3,6 +3,7 @@ import { validate as isUuid } from 'uuid';
 import ScanFlow from '../../../components/scan/ScanFlow.astro';
 import ScanNoticeScreen from '../../../components/scan/ScanNoticeScreen.astro';
 import Layout from '../../../layouts/Layout.astro';
+import { isArEnabled } from '../../../lib/restaurant/ar-enabled';
 import { STUDIO_PATH, buildStudioPath } from '../../../lib/menu/studio-url';
 import { SCAN_COPY } from '../../../lib/scans/capture/scan-copy';
 import { loadDishScanContext } from '../../../lib/scans/load-scan-page';
@@ -19,6 +20,8 @@ if (result.kind === 'not-found') Astro.response.status = NOT_FOUND_STATUS;
 
 const context = result.kind === 'found' ? result.context : undefined;
 const backHref = context ? buildStudioPath({ categoryUuid: context.dish.category?.uuid, dishUuid }) : STUDIO_PATH;
+// Without 3D there is nothing to scan: the owner goes back to the dish (the quota carries the restaurant's flag)
+if (context && !isArEnabled({ arDishesActive: context.quota.active })) return Astro.redirect(backHref);
 const plan = context ? buildScanFlowPlan(context, backHref) : undefined;
 const scanUrl = new URL(buildScanPagePath(dishUuid), Astro.url.origin).href;
 const pageTitle = context ? `${SCAN_COPY.card.action} · ${context.dish.name}` : SCAN_COPY.card.action;

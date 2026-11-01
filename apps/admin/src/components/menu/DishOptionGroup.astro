@@ -64,23 +64,18 @@ const newItemFormId = `${idPrefix}-new-item`;
   </summary>
 
   <div class="space-y-4 border-t border-border p-3">
-    <form method="POST" action={optionActions.update} novalidate class="space-y-3">
-      <input type="hidden" name="uuid" value={option.uuid} />
-      {updateFeedback?.alertMessage && <Alert>{updateFeedback.alertMessage}</Alert>}
-      <OptionRulesFields
-        idPrefix={idPrefix}
-        values={resolveFormValues(updateFeedback, readOptionFormValues, toOptionFormValues(option))}
-        errors={getFormErrors(updateFeedback)}
-      />
-      <Button type="submit" variant="secondary" class="w-full">Guardar grupo</Button>
-    </form>
-
     <section aria-labelledby={`${idPrefix}-items-title`} class="space-y-2">
-      <div class="grid grid-cols-[1fr_7rem] gap-2 px-2">
-        <h4 id={`${idPrefix}-items-title`} class={SECTION_TITLE_CLASSES}>Opciones</h4>
-        <span aria-hidden="true" class:list={[SECTION_TITLE_CLASSES, 'text-right']}>Extra {currencySymbol}</span>
+      <div class="px-1">
+        <h4 id={`${idPrefix}-items-title`} class={SECTION_TITLE_CLASSES}>Opciones para elegir</h4>
+        <p class={SOFT_TEXT_CLASSES}>Lo que el cliente puede escoger en "{option.name}". Precio extra en 0 si no cuesta más.</p>
       </div>
-      {items.length === 0 && <p class:list={[SOFT_TEXT_CLASSES, 'px-2']}>Aún no hay opciones en este grupo.</p>}
+      {
+        items.length === 0 && (
+          <p class="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-muted">
+            Este grupo todavía no tiene opciones. Escribe la primera abajo y toca "Agregar".
+          </p>
+        )
+      }
       {
         items.length > 0 && (
           <ul class="space-y-2">
@@ -98,44 +93,82 @@ const newItemFormId = `${idPrefix}-new-item`;
           </ul>
         )
       }
-      <div class="space-y-2 rounded-xl border border-dashed border-input-border p-2">
+      <div class="rounded-xl border border-dashed border-input-border bg-surface p-2">
         <form id={newItemFormId} method="POST" action={itemActions.create} novalidate>
           <input type="hidden" name="optionUuid" value={option.uuid} />
         </form>
-        {newItemFeedback?.alertMessage && <p role="alert" class="text-[13px] text-danger">{newItemFeedback.alertMessage}</p>}
+        <p class="mb-1.5 px-1 text-[12.5px] font-semibold text-muted">Nueva opción</p>
         <OptionItemFields
           idPrefix={newItemFormId}
           formId={newItemFormId}
           values={resolveFormValues(newItemFeedback, readOptionItemFormValues, EMPTY_OPTION_ITEM_VALUES)}
           errors={getFormErrors(newItemFeedback)}
           currencySymbol={currencySymbol}
-        />
-        <Button type="submit" variant="secondary" form={newItemFormId} class="w-full">
-          <Icon name="plus" size={18} />
-          Agregar opción
-        </Button>
+        >
+          <Button type="submit" form={newItemFormId} class="ml-auto">
+            <Icon name="plus" size={18} />
+            Agregar
+          </Button>
+        </OptionItemFields>
+        {
+          newItemFeedback?.alertMessage && (
+            <p role="alert" class="mt-1 text-[13px] text-danger">
+              {newItemFeedback.alertMessage}
+            </p>
+          )
+        }
       </div>
     </section>
 
-    <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
-      <MoveButtons
-        action={optionActions.move}
-        hiddenFields={{ uuid: option.uuid, dishUuid }}
-        itemName={`el grupo ${option.name}`}
-        canMoveUp={canMoveUp}
-        canMoveDown={canMoveDown}
-      />
-      <ConfirmDialog
-        id={`remove-${idPrefix}`}
-        triggerLabel="Eliminar grupo"
-        triggerVariant="secondary"
-        triggerClass="border-transparent! bg-transparent! text-danger hover:bg-danger-soft!"
-        title={`Eliminar ${option.name}`}
-        message={buildRemoveOptionMessage(option.name)}
-        confirmLabel="Eliminar grupo"
-        formAction={optionActions.remove}
-        hiddenFields={{ uuid: option.uuid }}
-      />
-    </div>
+    <!-- The group's own settings are secondary once it exists: folded under its options -->
+    <details open={Boolean(updateFeedback)} class="group/settings rounded-xl border border-border">
+      <summary
+        class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-[13.5px] font-semibold text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="pencil" size={16} />
+        Ajustes del grupo
+        <span class="ml-auto font-normal">{describeSelectionRule(option)}</span>
+        <Icon
+          name="chevron-right"
+          size={16}
+          class="shrink-0 transition-transform duration-150 group-open/settings:rotate-90 motion-reduce:transition-none"
+        />
+      </summary>
+      <div class="space-y-3 border-t border-border p-3">
+        <form method="POST" action={optionActions.update} novalidate class="space-y-3">
+          <input type="hidden" name="uuid" value={option.uuid} />
+          {updateFeedback?.alertMessage && <Alert>{updateFeedback.alertMessage}</Alert>}
+          <OptionRulesFields
+            idPrefix={idPrefix}
+            values={resolveFormValues(updateFeedback, readOptionFormValues, toOptionFormValues(option))}
+            errors={getFormErrors(updateFeedback)}
+          />
+          <Button type="submit" variant="secondary" class="w-full">Guardar ajustes</Button>
+        </form>
+        <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
+          <div class="flex items-center gap-1">
+            <span class={SOFT_TEXT_CLASSES}>Orden</span>
+            <MoveButtons
+              action={optionActions.move}
+              hiddenFields={{ uuid: option.uuid, dishUuid }}
+              itemName={`el grupo ${option.name}`}
+              canMoveUp={canMoveUp}
+              canMoveDown={canMoveDown}
+            />
+          </div>
+          <ConfirmDialog
+            id={`remove-${idPrefix}`}
+            triggerLabel="Eliminar grupo"
+            triggerVariant="secondary"
+            triggerClass="border-transparent! bg-transparent! text-danger hover:bg-danger-soft!"
+            title={`Eliminar ${option.name}`}
+            message={buildRemoveOptionMessage(option.name)}
+            confirmLabel="Eliminar grupo"
+            formAction={optionActions.remove}
+            hiddenFields={{ uuid: option.uuid }}
+          />
+        </div>
+      </div>
+    </details>
   </div>
 </details>

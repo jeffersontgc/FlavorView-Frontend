@@ -2,15 +2,17 @@
 import Card from '@flavorview/ui/Card.astro';
 import Icon from '@flavorview/ui/Icon.astro';
 import LinkButton from '@flavorview/ui/LinkButton.astro';
-import { buildModelPillLabel, MENU_PATH } from '../../lib/home/home-view';
+import { buildModelPillLabel, HERO_COPY, MENU_PATH } from '../../lib/home/home-view';
 import { HERO_CLASSES } from './home.styles';
 
 interface Props {
   modelsCount: number;
   menuUrl: string;
+  // Without 3D the tile talks about the menu and the QR only
+  isArEnabled: boolean;
 }
 
-const { modelsCount, menuUrl } = Astro.props;
+const { modelsCount, menuUrl, isArEnabled } = Astro.props;
 ---
 
 <Card class={HERO_CLASSES}>
@@ -18,19 +20,23 @@ const { modelsCount, menuUrl } = Astro.props;
     class="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary"
   >
     <Icon name="sparkles" size={14} />
-    {buildModelPillLabel(modelsCount)}
+    {isArEnabled ? buildModelPillLabel(modelsCount) : HERO_COPY.menu.pill}
   </p>
   <div>
     <h2 class="max-w-[18ch] text-[28px] leading-[1.1] font-extrabold tracking-tight text-foreground sm:text-[34px]">
       Tus mesas ven tu comida antes de pedirla.
     </h2>
     <p class="mt-2 max-w-[52ch] text-muted">
-      Sube un modelo 3D y tus clientes pondrán el plato sobre su mesa con realidad aumentada.
+      {
+        isArEnabled
+          ? 'Sube un modelo 3D y tus clientes pondrán el plato sobre su mesa con realidad aumentada.'
+          : HERO_COPY.menu.message
+      }
     </p>
     <div class="mt-4 flex flex-wrap gap-2.5">
       <LinkButton href={MENU_PATH}>
-        <Icon name="box" size={18} />
-        Agregar 3D a un plato
+        <Icon name={isArEnabled ? 'box' : 'utensils-crossed'} size={18} />
+        {isArEnabled ? 'Agregar 3D a un plato' : HERO_COPY.menu.action}
       </LinkButton>
       <LinkButton href={menuUrl} variant="secondary" target="_blank" rel="noopener noreferrer">
         <Icon name="external-link" size={18} />

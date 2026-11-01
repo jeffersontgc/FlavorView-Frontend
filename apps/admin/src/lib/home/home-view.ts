@@ -35,6 +35,14 @@ export const buildPublicMenuUrl = (webBaseUrl: string, slug: string): string =>
 // The address as people read it: without the protocol
 export const formatMenuUrlLabel = (menuUrl: string): string => menuUrl.replace(URL_PROTOCOL, '');
 
+export const HERO_COPY = {
+  menu: {
+    pill: 'Tu menú con QR',
+    message: 'Comparte tu carta con un QR y mantén tus platos, precios y fotos siempre al día.',
+    action: 'Editar mi menú',
+  },
+} as const;
+
 export const buildModelPillLabel = (modelsCount: number): string =>
   modelsCount === 0 ? 'Aún sin platos en 3D' : `${pluralize(modelsCount, 'plato', 'platos')} en 3D`;
 

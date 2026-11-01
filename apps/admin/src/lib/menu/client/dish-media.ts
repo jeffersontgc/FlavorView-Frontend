@@ -8,13 +8,14 @@ type ViewerState = 'model' | 'photo' | 'empty';
 
 type ViewerParts = {
   viewer: HTMLElement;
-  model: HTMLElement;
   photo: HTMLImageElement;
   empty: HTMLElement;
-  error: HTMLElement;
-  kindLabel: HTMLElement;
-  formatsLabel: HTMLElement;
-  formatsBadge: HTMLElement;
+  // 3D parts: absent when the restaurant has no 3D, so the library is never loaded
+  model?: HTMLElement;
+  error?: HTMLElement;
+  kindLabel?: HTMLElement;
+  formatsLabel?: HTMLElement;
+  formatsBadge?: HTMLElement;
 };
 
 const VIEWER_KIND_LABELS: Record<ViewerState, string> = { model: 'Vista 3D', photo: 'Foto', empty: 'Sin vista previa' };
@@ -52,15 +53,19 @@ const setOptionalAttribute = (element: Element, name: string, value: string | un
 };
 
 const findViewerParts = (viewer: HTMLElement): ViewerParts | undefined => {
-  const model = viewer.querySelector<HTMLElement>('[data-viewer-model]');
   const photo = viewer.querySelector<HTMLImageElement>('img[data-viewer-photo]');
   const empty = viewer.querySelector<HTMLElement>('[data-viewer-empty]');
-  const error = viewer.querySelector<HTMLElement>('[data-viewer-error]');
-  const kindLabel = viewer.querySelector<HTMLElement>('[data-viewer-kind]');
-  const formatsLabel = viewer.querySelector<HTMLElement>('[data-viewer-formats]');
-  const formatsBadge = viewer.querySelector<HTMLElement>('[data-viewer-formats-badge]');
-  if (!model || !photo || !empty || !error || !kindLabel || !formatsLabel || !formatsBadge) return undefined;
-  return { viewer, model, photo, empty, error, kindLabel, formatsLabel, formatsBadge };
+  if (!photo || !empty) return undefined;
+  return {
+    viewer,
+    photo,
+    empty,
+    model: viewer.querySelector<HTMLElement>('[data-viewer-model]') ?? undefined,
+    error: viewer.querySelector<HTMLElement>('[data-viewer-error]') ?? undefined,
+    kindLabel: viewer.querySelector<HTMLElement>('[data-viewer-kind]') ?? undefined,
+    formatsLabel: viewer.querySelector<HTMLElement>('[data-viewer-formats]') ?? undefined,
+    formatsBadge: viewer.querySelector<HTMLElement>('[data-viewer-formats-badge]') ?? undefined,
+  };
 };
 
 const getInput = (id: string | undefined): HTMLInputElement | null => {
@@ -75,7 +80,7 @@ const initViewer = (parts: ViewerParts): void => {
   const usdzInput = getInput(viewer.dataset.usdzInput);
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
 
-  const applyMotionPreference = () => model.toggleAttribute('auto-rotate', !reducedMotion.matches);
+  const applyMotionPreference = () => model?.toggleAttribute('auto-rotate', !reducedMotion.matches);
 
   const render = () => {
     const imageUrl = readUrl(imageInput);
@@ -85,25 +90,27 @@ const initViewer = (parts: ViewerParts): void => {
 
     if (glbUrl) {
       void loadModelViewer();
-      if (model.getAttribute('src') !== glbUrl) error.hidden = true;
-      setOptionalAttribute(model, 'src', glbUrl);
-      setOptionalAttribute(model, 'ios-src', usdzUrl);
-      setOptionalAttribute(model, 'poster', imageUrl);
+      if (model && error && model.getAttribute('src') !== glbUrl) error.hidden = true;
+      if (model) {
+        setOptionalAttribute(model, 'src', glbUrl);
+        setOptionalAttribute(model, 'ios-src', usdzUrl);
+        setOptionalAttribute(model, 'poster', imageUrl);
+      }
     }
     if (imageUrl && photo.getAttribute('src') !== imageUrl) photo.src = imageUrl;
-    model.hidden = state !== 'model';
+    if (model) model.hidden = state !== 'model';
     photo.hidden = state !== 'photo';
     empty.hidden = state !== 'empty';
-    if (state !== 'model') error.hidden = true;
+    if (error && state !== 'model') error.hidden = true;
     viewer.dataset.state = state;
-    kindLabel.textContent = VIEWER_KIND_LABELS[state];
-    formatsLabel.textContent = [glbUrl && '.glb', usdzUrl && '.usdz'].filter(Boolean).join(' · ');
-    formatsBadge.hidden = !glbUrl;
+    if (kindLabel) kindLabel.textContent = VIEWER_KIND_LABELS[state];
+    if (formatsLabel) formatsLabel.textContent = [glbUrl && '.glb', usdzUrl && '.usdz'].filter(Boolean).join(' · ');
+    if (formatsBadge) formatsBadge.hidden = !glbUrl;
   };
 
   // A model that cannot be read (bad link, blocked by its server) says so instead of spinning forever
-  model.addEventListener('error', () => {
-    error.hidden = false;
+  model?.addEventListener('error', () => {
+    if (error) error.hidden = false;
   });
   // A photo link that does not load falls back to the invitation to add one
   photo.addEventListener('error', () => {

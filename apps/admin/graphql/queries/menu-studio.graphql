@@ -4,6 +4,7 @@ query MenuRestaurant {
     currency
     supportedCurrencies
     exchangeRate
+    arDishesActive
   }
 }
 

@@ -40,6 +40,7 @@ const RESTAURANT: HomeRestaurant = {
   exchangeRate: 36.62,
   currency: 'NIO',
   supportedCurrencies: ['NIO', 'USD'],
+  arDishesActive: true,
 };
 
 const notice = (overrides: Partial<HomeScanNotice>): HomeScanNotice => ({

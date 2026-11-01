@@ -39,9 +39,11 @@ interface Props {
   categoryOptions: { value: string; label: string }[];
   // Edit only: the dish being saved
   dishUuid?: string;
+  // Without 3D the model fields are not rendered nor sent: the API keeps any model the dish already has
+  isArEnabled: boolean;
 }
 
-const { action, submitLabel, values, errors, alertMessage, currency, categoryOptions, dishUuid } = Astro.props;
+const { action, submitLabel, values, errors, alertMessage, currency, categoryOptions, dishUuid, isArEnabled } = Astro.props;
 const ids = DISH_FIELD_IDS;
 const focusField = getFirstErrorField(DISH_FIELD_ORDER, errors);
 const mainSymbol = getCurrencySymbol(currency.currency);
@@ -49,7 +51,7 @@ const secondaryCurrency = getSecondaryCurrency(currency);
 const hasImagePreview = isHttpsUrl(values.imageUrl);
 const availabilityHelpId = `${ids.isAvailable}-help`;
 // Emptying the model of a dish that has one frees its 3D slot: the owner confirms it first
-const hasSavedModel = Boolean(dishUuid && (values.originalModelGlbUrl || values.originalModelUsdzUrl));
+const hasSavedModel = Boolean(isArEnabled && dishUuid && (values.originalModelGlbUrl || values.originalModelUsdzUrl));
 ---
 
 <form
@@ -64,8 +66,12 @@ const hasSavedModel = Boolean(dishUuid && (values.originalModelGlbUrl || values.
   {
     dishUuid && (
       <>
-        <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelGlbUrl} value={values.originalModelGlbUrl} />
-        <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelUsdzUrl} value={values.originalModelUsdzUrl} />
+        {isArEnabled && (
+          <>
+            <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelGlbUrl} value={values.originalModelGlbUrl} />
+            <input type="hidden" name={DISH_HIDDEN_FIELDS.originalModelUsdzUrl} value={values.originalModelUsdzUrl} />
+          </>
+        )}
         <input type="hidden" name={DISH_HIDDEN_FIELDS.expectedUpdatedAt} value={values.expectedUpdatedAt} />
       </>
     )
@@ -165,53 +171,57 @@ const hasSavedModel = Boolean(dishUuid && (values.originalModelGlbUrl || values.
     </div>
   </FormField>
 
-  <fieldset class="space-y-3 rounded-xl border border-border p-3">
-    <legend class="px-1 text-sm font-bold">Modelo 3D</legend>
-    <p class:list={[SOFT_TEXT_CLASSES, 'flex items-start gap-1.5 -mt-1']}>
-      <Icon name="box" size={16} class="mt-0.5 shrink-0 text-primary" />
-      Así tus clientes lo ven en su mesa con AR.
-    </p>
-    <FormField id={ids.modelGlbUrl} label="Archivo .glb" helpText="Android y navegador" error={errors.modelGlbUrl}>
-      <Input
-        id={ids.modelGlbUrl}
-        name="modelGlbUrl"
-        type="url"
-        value={values.modelGlbUrl}
-        maxlength={MENU_LIMITS.URL_MAX}
-        placeholder="https://…/plato.glb"
-        autocomplete="off"
-        autofocus={focusField === 'modelGlbUrl'}
-      />
-    </FormField>
-    <FormField id={ids.modelUsdzUrl} label="Archivo .usdz" helpText="iPhone y iPad" error={errors.modelUsdzUrl}>
-      <Input
-        id={ids.modelUsdzUrl}
-        name="modelUsdzUrl"
-        type="url"
-        value={values.modelUsdzUrl}
-        maxlength={MENU_LIMITS.URL_MAX}
-        placeholder="https://…/plato.usdz"
-        autocomplete="off"
-        autofocus={focusField === 'modelUsdzUrl'}
-      />
-    </FormField>
-    {
-      hasSavedModel && (
-        <noscript>
-          <label for={ids.confirmModelRemoval} class="flex min-h-11 items-center gap-3 text-sm text-foreground">
-            <input
-              id={ids.confirmModelRemoval}
-              type="checkbox"
-              name={DISH_HIDDEN_FIELDS.confirmModelRemoval}
-              value={MODEL_REMOVAL_CONFIRMED_VALUE}
-              class="size-5"
-            />
-            Si vacío los dos archivos, entiendo que se quitará el modelo 3D y se liberará su cupo
-          </label>
-        </noscript>
-      )
-    }
-  </fieldset>
+  {
+    isArEnabled && (
+    <fieldset class="space-y-3 rounded-xl border border-border p-3">
+      <legend class="px-1 text-sm font-bold">Modelo 3D</legend>
+      <p class:list={[SOFT_TEXT_CLASSES, 'flex items-start gap-1.5 -mt-1']}>
+        <Icon name="box" size={16} class="mt-0.5 shrink-0 text-primary" />
+        Así tus clientes lo ven en su mesa con AR.
+      </p>
+      <FormField id={ids.modelGlbUrl} label="Archivo .glb" helpText="Android y navegador" error={errors.modelGlbUrl}>
+        <Input
+          id={ids.modelGlbUrl}
+          name="modelGlbUrl"
+          type="url"
+          value={values.modelGlbUrl}
+          maxlength={MENU_LIMITS.URL_MAX}
+          placeholder="https://…/plato.glb"
+          autocomplete="off"
+          autofocus={focusField === 'modelGlbUrl'}
+        />
+      </FormField>
+      <FormField id={ids.modelUsdzUrl} label="Archivo .usdz" helpText="iPhone y iPad" error={errors.modelUsdzUrl}>
+        <Input
+          id={ids.modelUsdzUrl}
+          name="modelUsdzUrl"
+          type="url"
+          value={values.modelUsdzUrl}
+          maxlength={MENU_LIMITS.URL_MAX}
+          placeholder="https://…/plato.usdz"
+          autocomplete="off"
+          autofocus={focusField === 'modelUsdzUrl'}
+        />
+      </FormField>
+      {
+        hasSavedModel && (
+          <noscript>
+            <label for={ids.confirmModelRemoval} class="flex min-h-11 items-center gap-3 text-sm text-foreground">
+              <input
+                id={ids.confirmModelRemoval}
+                type="checkbox"
+                name={DISH_HIDDEN_FIELDS.confirmModelRemoval}
+                value={MODEL_REMOVAL_CONFIRMED_VALUE}
+                class="size-5"
+              />
+              Si vacío los dos archivos, entiendo que se quitará el modelo 3D y se liberará su cupo
+            </label>
+          </noscript>
+        )
+      }
+    </fieldset>
+    )
+  }
 
   <div class={SWITCH_ROW_CLASSES}>
     <div>

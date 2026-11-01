@@ -20,6 +20,7 @@ import {
 } from '../lib/home/home-view';
 import { loadHome } from '../lib/home/load-home';
 import { NEW_DISH_PATH } from '../lib/navigation';
+import { isArEnabled } from '../lib/restaurant/ar-enabled';
 import { getStageLabel } from '../lib/scans/scan-entry';
 import { buildScanPagePath } from '../lib/scans/scan-paths';
 
@@ -27,9 +28,10 @@ const { user } = Astro.locals;
 const { summary, errorMessage } = await loadHome(Astro.cookies);
 const stats = summary?.myMenuStats;
 const restaurant = summary?.myRestaurant;
+const hasAr = restaurant ? isArEnabled(restaurant) : false;
 const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
 const isMenuEmpty = stats?.dishesCount === 0;
-const scanNotices = summary ? buildScanNoticeItems(summary.myDishScanNotices, buildScanPagePath, getStageLabel) : [];
+const scanNotices = summary && hasAr ? buildScanNoticeItems(summary.myDishScanNotices, buildScanPagePath, getStageLabel) : [];
 ---
 
 <AdminLayout title="Inicio">
@@ -49,7 +51,7 @@ const scanNotices = summary ? buildScanNoticeItems(summary.myDishScanNotices, bu
   {
     stats && restaurant && !isMenuEmpty && (
       <div class="grid auto-rows-[minmax(120px,auto)] gap-3.5 rail:grid-cols-12">
-        <HeroTile modelsCount={stats.dishesWithModelCount} menuUrl={menuUrl} />
+        <HeroTile modelsCount={stats.dishesWithModelCount} menuUrl={menuUrl} isArEnabled={hasAr} />
         <QrTile menuUrl={menuUrl} slug={restaurant.slug} brandColor={restaurant.brandColor} logoUrl={restaurant.logoUrl} />
         {buildStatTiles(stats, restaurant).map((tile) => (
           <StatTile {...tile} />

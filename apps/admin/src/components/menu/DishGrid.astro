@@ -2,7 +2,7 @@
 import EmptyState from '@flavorview/ui/EmptyState.astro';
 import Icon from '@flavorview/ui/Icon.astro';
 import LinkButton from '@flavorview/ui/LinkButton.astro';
-import { STUDIO_MESSAGES, type DishCardView } from '../../lib/menu/studio-view';
+import { buildEmptyCategoryMessage, STUDIO_MESSAGES, type DishCardView } from '../../lib/menu/studio-view';
 import DishCard from './DishCard.astro';
 
 interface Props {
@@ -10,14 +10,15 @@ interface Props {
   dishes: DishCardView[];
   newDishHref: string;
   isNewDishOpen: boolean;
+  isArEnabled: boolean;
 }
 
-const { categoryName, dishes, newDishHref, isNewDishOpen } = Astro.props;
+const { categoryName, dishes, newDishHref, isNewDishOpen, isArEnabled } = Astro.props;
 ---
 
 {
   dishes.length === 0 ? (
-    <EmptyState title={STUDIO_MESSAGES.EMPTY_CATEGORY_TITLE} message={STUDIO_MESSAGES.EMPTY_CATEGORY_MESSAGE}>
+    <EmptyState title={STUDIO_MESSAGES.EMPTY_CATEGORY_TITLE} message={buildEmptyCategoryMessage(isArEnabled)}>
       <LinkButton href={newDishHref} data-keep-scroll aria-current={isNewDishOpen ? 'true' : undefined}>
         <Icon name="plus" size={18} />
         {STUDIO_MESSAGES.EMPTY_CATEGORY_ACTION}

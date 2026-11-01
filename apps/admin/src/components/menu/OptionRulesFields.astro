@@ -34,7 +34,7 @@ const requiredHelpId = `${idPrefix}-required-help`;
     />
   </FormField>
   <div class={SWITCH_ROW_CLASSES}>
-    <p id={requiredHelpId} class={SOFT_TEXT_CLASSES}>El cliente debe elegir antes de pedir</p>
+    <p id={requiredHelpId} class={SOFT_TEXT_CLASSES}>El cliente tiene que escoger al menos una</p>
     <Switch
       id={`${idPrefix}-isRequired`}
       name="isRequired"
@@ -48,7 +48,7 @@ const requiredHelpId = `${idPrefix}-required-help`;
   </div>
   <div class="grid grid-cols-2 gap-2.5">
     <div class="group-has-[[data-required-switch]:not(:checked)]/rules:hidden">
-      <FormField id={`${idPrefix}-min`} label="Mínimo" helpText="Cuántas debe elegir" error={errors.minSelections}>
+      <FormField id={`${idPrefix}-min`} label="Mínimo a escoger" helpText="Por ejemplo 1" error={errors.minSelections}>
         <Input
           id={`${idPrefix}-min`}
           name="minSelections"
@@ -63,7 +63,7 @@ const requiredHelpId = `${idPrefix}-required-help`;
         />
       </FormField>
     </div>
-    <FormField id={`${idPrefix}-max`} label="Máximo" helpText="Cuántas puede elegir" error={errors.maxSelections}>
+    <FormField id={`${idPrefix}-max`} label="Máximo a escoger" helpText="1 = solo una" error={errors.maxSelections}>
       <Input
         id={`${idPrefix}-max`}
         name="maxSelections"
