@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { isAllowedModelUrl } from './model-url';
+import { isAllowedModelUrl, isAllowedPhotoUrl } from './model-url';
 
 // Same limits as the API (web-be/src/utils/constants.ts: COLUMN_LENGTH, MONEY_MAX, DISH_LIMITS)
 export const MENU_LIMITS = {
@@ -11,6 +11,7 @@ export const MENU_LIMITS = {
   SELECTIONS_MAX: 50,
   OPTIONS_PER_DISH: 20,
   ITEMS_PER_OPTION: 50,
+  PHOTOS_PER_DISH: 5,
 } as const;
 
 export const MENU_SCHEMA_MESSAGES = {
@@ -34,6 +35,9 @@ export const MENU_SCHEMA_MESSAGES = {
   MIN_ABOVE_MAX: 'El mínimo no puede ser mayor que el máximo',
   REQUIRED_WITHOUT_MIN: 'Una opción obligatoria pide al menos 1 selección',
   MIN_WITHOUT_REQUIRED: 'Para pedir un mínimo, marca la opción como obligatoria',
+  PHOTOS_TOO_MANY: `Máximo ${MENU_LIMITS.PHOTOS_PER_DISH} fotos`,
+  PHOTO_DUPLICATE: 'Esta foto ya está en la lista',
+  MAIN_PHOTO_MISSING: 'La foto principal debe ser una de las fotos del plato',
 } as const;
 
 const MESSAGES = MENU_SCHEMA_MESSAGES;
@@ -82,3 +86,21 @@ export const moneySchema = () =>
     .min(0, { error: MESSAGES.PRICE_NEGATIVE })
     .max(MENU_LIMITS.MONEY_MAX, { error: MESSAGES.PRICE_TOO_HIGH })
     .refine((amount) => MONEY_PATTERN.test(String(amount)), { error: MESSAGES.PRICE_DECIMALS });
+
+// A dish photo: https, or a file of our own storage (http on localhost in development), like the API
+export const photoUrl = (filesBaseUrl?: string) =>
+  z
+    .url({ protocol: /^https?$/, error: MESSAGES.URL_INVALID })
+    .max(MENU_LIMITS.URL_MAX, { error: MESSAGES.URL_TOO_LONG })
+    .refine((value) => isAllowedPhotoUrl(value, filesBaseUrl), { error: MESSAGES.URL_INVALID });
+
+// The gallery in order: at most PHOTOS_PER_DISH, a repeated photo is marked on its second appearance
+export const photoUrlList = (filesBaseUrl?: string) =>
+  z
+    .array(photoUrl(filesBaseUrl))
+    .max(MENU_LIMITS.PHOTOS_PER_DISH, { error: MESSAGES.PHOTOS_TOO_MANY })
+    .superRefine((urls, context) => {
+      urls.forEach((url, index) => {
+        if (urls.indexOf(url) !== index) context.addIssue({ code: 'custom', path: [index], message: MESSAGES.PHOTO_DUPLICATE });
+      });
+    });

@@ -2,6 +2,7 @@ import { ActionError } from 'astro:actions';
 import { ApiError } from '@flavorview/utils/api-error';
 import { createApiErrorMapper, type ApiErrorMapper } from '@flavorview/utils/form-errors';
 import { MENU_SCHEMA_MESSAGES } from '@flavorview/utils/schemas/menu-fields';
+import { DISH_PHOTOS_FIELD } from './dish-photos-form';
 
 export const MENU_ERROR_MESSAGES = {
   CATEGORY_NOT_FOUND: 'Esta categoría ya no existe. Recarga la página.',
@@ -24,6 +25,10 @@ const API_MESSAGES = {
   CATEGORY_NOT_FOUND: 'Category not found',
   DISH_SLUG_TAKEN: 'Slug already in use by another dish of this category',
   DISH_CHANGED: 'The dish changed since it was read',
+  PHOTO_URL_NOT_ALLOWED: 'Photo URLs must use https or point to the FlavorView file storage',
+  TOO_MANY_PHOTOS: 'A dish has at most 5 photos',
+  DUPLICATE_PHOTOS: 'A photo appears more than once',
+  MAIN_PHOTO_NOT_IN_PHOTOS: 'The main photo (imageUrl) must be one of imageUrls',
   MIN_ABOVE_MAX: 'minSelections cannot be greater than maxSelections',
   REQUIRED_WITHOUT_MIN: 'A required option needs minSelections of at least 1',
   MIN_WITHOUT_REQUIRED: 'An option with minSelections above 0 must be required',
@@ -39,6 +44,10 @@ export const dishErrors = createApiErrorMapper({
   fieldErrors: {
     [API_MESSAGES.DISH_SLUG_TAKEN]: { field: 'slug', message: MENU_ERROR_MESSAGES.DISH_SLUG_TAKEN },
     [API_MESSAGES.CATEGORY_NOT_FOUND]: { field: 'categoryUuid', message: MENU_ERROR_MESSAGES.CATEGORY_GONE },
+    [API_MESSAGES.PHOTO_URL_NOT_ALLOWED]: { field: DISH_PHOTOS_FIELD, message: MENU_SCHEMA_MESSAGES.URL_INVALID },
+    [API_MESSAGES.TOO_MANY_PHOTOS]: { field: DISH_PHOTOS_FIELD, message: MENU_SCHEMA_MESSAGES.PHOTOS_TOO_MANY },
+    [API_MESSAGES.DUPLICATE_PHOTOS]: { field: DISH_PHOTOS_FIELD, message: MENU_SCHEMA_MESSAGES.PHOTO_DUPLICATE },
+    [API_MESSAGES.MAIN_PHOTO_NOT_IN_PHOTOS]: { field: DISH_PHOTOS_FIELD, message: MENU_SCHEMA_MESSAGES.MAIN_PHOTO_MISSING },
   },
   alertMessages: { [API_MESSAGES.DISH_CHANGED]: MENU_ERROR_MESSAGES.DISH_CHANGED },
   notFoundMessage: MENU_ERROR_MESSAGES.DISH_NOT_FOUND,

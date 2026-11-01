@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPublicMenu } from './load-public-menu';
-import { buildMenu } from './test-data/public-menu';
+import { buildDish, buildMenu } from './test-data/public-menu';
 
 const API_URL = 'http://api.test/graphql';
 const CLIENT_ADDRESS = '203.0.113.7';
@@ -8,6 +8,12 @@ const CLIENT_ADDRESS = '203.0.113.7';
 vi.mock('astro:env/server', () => ({ FLAVORVIEW_API_URL: 'http://api.test/graphql', FLAVORVIEW_INTERNAL_SECRET: 'secret' }));
 
 const readClientAddress = (): string => CLIENT_ADDRESS;
+
+// A dish as an API without the gallery answers it (no imageUrls)
+const buildDishWithoutGallery = () => {
+  const { imageUrls: _imageUrls, ...dish } = buildDish();
+  return dish;
+};
 
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -72,5 +78,35 @@ describe('loadPublicMenu', () => {
   it('maps a rate limit or an unknown API code to error', async () => {
     fetchMock.mockResolvedValueOnce(graphqlError('TOO_MANY_REQUESTS', 429));
     await expect(loadPublicMenu('la-casona', readClientAddress)).resolves.toEqual({ kind: 'error' });
+  });
+
+  it('falls back to one photo per dish when the API does not know the gallery yet', async () => {
+    const photo = 'https://cdn.example.com/coca.jpg';
+    const legacyMenu = buildMenu();
+    const [section] = legacyMenu.categories;
+    const dishes = [
+      { ...buildDishWithoutGallery(), imageUrl: photo },
+      { ...buildDishWithoutGallery(), slug: 'sin-foto', imageUrl: null },
+    ];
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { errors: [{ message: 'Cannot query field "imageUrls" on type "PublicMenuDish".', extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } }] },
+          400,
+        ),
+      )
+      .mockResolvedValueOnce(jsonResponse({ data: { publicMenu: { ...legacyMenu, categories: [{ ...section, dishes }] } } }));
+
+    const result = await loadPublicMenu('la-casona', readClientAddress);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.kind === 'menu' && result.menu.categories[0]?.dishes.map((dish) => dish.imageUrls)).toEqual([[photo], []]);
+  });
+
+  it('does not retry on any other API error', async () => {
+    fetchMock.mockResolvedValueOnce(graphqlError('TOO_MANY_REQUESTS', 429));
+
+    await expect(loadPublicMenu('la-casona', readClientAddress)).resolves.toEqual({ kind: 'error' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

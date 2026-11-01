@@ -9,6 +9,7 @@ export const buildDish = (overrides: Partial<MenuDish> = {}): MenuDish => ({
   description: 'Corte de res a la parrilla.',
   price: 480,
   imageUrl: null,
+  imageUrls: [],
   modelGlbUrl: null,
   modelUsdzUrl: null,
   isAvailable: true,

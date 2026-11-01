@@ -11,7 +11,6 @@ import Switch from '@flavorview/ui/Switch.astro';
 import Textarea from '@flavorview/ui/Textarea.astro';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
 import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
-import { isHttpsUrl } from '@flavorview/utils/schemas/model-url';
 import {
   DISH_FIELD_IDS,
   DISH_FIELD_ORDER,
@@ -27,6 +26,7 @@ import {
   getSecondaryCurrency,
   type CurrencySettings,
 } from '../../lib/menu/money';
+import DishPhotosField from './DishPhotosField.astro';
 import { SOFT_TEXT_CLASSES, SWITCH_ROW_CLASSES } from './menu.styles';
 
 interface Props {
@@ -48,7 +48,6 @@ const ids = DISH_FIELD_IDS;
 const focusField = getFirstErrorField(DISH_FIELD_ORDER, errors);
 const mainSymbol = getCurrencySymbol(currency.currency);
 const secondaryCurrency = getSecondaryCurrency(currency);
-const hasImagePreview = isHttpsUrl(values.imageUrl);
 const availabilityHelpId = `${ids.isAvailable}-help`;
 // Emptying the model of a dish that has one frees its 3D slot: the owner confirms it first
 const hasSavedModel = Boolean(isArEnabled && dishUuid && (values.originalModelGlbUrl || values.originalModelUsdzUrl));
@@ -149,27 +148,7 @@ const hasSavedModel = Boolean(isArEnabled && dishUuid && (values.originalModelGl
     />
   </FormField>
 
-  <FormField id={ids.imageUrl} label="Foto (URL)" helpText="Enlace https a la foto del plato" error={errors.imageUrl}>
-    <div class="flex items-center gap-2">
-      <Input
-        id={ids.imageUrl}
-        name="imageUrl"
-        type="url"
-        value={values.imageUrl}
-        maxlength={MENU_LIMITS.URL_MAX}
-        placeholder="https://"
-        autocomplete="off"
-        autofocus={focusField === 'imageUrl'}
-      />
-      <span
-        data-image-preview={ids.imageUrl}
-        class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-2 text-subtle"
-      >
-        <img src={hasImagePreview ? values.imageUrl : undefined} alt="" hidden={!hasImagePreview} class="size-full object-cover" />
-        <span data-preview-placeholder hidden={hasImagePreview}><Icon name="image" size={18} /></span>
-      </span>
-    </div>
-  </FormField>
+  <DishPhotosField id={ids.photos} photos={values.photos} errors={errors} focusField={focusField} />
 
   {
     isArEnabled && (

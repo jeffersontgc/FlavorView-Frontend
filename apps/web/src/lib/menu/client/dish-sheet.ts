@@ -8,6 +8,7 @@ import {
   resolveCloseNavigation,
   resolvePopStateAction,
 } from './dish-sheet.helpers';
+import { startDishGallery } from './dish-gallery';
 import { startDishViewer } from './dish-viewer';
 import { prefersReducedMotion } from './motion';
 import { lockPageScroll } from './scroll-lock';
@@ -118,6 +119,7 @@ export const startDishSheet = (): void => {
     returnFocusTo = trigger ?? findDishLink(dishSlug);
     present();
     startDishViewer(content);
+    startDishGallery(content);
     return true;
   };
 
@@ -201,5 +203,6 @@ export const startDishSheet = (): void => {
     returnFocusTo = dishSlug ? findDishLink(dishSlug) : null;
     present(true);
     startDishViewer(content);
+    startDishGallery(content);
   }
 };

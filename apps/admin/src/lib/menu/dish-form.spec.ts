@@ -10,6 +10,7 @@ import {
   toDishUpdateArgs,
   type DishFormValues,
 } from './dish-form';
+import { DISH_PHOTO_FORM_NAMES } from './dish-photos-form';
 import type { DishDetail } from './load-studio';
 import { dishErrors, MENU_ERROR_MESSAGES } from './menu-errors';
 
@@ -26,6 +27,7 @@ const DISH: DishDetail = {
   description: null,
   price: 120,
   imageUrl: null,
+  imageUrls: [],
   modelGlbUrl: null,
   modelUsdzUrl: null,
   arSlotConsumed: false,
@@ -38,10 +40,16 @@ const DISH: DishDetail = {
 
 const formFrom = (values: DishFormValues, extra: Record<string, string> = {}): FormData => {
   const formData = new FormData();
-  Object.entries(values).forEach(([name, value]) => {
+  const { photos, ...fields } = values;
+  Object.entries(fields).forEach(([name, value]) => {
     if (typeof value === 'string') formData.append(name, value);
     else if (value) formData.append(name, 'true');
   });
+  photos.slots.forEach(({ key, url }) => {
+    formData.append(DISH_PHOTO_FORM_NAMES.key, key);
+    formData.append(DISH_PHOTO_FORM_NAMES.url, url);
+  });
+  formData.set(DISH_PHOTO_FORM_NAMES.main, photos.mainKey);
   Object.entries(extra).forEach(([name, value]) => formData.set(name, value));
   return formData;
 };

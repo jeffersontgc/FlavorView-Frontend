@@ -127,6 +127,9 @@ export const createOwnerApi = (email: string, password: string, tokenCacheFile?:
   const getDish = async (uuid: string): Promise<Dish> =>
     (await call<{ myDish: Dish }>('query D($uuid: String!) { myDish(uuid: $uuid) { uuid name modelGlbUrl modelUsdzUrl arSlotConsumed } }', { uuid })).myDish;
 
+  const getDishPhotos = async (uuid: string): Promise<{ imageUrl: string | null; imageUrls: string[] }> =>
+    (await call<{ myDish: { imageUrl: string | null; imageUrls: string[] } }>('query D($uuid: String!) { myDish(uuid: $uuid) { imageUrl imageUrls } }', { uuid })).myDish;
+
   const getSlug = async (): Promise<string> => (await call<{ myRestaurant: { slug: string } }>('query { myRestaurant { slug } }')).myRestaurant.slug;
 
   const getArQuota = async (): Promise<ArQuota> =>
@@ -198,6 +201,7 @@ export const createOwnerApi = (email: string, password: string, tokenCacheFile?:
     call,
     createCategory,
     createDish,
+    getDishPhotos,
     updateDish,
     listDishUuids,
     removeDish,

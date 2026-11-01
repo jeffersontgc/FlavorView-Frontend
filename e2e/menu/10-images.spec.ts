@@ -85,7 +85,7 @@ test.describe('menu images', () => {
 
     await openDishByTap(page, PHOTO_DISH);
     const sheetPhoto = getSheet(page).getByRole('img', { name: `${PHOTO_DISH} – ${menus.carta.name}` });
-    await expectResponsiveImage(sheetPhoto, SHEET_WIDTHS, '(min-width: 576px) 548px, calc(100vw - 28px)', { width: '724', height: '500' });
+    await expectResponsiveImage(sheetPhoto, SHEET_WIDTHS, '(min-width: 576px) 528px, calc(100vw - 48px)', { width: '724', height: '543' });
     await expect(sheetPhoto).toHaveAttribute('loading', 'lazy');
     await expect.poll(() => sheetPhoto.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page).toHaveURL(new RegExp(`plato=${PHOTO_DISH_SLUG}`));

@@ -54,6 +54,7 @@ query MenuDish($uuid: String!) {
     description
     price
     imageUrl
+    imageUrls
     modelGlbUrl
     modelUsdzUrl
     arSlotConsumed

@@ -2,6 +2,15 @@ import type { DishData } from '@flavorview/utils/schemas/dish.schema';
 import { readFormText } from '@flavorview/utils/form-errors';
 import type { DishDetail } from './load-studio';
 import { emptyToUndefined, parseNumberField, readSwitch } from './form-values';
+import {
+  buildDishPhotoSlots,
+  buildEmptyDishPhotoSlots,
+  DISH_PHOTOS_FIELD,
+  PHOTO_SLOT_FIELDS,
+  readDishPhotoSlots,
+  toDishPhotosCandidate,
+  type DishPhotoSlots,
+} from './dish-photos-form';
 import { toMoneyInputValue } from './money';
 
 export type DishFormValues = {
@@ -10,7 +19,7 @@ export type DishFormValues = {
   slug: string;
   description: string;
   price: string;
-  imageUrl: string;
+  photos: DishPhotoSlots;
   modelGlbUrl: string;
   modelUsdzUrl: string;
   isAvailable: boolean;
@@ -27,7 +36,8 @@ export const DISH_FIELD_ORDER = [
   'price',
   'categoryUuid',
   'description',
-  'imageUrl',
+  DISH_PHOTOS_FIELD,
+  ...PHOTO_SLOT_FIELDS,
   'modelGlbUrl',
   'modelUsdzUrl',
   'isAvailable',
@@ -41,7 +51,7 @@ export const DISH_FIELD_IDS = {
   convertedPrice: 'dish-price-converted',
   categoryUuid: 'dish-category',
   description: 'dish-description',
-  imageUrl: 'dish-image-url',
+  photos: 'dish-photos',
   modelGlbUrl: 'dish-model-glb',
   modelUsdzUrl: 'dish-model-usdz',
   isAvailable: 'dish-available',
@@ -67,7 +77,7 @@ export const buildEmptyDishValues = (categoryUuid: string): DishFormValues => ({
   slug: '',
   description: '',
   price: '',
-  imageUrl: '',
+  photos: buildEmptyDishPhotoSlots(),
   modelGlbUrl: '',
   modelUsdzUrl: '',
   isAvailable: true,
@@ -82,7 +92,7 @@ export const readDishFormValues = (formData: FormData): DishFormValues => ({
   slug: readFormText(formData, 'slug'),
   description: readFormText(formData, 'description'),
   price: readFormText(formData, 'price'),
-  imageUrl: readFormText(formData, 'imageUrl'),
+  photos: readDishPhotoSlots(formData),
   modelGlbUrl: readFormText(formData, 'modelGlbUrl'),
   modelUsdzUrl: readFormText(formData, 'modelUsdzUrl'),
   isAvailable: readSwitch(formData, 'isAvailable'),
@@ -97,7 +107,7 @@ export const toDishFormValues = (dish: DishDetail): DishFormValues => ({
   slug: dish.slug,
   description: dish.description ?? '',
   price: toMoneyInputValue(dish.price),
-  imageUrl: dish.imageUrl ?? '',
+  photos: buildDishPhotoSlots(dish.imageUrls, dish.imageUrl ?? null),
   modelGlbUrl: dish.modelGlbUrl ?? '',
   modelUsdzUrl: dish.modelUsdzUrl ?? '',
   isAvailable: dish.isAvailable,
@@ -106,17 +116,21 @@ export const toDishFormValues = (dish: DishDetail): DishFormValues => ({
   expectedUpdatedAt: String(dish.updatedAt),
 });
 
-export const buildDishCandidate = (values: DishFormValues) => ({
-  categoryUuid: values.categoryUuid,
-  name: values.name,
-  slug: emptyToUndefined(values.slug),
-  description: emptyToUndefined(values.description),
-  price: parseNumberField(values.price),
-  imageUrl: emptyToUndefined(values.imageUrl),
-  modelGlbUrl: emptyToUndefined(values.modelGlbUrl),
-  modelUsdzUrl: emptyToUndefined(values.modelUsdzUrl),
-  isAvailable: values.isAvailable,
-});
+export const buildDishCandidate = (values: DishFormValues) => {
+  const { imageUrl, imageUrls } = toDishPhotosCandidate(values.photos);
+  return {
+    categoryUuid: values.categoryUuid,
+    name: values.name,
+    slug: emptyToUndefined(values.slug),
+    description: emptyToUndefined(values.description),
+    price: parseNumberField(values.price),
+    imageUrl,
+    imageUrls,
+    modelGlbUrl: emptyToUndefined(values.modelGlbUrl),
+    modelUsdzUrl: emptyToUndefined(values.modelUsdzUrl),
+    isAvailable: values.isAvailable,
+  };
+};
 
 const trimToNull = (url: string | undefined): string | null => url?.trim() || null;
 
@@ -149,6 +163,7 @@ export const toDishUpdateArgs = (data: DishData, values: DishFormValues) => {
     ...rest,
     description: data.description ?? null,
     imageUrl: data.imageUrl ?? null,
+    imageUrls: data.imageUrls,
     ...pickChangedModelUrl('modelGlbUrl', modelGlbUrl, values.originalModelGlbUrl),
     ...pickChangedModelUrl('modelUsdzUrl', modelUsdzUrl, values.originalModelUsdzUrl),
     ...(values.expectedUpdatedAt ? { expectedUpdatedAt: values.expectedUpdatedAt } : {}),

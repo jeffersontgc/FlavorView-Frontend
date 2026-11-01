@@ -26,7 +26,7 @@ describe('dish form → schema', () => {
     const result = buildDishSchema(FILES_URL).safeParse(buildDishCandidate(values));
 
     expect(result.success).toBe(true);
-    expect(result.data).toEqual({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 120.5, isAvailable: true });
+    expect(result.data).toEqual({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 120.5, imageUrls: [], isAvailable: true });
   });
 
   it('reads an unchecked switch as not available', () => {
@@ -42,9 +42,10 @@ describe('dish form → schema', () => {
   it('clears emptied optional fields on update with null', () => {
     const values = { ...buildEmptyDishValues(CATEGORY_UUID), originalModelGlbUrl: 'https://cdn.example.com/a.glb' };
 
-    expect(toDishUpdateArgs({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 1, isAvailable: true }, values)).toMatchObject({
+    expect(toDishUpdateArgs({ categoryUuid: CATEGORY_UUID, name: 'Tacos', price: 1, imageUrls: [], isAvailable: true }, values)).toMatchObject({
       description: null,
       imageUrl: null,
+      imageUrls: [],
       modelGlbUrl: null,
     });
   });

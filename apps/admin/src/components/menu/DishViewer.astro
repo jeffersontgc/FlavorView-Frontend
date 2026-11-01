@@ -1,9 +1,10 @@
 ---
 import Badge from '@flavorview/ui/Badge.astro';
 import Icon from '@flavorview/ui/Icon.astro';
-import { isAllowedModelUrl, isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { isAllowedModelUrl, isAllowedPhotoUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
 import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
 import { DISH_FIELD_IDS, type DishFormValues } from '../../lib/menu/dish-form';
+import { getMainPhotoUrl } from '../../lib/menu/dish-photos-form';
 
 interface Props {
   // Values as shown in the form (saved, or typed in a rejected post): the preview matches them
@@ -17,7 +18,9 @@ const { values, dishName, isArEnabled } = Astro.props;
 // A rejected post can carry anything typed: only what the browser could load is previewed
 const hasModel =
   isArEnabled && isAllowedModelUrl(values.modelGlbUrl, FLAVORVIEW_FILES_URL) && MODEL_URL_PATTERNS.GLB.test(values.modelGlbUrl);
-const hasImage = isHttpsUrl(values.imageUrl);
+// The main photo of the gallery (the model's poster when there is a model)
+const mainPhotoUrl = getMainPhotoUrl(values.photos);
+const hasImage = isAllowedPhotoUrl(mainPhotoUrl, FLAVORVIEW_FILES_URL);
 const hasPhoto = !hasModel && hasImage;
 const kindLabel = hasModel ? 'Vista 3D' : hasPhoto ? 'Foto' : 'Sin vista previa';
 const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.usdz'].filter(Boolean).join(' · ');
@@ -26,7 +29,7 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
 <div
   data-dish-viewer
   data-state={hasModel ? 'model' : hasPhoto ? 'photo' : 'empty'}
-  data-image-input={DISH_FIELD_IDS.imageUrl}
+  data-photos={DISH_FIELD_IDS.photos}
   data-glb-input={isArEnabled ? DISH_FIELD_IDS.modelGlbUrl : undefined}
   data-usdz-input={isArEnabled ? DISH_FIELD_IDS.modelUsdzUrl : undefined}
   data-files-url={FLAVORVIEW_FILES_URL}
@@ -39,7 +42,7 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
         hidden={!hasModel}
         src={hasModel ? values.modelGlbUrl : undefined}
         ios-src={hasModel && values.modelUsdzUrl ? values.modelUsdzUrl : undefined}
-        poster={hasModel && hasImage ? values.imageUrl : undefined}
+        poster={hasModel && hasImage ? mainPhotoUrl : undefined}
         alt={`Modelo 3D de ${dishName}`}
         ar
         ar-modes="webxr scene-viewer quick-look"
@@ -63,7 +66,7 @@ const formatsLabel = [hasModel && '.glb', hasModel && values.modelUsdzUrl && '.u
   <img
     data-viewer-photo
     hidden={!hasPhoto}
-    src={hasPhoto ? values.imageUrl : undefined}
+    src={hasPhoto ? mainPhotoUrl : undefined}
     alt={`Foto de ${dishName}`}
     class="block size-full object-cover"
   />

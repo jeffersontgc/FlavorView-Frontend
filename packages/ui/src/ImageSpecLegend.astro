@@ -9,43 +9,66 @@ interface Props {
   // Forms without their own preview (root console) get one with the same crop as the menu
   showPreview?: boolean;
   previewUrl?: string;
+  // Several URL fields sharing one legend (dish photos): it is rendered once with part="legend" and each field gets
+  // part="check" (its live size check), described by that legend through sharedLegendId
+  part?: 'all' | 'legend' | 'check';
+  sharedLegendId?: string;
 }
 
-const { kind, inputId, showPreview = false, previewUrl = '' } = Astro.props;
-const legendId = `${inputId}-legend`;
+const { kind, inputId, showPreview = false, previewUrl = '', part = 'all', sharedLegendId } = Astro.props;
+const hasLegend = part !== 'check';
+const hasCheck = part !== 'legend';
+const legendId = sharedLegendId ?? `${inputId}-legend`;
 const hasPreview = previewUrl !== '';
 const isLogo = kind === 'logo';
+const isDishPhoto = kind === 'dishPhoto';
 ---
 
-<div data-image-spec={inputId} data-kind={kind} class="mt-2 space-y-2">
-  <div class="flex items-start gap-3">
-    {
-      isLogo ? (
-        <svg viewBox="0 0 40 40" aria-hidden="true" class="size-10 shrink-0">
-          <rect x="1" y="1" width="38" height="38" rx="10" class="fill-primary-soft stroke-border" stroke-width="1" />
-          <rect x="5" y="5" width="30" height="30" rx="4" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 80 36" aria-hidden="true" class="h-9 w-20 shrink-0">
-          <rect x="1" y="1" width="78" height="34" rx="3" class="fill-primary-soft stroke-border" stroke-width="1" />
-          <rect x="1" y="5" width="78" height="26" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
-        </svg>
-      )
-    }
-    <p id={legendId} data-image-legend class="text-[13px] leading-snug text-muted">{buildImageSpecLegend(kind)}</p>
-  </div>
+<div
+  data-image-spec={hasCheck ? inputId : undefined}
+  data-kind={kind}
+  data-legend-id={legendId}
+  class:list={[part === 'all' && 'mt-2 space-y-2']}
+>
+  {
+    hasLegend && (
+      <div class="flex items-start gap-3">
+        {isLogo ? (
+          <svg viewBox="0 0 40 40" aria-hidden="true" class="size-10 shrink-0">
+            <rect x="1" y="1" width="38" height="38" rx="10" class="fill-primary-soft stroke-border" stroke-width="1" />
+            <rect x="5" y="5" width="30" height="30" rx="4" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
+          </svg>
+        ) : isDishPhoto ? (
+          <svg viewBox="0 0 48 36" aria-hidden="true" class="h-9 w-12 shrink-0">
+            <rect x="1" y="1" width="46" height="34" rx="5" class="fill-primary-soft stroke-border" stroke-width="1" />
+            <ellipse cx="24" cy="19" rx="13" ry="9" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 80 36" aria-hidden="true" class="h-9 w-20 shrink-0">
+            <rect x="1" y="1" width="78" height="34" rx="3" class="fill-primary-soft stroke-border" stroke-width="1" />
+            <rect x="1" y="5" width="78" height="26" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
+          </svg>
+        )}
+        <p id={legendId} data-image-legend class="text-[13px] leading-snug text-muted">{buildImageSpecLegend(kind)}</p>
+      </div>
+    )
+  }
 
-  <p
-    role="status"
-    aria-live="polite"
-    data-image-check
-    hidden
-    class="flex items-start gap-1.5 text-[13px] font-semibold data-[level=ok]:text-success data-[level=warning]:text-warning"
-  >
-    <span data-image-check-ok hidden class="mt-px shrink-0"><Icon name="check-circle" size={16} /></span>
-    <span data-image-check-warning hidden class="mt-px shrink-0"><Icon name="alert-triangle" size={16} /></span>
-    <span data-image-check-message></span>
-  </p>
+  {
+    hasCheck && (
+      <p
+        role="status"
+        aria-live="polite"
+        data-image-check
+        hidden
+        class="flex items-start gap-1.5 text-[13px] font-semibold data-[level=ok]:text-success data-[level=warning]:text-warning"
+      >
+        <span data-image-check-ok hidden class="mt-px shrink-0"><Icon name="check-circle" size={16} /></span>
+        <span data-image-check-warning hidden class="mt-px shrink-0"><Icon name="alert-triangle" size={16} /></span>
+        <span data-image-check-message></span>
+      </p>
+    )
+  }
 
   {
     showPreview && (

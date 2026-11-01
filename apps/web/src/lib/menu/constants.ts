@@ -45,17 +45,20 @@ export const DISH_QUERY_PARAM = 'plato';
 // moves while they load (and the crop's aspect ratio); `widths`: the srcset candidates; `sizes`: the rendered width
 // (the page and the sheet are at most 576 px wide, the sheet photo has a 14 px margin on each side)
 export const MENU_IMAGE_PRESETS = {
-  thumbnail: { width: 92, height: 92, widths: [96, 192, 288], sizes: '92px' },
-  cover: { width: 860, height: 440, widths: [400, 640, 828, 1080, 1280], sizes: '(min-width: 576px) 576px, 100vw' },
+  thumbnail: { width: 92, height: 92, widths: [96, 192, 288], sizes: '92px', fit: 'cover' },
+  cover: { width: 860, height: 440, widths: [400, 640, 828, 1080, 1280], sizes: '(min-width: 576px) 576px, 100vw', fit: 'cover' },
   sheetPhoto: {
     width: 724,
-    height: 500,
+    height: 543,
     widths: [360, 540, 724, 1080],
-    sizes: '(min-width: 576px) 548px, calc(100vw - 28px)',
+    sizes: '(min-width: 576px) 528px, calc(100vw - 48px)',
+    // Never cropped: the variant keeps the photo's own shape (sharp "inside"), and the sheet chooses how to show it
+    // (dish-gallery.ts: a near-4:3 photo fills its card, a bottle or a square product shot is shown whole)
+    fit: 'contain',
   },
-  logo: { width: 68, height: 68, widths: [68, 136, 204], sizes: '68px' },
-  splashLogo: { width: 104, height: 104, widths: [104, 208, 312], sizes: '104px' },
-} as const satisfies Record<string, { width: number; height: number; widths: readonly number[]; sizes: string }>;
+  logo: { width: 68, height: 68, widths: [68, 136, 204], sizes: '68px', fit: 'cover' },
+  splashLogo: { width: 104, height: 104, widths: [104, 208, 312], sizes: '104px', fit: 'cover' },
+} as const satisfies Record<string, { width: number; height: number; widths: readonly number[]; sizes: string; fit: 'cover' | 'contain' }>;
 export type MenuImagePresetName = keyof typeof MENU_IMAGE_PRESETS;
 // Modern formats offered for every menu image, best first; the last one is the <img> itself
 export const MENU_IMAGE_FORMATS = ['avif', 'webp'] as const;

@@ -25,3 +25,7 @@ export const isFilesStorageUrl = (value: string, filesBaseUrl: string | undefine
 // A 3D model URL the API accepts: https, or a file of our storage. Same rule as the API (DishesService)
 export const isAllowedModelUrl = (value: string, filesBaseUrl: string | undefined): boolean =>
   isHttpsUrl(value) || isFilesStorageUrl(value, filesBaseUrl);
+
+// A dish photo URL the API accepts: same rule as the models (https, or a file of our storage)
+export const isAllowedPhotoUrl = (value: string, filesBaseUrl: string | undefined): boolean =>
+  isHttpsUrl(value) || isFilesStorageUrl(value, filesBaseUrl);

@@ -1,4 +1,5 @@
-import { isAllowedModelUrl, isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { isAllowedModelUrl, isAllowedPhotoUrl, isHttpsUrl, MODEL_URL_PATTERNS } from '@flavorview/utils/schemas/model-url';
+import { DISH_PHOTOS_CHANGED_EVENT, readMainPhotoUrl } from './dish-photos';
 
 // Typing a URL updates the preview once the owner pauses, not on every key
 const INPUT_SETTLE_MS = 400;
@@ -75,7 +76,7 @@ const getInput = (id: string | undefined): HTMLInputElement | null => {
 
 const initViewer = (parts: ViewerParts): void => {
   const { viewer, model, photo, empty, error, kindLabel, formatsLabel, formatsBadge } = parts;
-  const imageInput = getInput(viewer.dataset.imageInput);
+  const gallery = viewer.dataset.photos ? document.getElementById(viewer.dataset.photos) : null;
   const glbInput = getInput(viewer.dataset.glbInput);
   const usdzInput = getInput(viewer.dataset.usdzInput);
   const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -83,7 +84,8 @@ const initViewer = (parts: ViewerParts): void => {
   const applyMotionPreference = () => model?.toggleAttribute('auto-rotate', !reducedMotion.matches);
 
   const render = () => {
-    const imageUrl = readUrl(imageInput);
+    const mainPhotoUrl = gallery ? readMainPhotoUrl(gallery) : '';
+    const imageUrl = isAllowedPhotoUrl(mainPhotoUrl, viewer.dataset.filesUrl) ? mainPhotoUrl : undefined;
     const glbUrl = readModelUrl(glbInput, MODEL_URL_PATTERNS.GLB, viewer.dataset.filesUrl);
     const usdzUrl = readModelUrl(usdzInput, MODEL_URL_PATTERNS.USDZ, viewer.dataset.filesUrl);
     const state: ViewerState = glbUrl ? 'model' : imageUrl ? 'photo' : 'empty';
@@ -120,7 +122,11 @@ const initViewer = (parts: ViewerParts): void => {
   });
 
   const renderLater = debounce(render);
-  [imageInput, glbInput, usdzInput].forEach((input) => {
+  // The gallery: typing a URL, choosing the main photo, reordering or removing a row
+  gallery?.addEventListener('input', renderLater);
+  gallery?.addEventListener('change', render);
+  gallery?.addEventListener(DISH_PHOTOS_CHANGED_EVENT, render);
+  [glbInput, usdzInput].forEach((input) => {
     input?.addEventListener('input', renderLater);
     input?.addEventListener('change', render);
   });
@@ -140,15 +146,23 @@ const initImagePreview = (preview: HTMLElement): void => {
     image.hidden = true;
     placeholder.hidden = false;
   };
-  const render = () => {
-    const url = readUrl(input);
-    if (!url) return showPlaceholder();
-    if (image.getAttribute('src') !== url) image.src = url;
+  const showImage = () => {
     image.hidden = false;
     placeholder.hidden = true;
   };
+  // A new link keeps the placeholder until the photo really loads: never the browser's broken-image glyph
+  const render = () => {
+    const url = readUrl(input);
+    if (!url) return showPlaceholder();
+    if (image.getAttribute('src') === url && image.complete && image.naturalWidth > 0) return showImage();
+    showPlaceholder();
+    image.src = url;
+  };
 
   image.addEventListener('error', showPlaceholder);
+  image.addEventListener('load', () => {
+    if (readUrl(input) === image.getAttribute('src')) showImage();
+  });
   input.addEventListener('input', debounce(render));
   input.addEventListener('change', render);
 };

@@ -25,7 +25,7 @@ const initImageSpecCheck = (root: HTMLElement): void => {
   if (!(input instanceof HTMLInputElement) || !kind || !status || !message || !okIcon || !warningIcon) return;
 
   // The legend describes the field to assistive tech too
-  const legendId = root.querySelector('[data-image-legend]')?.id;
+  const legendId = root.dataset.legendId ?? root.querySelector('[data-image-legend]')?.id;
   if (legendId) input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), legendId].filter(Boolean).join(' '));
 
   let latestUrl = '';

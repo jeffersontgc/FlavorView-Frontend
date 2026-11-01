@@ -1,4 +1,4 @@
-export type RestaurantImageKind = 'logo' | 'cover';
+export type RestaurantImageKind = 'logo' | 'cover' | 'dishPhoto';
 
 export type ImageSize = { width: number; height: number };
 
@@ -42,6 +42,18 @@ export const RESTAURANT_IMAGE_SPECS: Record<RestaurantImageKind, RestaurantImage
     maxSizeMb: 2,
     tip: 'el centro de la foto es lo que siempre se ve',
     wrongShapeMessage: 'La portada debería ser horizontal (16:9)',
+  },
+  // The dish sheet shows the photo floating at about 4:3; the list thumbnail crops its center
+  dishPhoto: {
+    title: 'Foto horizontal 4:3',
+    recommended: { width: 1600, height: 1200 },
+    minimum: { width: 800, height: 600 },
+    minAspectRatio: 4 / 3,
+    maxAspectRatio: 4 / 3,
+    formatsLabel: 'JPG/WebP',
+    maxSizeMb: 2,
+    tip: 'el plato centrado, con luz natural',
+    wrongShapeMessage: 'La foto debería ser horizontal (4:3)',
   },
 };
 

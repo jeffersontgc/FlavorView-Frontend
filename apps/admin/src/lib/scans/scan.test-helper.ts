@@ -30,6 +30,7 @@ export const buildScanContext = (overrides: Partial<DishScanContext> = {}, dishO
     description: null,
     price: 180,
     imageUrl: null,
+    imageUrls: [],
     modelGlbUrl: null,
     modelUsdzUrl: null,
     arSlotConsumed: false,

@@ -10,6 +10,9 @@ export type SeedDish = {
   price: number;
   hasPhoto: boolean;
   hasModel: boolean;
+  // Gallery files beyond the shared photo.jpg (gallery-1.jpg…): when set they are the dish's photos, in order
+  galleryPhotoCount?: number;
+  mainPhotoIndex?: number;
   isAvailable: boolean;
   options: SeedOption[];
 };
@@ -41,6 +44,11 @@ const dish = (name: string, slug: string, price: number, extra: Partial<SeedDish
 export const MODEL_DISH_SLUG = 'churrasco';
 export const SOLD_OUT_DISH_SLUG = 'quesillo';
 export const PHOTO_DISH_SLUG = 'pollo-asado';
+export const GALLERY_DISH_SLUG = 'indio-viejo';
+export const GALLERY_DISH_NAME = 'Indio viejo';
+export const GALLERY_PHOTO_COUNT = 3;
+// The owner chose the 2nd photo as main: the list and the sheet show it first
+export const GALLERY_MAIN_INDEX = 1;
 export const TEXT_ONLY_DISH_SLUG = 'tostones';
 export const EMPTY_CATEGORY_NAME = 'Temporada';
 
@@ -79,7 +87,7 @@ const CARTA: SeedRestaurant = {
           ],
         }),
         dish('Pollo asado', PHOTO_DISH_SLUG, 320),
-        dish('Indio viejo', 'indio-viejo', 260),
+        dish(GALLERY_DISH_NAME, GALLERY_DISH_SLUG, 260, { galleryPhotoCount: GALLERY_PHOTO_COUNT, mainPhotoIndex: GALLERY_MAIN_INDEX }),
         dish('Baho', 'baho', 300),
         dish('Sopa de queso', 'sopa-de-queso', 220),
       ],

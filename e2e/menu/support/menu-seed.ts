@@ -17,7 +17,10 @@ import { EXCHANGE_RATE, SEED_RESTAURANTS, type SeedCategory, type SeedDish, type
 export type SeededMenu = { key: SeedRestaurant['key']; name: string; slug: string; logoUrl: string | null; coverUrl: string | null };
 export type SeededMenus = Record<SeedRestaurant['key'], SeededMenu>;
 
-type MediaUrls = { photo: string; logo: string; cover: string; glb: string; usdz: string };
+type MediaUrls = { photo: string; logo: string; cover: string; glb: string; usdz: string; gallery: string[] };
+
+// Distinct files (so a spec can tell them apart by URL) for the dishes with a photo gallery
+const GALLERY_FILE_NAMES = ['gallery-1.jpg', 'gallery-2.jpg', 'gallery-3.jpg', 'gallery-4.jpg', 'gallery-5.jpg'];
 
 // Not a real USDZ: Quick Look is never opened in the suite, the URL only has to exist
 const FAKE_USDZ_BYTES = Buffer.from('e2e usdz placeholder');
@@ -28,16 +31,31 @@ const writeMediaFiles = (folder: string, heavyPhotoFile: string): MediaUrls => {
   mkdirSync(directory, { recursive: true });
   copyFileSync(DISH_PHOTO_FILE, join(directory, 'logo.jpg'));
   ['photo.jpg', 'cover.jpg'].forEach((name) => copyFileSync(heavyPhotoFile, join(directory, name)));
+  GALLERY_FILE_NAMES.forEach((name) => copyFileSync(DISH_PHOTO_FILE, join(directory, name)));
   copyFileSync(PLATE_MODEL_FILE, join(directory, 'plate.glb'));
   writeFileSync(join(directory, 'plate.usdz'), FAKE_USDZ_BYTES);
   const base = `${filesUrl}/${folder}`;
-  return { photo: `${base}/photo.jpg`, logo: `${base}/logo.jpg`, cover: `${base}/cover.jpg`, glb: `${base}/plate.glb`, usdz: `${base}/plate.usdz` };
+  return {
+    photo: `${base}/photo.jpg`,
+    logo: `${base}/logo.jpg`,
+    cover: `${base}/cover.jpg`,
+    glb: `${base}/plate.glb`,
+    usdz: `${base}/plate.usdz`,
+    gallery: GALLERY_FILE_NAMES.map((name) => `${base}/${name}`),
+  };
+};
+
+// The dish photos in the owner's order and the main one, as the API stores them (image_url is one of image_urls)
+const buildDishPhotos = (dish: SeedDish, media: MediaUrls): { imageUrl: string | null; imageUrls: string[] } => {
+  const imageUrls = dish.galleryPhotoCount ? media.gallery.slice(0, dish.galleryPhotoCount) : dish.hasPhoto ? [media.photo] : [];
+  return { imageUrl: imageUrls[dish.mainPhotoIndex ?? 0] ?? null, imageUrls };
 };
 
 const insertDish = async (client: pg.PoolClient, categoryId: number, dish: SeedDish, sortOrder: number, media: MediaUrls): Promise<void> => {
+  const photos = buildDishPhotos(dish, media);
   const { rows } = await client.query<{ id: number }>(
-    `INSERT INTO dishes (uuid, category_id, name, slug, description, price, image_url, model_glb_url, model_usdz_url, is_available, sort_order)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    `INSERT INTO dishes (uuid, category_id, name, slug, description, price, image_url, image_urls, model_glb_url, model_usdz_url, is_available, sort_order)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::text[], $9, $10, $11, $12) RETURNING id`,
     [
       uuidv4(),
       categoryId,
@@ -45,7 +63,8 @@ const insertDish = async (client: pg.PoolClient, categoryId: number, dish: SeedD
       dish.slug,
       dish.description,
       dish.price,
-      dish.hasPhoto ? media.photo : null,
+      photos.imageUrl,
+      photos.imageUrls,
       dish.hasModel ? media.glb : null,
       dish.hasModel ? media.usdz : null,
       dish.isAvailable,

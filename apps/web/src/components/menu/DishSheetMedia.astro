@@ -1,12 +1,14 @@
 ---
 import Icon from '@flavorview/ui/Icon.astro';
+import type { HTMLAttributes } from 'astro/types';
+import { buildDishGallerySlides, buildSlideLabel } from '../../lib/menu/dish-gallery';
 import { hasViewerModel, type MenuDish } from '../../lib/menu/menu-view';
 import { buildDishImageAlt } from '../../lib/menu/seo/menu-page-seo';
 import MenuPicture from './MenuPicture.astro';
 import SheetCloseLink from './SheetCloseLink.astro';
 
 interface Props {
-  dish: Pick<MenuDish, 'name' | 'imageUrl' | 'modelGlbUrl' | 'modelUsdzUrl'>;
+  dish: Pick<MenuDish, 'name' | 'imageUrl' | 'imageUrls' | 'modelGlbUrl' | 'modelUsdzUrl'>;
   // Named in the photo's alt text: "<dish> – <restaurant>"
   menuName: string;
   closeHref: string;
@@ -14,76 +16,189 @@ interface Props {
 
 const { dish, menuName, closeHref } = Astro.props;
 const hasModel = hasViewerModel(dish);
+const slides = buildDishGallerySlides(dish, hasModel);
+const isSlider = slides.length > 1;
+const ARROW_CLASSES =
+  "gallery-arrow absolute top-1/2 z-2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-white/95 text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] after:absolute after:-inset-[4px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:opacity-0";
 ---
 
-{/* The 3D viewer (or the large photo), with the close X on top at the right. dish-viewer.ts loads
-     <model-viewer> only when this opens; until then (and without JavaScript) the photo is what shows */}
-<div
+{/* The 3D viewer (when there is one) and the photos, as slides of one strip, with the close X on top at the right.
+     dish-viewer.ts loads <model-viewer> only when this opens; until then (and without JavaScript) its poster shows.
+     dish-gallery.ts adds the dots, the arrows and the keyboard; without it the strip still scrolls sideways */}
+<section
   data-dish-media
-  class:list={[
-    'dish-media relative mx-3.5 mt-1.5 h-[clamp(230px,64vw,280px)] overflow-hidden rounded-[20px]',
-    // A photo without 3D floats centered on the cream gradient, like the dish in the mockup
-    { 'flex items-center justify-center': !hasModel },
-  ]}
+  data-dish-gallery={isSlider ? '' : undefined}
+  aria-roledescription={isSlider ? 'carrusel' : undefined}
+  aria-label={isSlider ? `Fotos de ${dish.name}` : undefined}
+  class="dish-media relative mx-3.5 mt-1.5 aspect-4/3 overflow-hidden rounded-[20px]"
 >
+  <div
+    data-gallery-track
+    tabindex={isSlider ? 0 : undefined}
+    class:list={[
+      'gallery-track flex h-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink',
+      isSlider && 'snap-x snap-mandatory overflow-x-auto overscroll-x-contain',
+    ]}
+  >
+    {
+      slides.map((slide, index) => {
+        const position = index + 1;
+        const slideAttributes: HTMLAttributes<'div'> = isSlider
+          ? { role: 'group', 'aria-roledescription': 'diapositiva', 'aria-label': buildSlideLabel(slide, position, slides.length) }
+          : {};
+        return slide.kind === 'model' ? (
+          <div data-gallery-slide {...slideAttributes} class="relative size-full shrink-0 snap-center snap-always">
+            <model-viewer
+              data-dish-viewer
+              src={dish.modelGlbUrl}
+              ios-src={dish.modelUsdzUrl ?? undefined}
+              alt={`Modelo 3D de ${dish.name}`}
+              ar
+              ar-modes="webxr scene-viewer quick-look"
+              camera-controls
+              touch-action="pan-y"
+              interaction-prompt="none"
+              shadow-intensity="1"
+              loading="eager"
+              class="block size-full"
+            >
+              {dish.imageUrl && (
+                <MenuPicture src={dish.imageUrl} preset="sheetPhoto" alt="" isLazy isViewerPoster class="size-full object-cover" />
+              )}
+            </model-viewer>
+            <span
+              data-viewer-hint
+              data-js-only
+              class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.75 py-1.25 text-[12.5px] font-medium"
+            >
+              <Icon name="rotate-3d" size={14} />
+              Gíralo con el dedo
+            </span>
+            {/* Shown by dish-viewer.ts only when the phone can open AR (canActivateAR); 34 px tall, 44 px target */}
+            <button
+              type="button"
+              data-ar-button
+              hidden
+              class="absolute right-2.5 bottom-2.5 inline-flex min-h-8.5 items-center gap-1.5 rounded-full bg-brand px-3 text-[12.5px] font-semibold text-brand-ink shadow-[0_4px_12px_rgb(0_0_0/0.18)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <Icon name="eye" size={15} />
+              Ver en mi mesa
+            </button>
+          </div>
+        ) : (
+          // The photo card floats on the cream gradient (the mockup look) using almost the whole width: a near-4:3 photo
+          // fills it, anything else (a bottle, a square product shot) shows whole on white; dish-gallery.ts decides
+          <div
+            data-gallery-slide
+            data-photo-slide
+            {...slideAttributes}
+            class="size-full shrink-0 snap-center snap-always px-2.5 pt-2.5 pb-3"
+          >
+            <MenuPicture
+              src={slide.url}
+              preset="sheetPhoto"
+              alt={buildDishImageAlt(dish.name, menuName)}
+              isLazy
+              class="size-full rounded-[16px] bg-white object-contain shadow-[0_10px_22px_rgb(31_26_22/0.22)] data-[fit=cover]:object-cover"
+            />
+          </div>
+        );
+      })
+    }
+  </div>
   {
-    hasModel ? (
+    isSlider && (
       <>
-        <model-viewer
-          data-dish-viewer
-          src={dish.modelGlbUrl}
-          ios-src={dish.modelUsdzUrl ?? undefined}
-          alt={`Modelo 3D de ${dish.name}`}
-          ar
-          ar-modes="webxr scene-viewer quick-look"
-          camera-controls
-          touch-action="pan-y"
-          interaction-prompt="none"
-          shadow-intensity="1"
-          loading="eager"
-          class="block size-full"
-        >
-          {dish.imageUrl && (
-            <MenuPicture src={dish.imageUrl} preset="sheetPhoto" alt="" isLazy isViewerPoster class="size-full object-cover" />
-          )}
-        </model-viewer>
-        <span
-          data-viewer-hint
-          data-js-only
-          class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.75 py-1.25 text-[12.5px] font-medium"
-        >
-          <Icon name="rotate-3d" size={14} />
-          Gíralo con el dedo
-        </span>
-        {/* Shown by dish-viewer.ts only when the phone can open AR (canActivateAR); 34 px tall, 44 px target */}
-        <button
-          type="button"
-          data-ar-button
-          hidden
-          class="absolute right-2.5 bottom-2.5 inline-flex min-h-8.5 items-center gap-1.5 rounded-full bg-brand px-3 text-[12.5px] font-semibold text-brand-ink shadow-[0_4px_12px_rgb(0_0_0/0.18)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        >
-          <Icon name="eye" size={15} />
-          Ver en mi mesa
+        <button type="button" data-gallery-prev data-js-only disabled aria-label="Foto anterior" class:list={[ARROW_CLASSES, 'left-2.5']}>
+          <Icon name="chevron-left" size={18} />
         </button>
+        <button type="button" data-gallery-next data-js-only aria-label="Foto siguiente" class:list={[ARROW_CLASSES, 'right-2.5']}>
+          <Icon name="chevron-right" size={18} />
+        </button>
+        {/* With a model the dots sit at the left: "Ver en mi mesa" takes the bottom right of the viewer */}
+        <div
+          data-js-only
+          class:list={[
+            'pointer-events-none absolute inset-x-0 bottom-1.5 z-2 flex',
+            hasModel ? 'justify-start px-2.5' : 'justify-center',
+          ]}
+        >
+          <div class="pointer-events-auto flex rounded-full bg-white/80 px-1 backdrop-blur-[6px]">
+            {slides.map((slide, index) => (
+              <button
+                type="button"
+                data-gallery-dot={index}
+                aria-label={`Ir a ${buildSlideLabel(slide, index + 1, slides.length)}`}
+                aria-current={index === 0 ? 'true' : undefined}
+                class="gallery-dot grid size-6 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+              />
+            ))}
+          </div>
+        </div>
       </>
-    ) : (
-      dish.imageUrl && (
-        <MenuPicture
-          src={dish.imageUrl}
-          preset="sheetPhoto"
-          alt={buildDishImageAlt(dish.name, menuName)}
-          isLazy
-          class="aspect-4/3 h-auto w-[82%] max-h-[84%] rounded-[18px] bg-line object-cover shadow-[0_24px_30px_rgb(31_26_22/0.25)]"
-        />
-      )
     )
   }
-  <SheetCloseLink href={closeHref} class="absolute top-2.5 right-2.5 z-2" />
-</div>
+  <SheetCloseLink href={closeHref} class="absolute top-2.5 right-2.5 z-3" />
+</section>
 
 <style>
   .dish-media {
     background: radial-gradient(60% 55% at 50% 60%, white, var(--color-line));
+  }
+
+  /* Swipe and keys move the strip; no scrollbar on any engine */
+  .gallery-track {
+    scrollbar-width: none;
+  }
+
+  .gallery-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-track {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Arrows only with a mouse, while the media is hovered or has the focus; on phones the strip is swiped */
+  .gallery-arrow {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(html[data-js]) .gallery-arrow {
+      display: grid;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    .dish-media:hover .gallery-arrow:not(:disabled),
+    .dish-media:focus-within .gallery-arrow:not(:disabled) {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-arrow {
+      transition: none;
+    }
+  }
+
+  /* 7 px dot inside a 24 px target; the current one is a longer pill in the brand color */
+  .gallery-dot::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    opacity: 0.3;
+  }
+
+  .gallery-dot[aria-current='true']::after {
+    width: 16px;
+    background: var(--brand);
+    opacity: 1;
   }
 
   /* The viewer sits on the media gradient; its own AR button is replaced by "Ver en mi mesa" */

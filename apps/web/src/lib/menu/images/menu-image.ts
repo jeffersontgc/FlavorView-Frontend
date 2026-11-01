@@ -39,7 +39,7 @@ export const getMenuIconUrl = async (src: string, size: number): Promise<string 
 };
 
 export const getMenuImage = async (src: string, presetName: MenuImagePresetName): Promise<MenuImage> => {
-  const { width, height, widths, sizes } = MENU_IMAGE_PRESETS[presetName];
+  const { width, height, widths, sizes, fit } = MENU_IMAGE_PRESETS[presetName];
   const original: MenuImage = { src, sources: [], width, height };
   if (!classifyImageSource(src, getStorageBaseUrl())) return original;
 
@@ -48,7 +48,7 @@ export const getMenuImage = async (src: string, presetName: MenuImagePresetName)
     const variants = await Promise.all(
       MENU_IMAGE_FORMATS.map(async (format) => ({
         type: `image/${format}`,
-        image: await getImage({ src, width, height, widths: [...widths], sizes, format, fit: 'cover' }),
+        image: await getImage({ src, width, height, widths: [...widths], sizes, format, fit }),
       })),
     );
     const imgVariant = variants.at(-1);

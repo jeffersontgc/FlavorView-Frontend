@@ -21,6 +21,7 @@ const MENU = buildMenu({
           slug: 'churrasco',
           price: 480,
           imageUrl: 'https://cdn.example.com/churrasco.jpg',
+          imageUrls: ['https://cdn.example.com/churrasco.jpg', 'https://cdn.example.com/churrasco-corte.jpg'],
           modelGlbUrl: 'https://cdn.example.com/churrasco.glb',
           modelUsdzUrl: 'https://cdn.example.com/churrasco.usdz',
         }),
@@ -77,7 +78,8 @@ describe('menu structured data', () => {
       '@type': 'MenuItem',
       name: 'Churrasco',
       url: `${SITE}/menu/la-casona?plato=churrasco`,
-      image: 'https://cdn.example.com/churrasco.jpg',
+      // Every photo, the main one first
+      image: ['https://cdn.example.com/churrasco.jpg', 'https://cdn.example.com/churrasco-corte.jpg'],
       offers: { '@type': 'Offer', price: 480, priceCurrency: 'NIO', availability: 'https://schema.org/InStock' },
     });
     expect(quesillo).toMatchObject({ offers: { price: 120.5, availability: 'https://schema.org/OutOfStock' } });

@@ -1,45 +1,71 @@
-query PublicMenu($slug: String!) {
-  publicMenu(slug: $slug) {
+fragment PublicMenuHeaderFields on PublicMenu {
+  name
+  slug
+  logoUrl
+  coverImageUrl
+  address
+  city
+  country
+  phone
+  brandColor
+  currency
+  supportedCurrencies
+  exchangeRate
+  updatedAt
+}
+
+fragment PublicMenuCategoryFields on PublicMenuCategory {
+  uuid
+  name
+  slug
+  description
+}
+
+fragment PublicMenuDishFields on PublicMenuDish {
+  uuid
+  name
+  slug
+  description
+  price
+  imageUrl
+  modelGlbUrl
+  modelUsdzUrl
+  isAvailable
+  options {
+    uuid
     name
-    slug
-    logoUrl
-    coverImageUrl
-    address
-    city
-    country
-    phone
-    brandColor
-    currency
-    supportedCurrencies
-    exchangeRate
-    updatedAt
-    categories {
+    isRequired
+    minSelections
+    maxSelections
+    items {
       uuid
       name
-      slug
-      description
+      additionalPrice
+    }
+  }
+}
+
+query PublicMenu($slug: String!) {
+  publicMenu(slug: $slug) {
+    ...PublicMenuHeaderFields
+    categories {
+      ...PublicMenuCategoryFields
       dishes {
-        uuid
-        name
-        slug
-        description
-        price
-        imageUrl
-        modelGlbUrl
-        modelUsdzUrl
-        isAvailable
-        options {
-          uuid
-          name
-          isRequired
-          minSelections
-          maxSelections
-          items {
-            uuid
-            name
-            additionalPrice
-          }
-        }
+        ...PublicMenuDishFields
+        imageUrls
+      }
+    }
+  }
+}
+
+# An API deployed before the photo gallery has no imageUrls: the loader falls back to this query (see load-public-menu.ts)
+query PublicMenuWithoutGallery($slug: String!) {
+  publicMenu(slug: $slug) {
+    ...PublicMenuHeaderFields
+    categories {
+      ...PublicMenuCategoryFields
+      dishes {
+        ...PublicMenuDishFields
       }
     }
   }

@@ -1,0 +1,145 @@
+---
+import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
+import Input from '@flavorview/ui/Input.astro';
+import type { FieldErrors } from '@flavorview/utils/form-errors';
+import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
+import { isAllowedPhotoUrl } from '@flavorview/utils/schemas/model-url';
+import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
+import { buildPhotoActionLabels, buildPhotoCount, buildPhotoLabel, DISH_PHOTOS_COPY } from '../../lib/menu/dish-photos-copy';
+import {
+  countFilledSlots,
+  DISH_PHOTO_FORM_NAMES,
+  DISH_PHOTOS_FIELD,
+  getPhotoSlotField,
+  type DishPhotoSlots,
+} from '../../lib/menu/dish-photos-form';
+import { GHOST_ICON_BUTTON_CLASSES, SOFT_TEXT_CLASSES } from './menu.styles';
+
+interface Props {
+  // Id of the gallery: each URL input is `${id}-url-${slot}`
+  id: string;
+  photos: DishPhotoSlots;
+  errors: FieldErrors;
+  // The field that gets the focus (first error of the form)
+  focusField?: string;
+}
+
+const { id, photos, errors, focusField } = Astro.props;
+const legendId = `${id}-legend`;
+const galleryErrorId = `${id}-error`;
+const galleryError = errors[DISH_PHOTOS_FIELD];
+const firstFilledIndex = Math.max(
+  photos.slots.findIndex((slot) => slot.url.trim() !== ''),
+  0,
+);
+const getInputId = (slotIndex: number) => `${id}-url-${slotIndex}`;
+const hasFocus = (slotIndex: number) =>
+  focusField === getPhotoSlotField(slotIndex) || (focusField === DISH_PHOTOS_FIELD && slotIndex === firstFilledIndex);
+---
+
+<fieldset
+  id={id}
+  data-dish-photos
+  aria-describedby={galleryError ? galleryErrorId : undefined}
+  class="space-y-3 rounded-xl border border-border p-3"
+>
+  <legend class="px-1 text-sm font-bold">{DISH_PHOTOS_COPY.title}</legend>
+  <div class="-mt-1 flex items-start justify-between gap-3">
+    <p class={SOFT_TEXT_CLASSES}>{DISH_PHOTOS_COPY.help}</p>
+    <span data-photo-count aria-live="polite" class="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-bold tabular-nums">
+      {buildPhotoCount(countFilledSlots(photos))}
+    </span>
+  </div>
+  <ImageSpecLegend kind="dishPhoto" inputId={id} part="legend" sharedLegendId={legendId} />
+  {galleryError && <p id={galleryErrorId} role="alert" class="text-sm text-danger">{galleryError}</p>}
+
+  <ol data-photo-list class="space-y-2.5">
+    {
+      photos.slots.map((slot, slotIndex) => {
+        const position = slotIndex + 1;
+        const inputId = getInputId(slotIndex);
+        const labels = buildPhotoActionLabels(position);
+        const hasPreview = isAllowedPhotoUrl(slot.url.trim(), FLAVORVIEW_FILES_URL);
+        return (
+          <li data-photo-row class="flex items-start gap-2.5 rounded-xl border border-border bg-surface p-2.5">
+            <input type="hidden" name={DISH_PHOTO_FORM_NAMES.key} value={slot.key} />
+            <span
+              data-image-preview={inputId}
+              class="mt-6 grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-2 text-subtle"
+            >
+              <img src={hasPreview ? slot.url.trim() : undefined} alt="" hidden={!hasPreview} class="size-full object-cover" />
+              <span data-preview-placeholder hidden={hasPreview}>
+                <Icon name="image" size={18} />
+              </span>
+            </span>
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <FormField id={inputId} label={buildPhotoLabel(position)} error={errors[getPhotoSlotField(slotIndex)]}>
+                <Input
+                  id={inputId}
+                  name={DISH_PHOTO_FORM_NAMES.url}
+                  type="url"
+                  value={slot.url}
+                  maxlength={MENU_LIMITS.URL_MAX}
+                  placeholder="https://"
+                  autocomplete="off"
+                  data-photo-url
+                  autofocus={hasFocus(slotIndex)}
+                />
+              </FormField>
+              <ImageSpecLegend kind="dishPhoto" inputId={inputId} part="check" sharedLegendId={legendId} />
+              <div class="flex items-center justify-between gap-2">
+                <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+                  <input
+                    type="radio"
+                    name={DISH_PHOTO_FORM_NAMES.main}
+                    value={slot.key}
+                    checked={slot.key === photos.mainKey}
+                    aria-label={labels.main}
+                    data-photo-main
+                    class="size-4.5 accent-primary"
+                  />
+                  {DISH_PHOTOS_COPY.main}
+                </label>
+                <div data-photo-tools hidden class="flex items-center">
+                  <button type="button" data-photo-up aria-label={labels.up} title="Subir" class={GHOST_ICON_BUTTON_CLASSES}>
+                    <Icon name="arrow-up" size={18} />
+                  </button>
+                  <button type="button" data-photo-down aria-label={labels.down} title="Bajar" class={GHOST_ICON_BUTTON_CLASSES}>
+                    <Icon name="arrow-down" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    data-photo-remove
+                    aria-label={labels.remove}
+                    title="Quitar"
+                    class:list={[GHOST_ICON_BUTTON_CLASSES, 'hover:text-danger']}
+                  >
+                    <Icon name="trash" size={18} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <button
+    type="button"
+    data-photo-add
+    hidden
+    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-input-border text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <Icon name="plus" size={18} />
+    {DISH_PHOTOS_COPY.add}
+  </button>
+</fieldset>
+
+<script>
+  import { initDishPhotos } from '../../lib/menu/client/dish-photos';
+
+  initDishPhotos();
+</script>

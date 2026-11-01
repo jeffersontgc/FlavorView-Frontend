@@ -1,4 +1,5 @@
 import { serializeJsonForScript } from '@flavorview/utils/script-json';
+import { getDishPhotoUrls } from '../dish-gallery';
 import { buildSectionId, getVisibleSections, type MenuDish, type MenuSection, type PublicMenu } from '../menu-view';
 import { formatPriceRange, normalizeWhitespace } from './menu-metadata';
 import { buildDishUrl, buildMenuUrl } from './menu-urls';
@@ -73,13 +74,19 @@ const build3dModel = (dish: MenuDish): JsonLdNode | null => {
   };
 };
 
+const buildDishImages = (dish: MenuDish): string[] | null => {
+  const photoUrls = getDishPhotoUrls(dish);
+  return photoUrls.length > 0 ? photoUrls : null;
+};
+
 const buildMenuItem = (dish: MenuDish, menu: PublicMenu, siteUrl: string): JsonLdNode =>
   compact({
     '@type': 'MenuItem',
     name: normalizeWhitespace(dish.name),
     description: toOptionalText(dish.description),
     url: buildDishUrl(siteUrl, menu.slug, dish.slug),
-    image: dish.imageUrl,
+    // Every photo of the dish, the main one first (the share card keeps only the main one)
+    image: buildDishImages(dish),
     offers: {
       '@type': 'Offer',
       price: roundPrice(dish.price),
