@@ -12,6 +12,9 @@ export const WIFI_CARD_STEP_CLASSES = 'm-0 mt-1 font-sans text-[13px] font-bold 
 
 export const WIFI_CARD_ACCENT_CLASSES = 'text-primary';
 
-export const WIFI_CARD_DETAIL_CLASSES = 'm-0 -mt-1 font-sans text-xs tracking-[0.02em] break-all text-[#8a8f98]';
+export const WIFI_CARD_DETAIL_CLASSES = 'm-0 -mt-1 font-sans text-xs tracking-[0.02em] wrap-break-word text-[#8a8f98]';
 
 export const WIFI_CARD_DETAIL_VALUE_CLASSES = 'font-semibold text-[#5c5249]';
+
+// The QR's wrapper never grows past its column: on paper the QR is drawn large and scaled down to the column
+export const WIFI_CARD_QR_CLASSES = 'w-full max-w-full';

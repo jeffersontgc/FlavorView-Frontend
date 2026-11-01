@@ -12,6 +12,7 @@ import {
   WIFI_CARD_COLUMNS_CLASSES,
   WIFI_CARD_DETAIL_CLASSES,
   WIFI_CARD_DETAIL_VALUE_CLASSES,
+  WIFI_CARD_QR_CLASSES,
   WIFI_CARD_STEP_CLASSES,
 } from './wifi-table-card.styles';
 
@@ -46,6 +47,7 @@ const password = wifi.security === 'NONE' ? null : wifi.password;
         brandColor={brandColor}
         size={size}
         label={TABLE_CARD_COPY.WIFI_QR_LABEL}
+        class={WIFI_CARD_QR_CLASSES}
       />
       <p data-qr-step class={WIFI_CARD_STEP_CLASSES}>
         <span data-qr-accent class={WIFI_CARD_ACCENT_CLASSES} style={accentStyle}>{TABLE_CARD_COPY.WIFI_STEP_NUMBER}</span> · {
@@ -64,7 +66,7 @@ const password = wifi.security === 'NONE' ? null : wifi.password;
       }
     </div>
     <div data-qr-column class={WIFI_CARD_COLUMN_CLASSES}>
-      <MenuQr id={menuQrId} menuUrl={menuUrl} brandColor={brandColor} logoUrl={logoUrl} size={size} />
+      <MenuQr id={menuQrId} menuUrl={menuUrl} brandColor={brandColor} logoUrl={logoUrl} size={size} class={WIFI_CARD_QR_CLASSES} />
       <p data-qr-step class={WIFI_CARD_STEP_CLASSES}>
         <span data-qr-accent class={WIFI_CARD_ACCENT_CLASSES} style={accentStyle}>{TABLE_CARD_COPY.MENU_STEP_NUMBER}</span> · {
           TABLE_CARD_COPY.MENU_STEP
