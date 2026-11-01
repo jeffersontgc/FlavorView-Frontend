@@ -12,6 +12,7 @@ query PublicMenu($slug: String!) {
     currency
     supportedCurrencies
     exchangeRate
+    updatedAt
     categories {
       uuid
       name

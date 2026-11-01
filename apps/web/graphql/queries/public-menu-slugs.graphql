@@ -1,0 +1,7 @@
+query PublicMenuSlugs {
+  publicMenuSlugs {
+    slug
+    updatedAt
+    coverImageUrl
+  }
+}
