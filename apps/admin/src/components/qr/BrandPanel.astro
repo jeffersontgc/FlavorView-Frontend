@@ -4,6 +4,7 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import FormField from '@flavorview/ui/FormField.astro';
 import Icon from '@flavorview/ui/Icon.astro';
+import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
 import Input from '@flavorview/ui/Input.astro';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
 import { isBrandColor } from '@flavorview/utils/schemas/brand-color';
@@ -129,7 +130,7 @@ const hasLogoPreview = isHttpsUrl(values.logoUrl);
           data-invalid-message={RESTAURANT_SCHEMA_MESSAGES.URL_INVALID}
           autofocus={focusField === 'logoUrl'}
         />
-        <span data-logo-preview class:list={[PREVIEW_BOX_CLASSES, 'size-14 rounded-[12%]']}>
+        <span data-logo-preview class:list={[PREVIEW_BOX_CLASSES, 'size-14 rounded-[26%]']}>
           <img
             src={hasLogoPreview ? values.logoUrl : undefined}
             alt="Vista previa del logo"
@@ -141,6 +142,7 @@ const hasLogoPreview = isHttpsUrl(values.logoUrl);
         </span>
       </div>
     </FormField>
+    <ImageSpecLegend kind="logo" inputId={ids.logoUrl} />
     <p id={ids.logoError} role="alert" hidden class={INLINE_ERROR_CLASSES}></p>
 
     <div class="flex flex-wrap gap-2.5">

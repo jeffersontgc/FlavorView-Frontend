@@ -4,6 +4,7 @@ import Button from '@flavorview/ui/Button.astro';
 import Card from '@flavorview/ui/Card.astro';
 import { LINK_CLASSES } from '@flavorview/ui/control-classes';
 import FormField from '@flavorview/ui/FormField.astro';
+import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Select from '@flavorview/ui/Select.astro';
 import Switch from '@flavorview/ui/Switch.astro';
@@ -49,12 +50,18 @@ const focusField = getFirstErrorField(errors);
       <FormField id="slug" label="Slug" helpText="Parte final de la URL del menú. Si lo dejas vacío se genera del nombre" error={errors.slug}>
         <Input id="slug" name="slug" value={values.slug} maxlength={RESTAURANT_LIMITS.SLUG_MAX} autofocus={focusField === 'slug'} />
       </FormField>
-      <FormField id="logoUrl" label="URL del logo" error={errors.logoUrl}>
-        <Input id="logoUrl" name="logoUrl" type="url" value={values.logoUrl} autocomplete="off" autofocus={focusField === 'logoUrl'} />
-      </FormField>
-      <FormField id="coverImageUrl" label="URL de la portada" error={errors.coverImageUrl}>
-        <Input id="coverImageUrl" name="coverImageUrl" type="url" value={values.coverImageUrl} autocomplete="off" autofocus={focusField === 'coverImageUrl'} />
-      </FormField>
+      <div>
+        <FormField id="logoUrl" label="URL del logo" error={errors.logoUrl}>
+          <Input id="logoUrl" name="logoUrl" type="url" value={values.logoUrl} autocomplete="off" autofocus={focusField === 'logoUrl'} />
+        </FormField>
+        <ImageSpecLegend kind="logo" inputId="logoUrl" showPreview previewUrl={values.logoUrl} />
+      </div>
+      <div>
+        <FormField id="coverImageUrl" label="URL de la portada" error={errors.coverImageUrl}>
+          <Input id="coverImageUrl" name="coverImageUrl" type="url" value={values.coverImageUrl} autocomplete="off" autofocus={focusField === 'coverImageUrl'} />
+        </FormField>
+        <ImageSpecLegend kind="cover" inputId="coverImageUrl" showPreview previewUrl={values.coverImageUrl} />
+      </div>
       <div class="sm:col-span-2">
         <FormField id="address" label="Dirección" error={errors.address}>
           <Textarea id="address" name="address" value={values.address} rows={2} autofocus={focusField === 'address'} />

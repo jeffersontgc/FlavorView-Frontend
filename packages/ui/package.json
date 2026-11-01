@@ -17,6 +17,7 @@
     "./ErrorRetry.astro": "./src/ErrorRetry.astro",
     "./FormField.astro": "./src/FormField.astro",
     "./Icon.astro": "./src/Icon.astro",
+    "./ImageSpecLegend.astro": "./src/ImageSpecLegend.astro",
     "./icon-registry": "./src/icon-registry.ts",
     "./Input.astro": "./src/Input.astro",
     "./LinkButton.astro": "./src/LinkButton.astro",
@@ -31,6 +32,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@flavorview/utils": "*",
     "@lucide/astro": "1.66.0"
   },
   "peerDependencies": {

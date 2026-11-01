@@ -5,6 +5,7 @@ import Card from '@flavorview/ui/Card.astro';
 import { CONTROL_CLASSES } from '@flavorview/ui/control-classes';
 import FormField from '@flavorview/ui/FormField.astro';
 import Icon from '@flavorview/ui/Icon.astro';
+import ImageSpecLegend from '@flavorview/ui/ImageSpecLegend.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Select from '@flavorview/ui/Select.astro';
 import Switch from '@flavorview/ui/Switch.astro';
@@ -110,9 +111,10 @@ const hasCoverPreview = isHttpsUrl(values.coverImageUrl);
           autofocus={focusField === 'coverImageUrl'}
         />
       </FormField>
+      <ImageSpecLegend kind="cover" inputId={ids.coverImageUrl} />
       <span
         data-image-preview={ids.coverImageUrl}
-        class:list={[PREVIEW_BOX_CLASSES, 'mt-3 aspect-[16/6] w-full max-w-md rounded-xl']}
+        class:list={[PREVIEW_BOX_CLASSES, 'mt-3 aspect-[39/17] w-full max-w-md rounded-xl']}
       >
         <img
           src={hasCoverPreview ? values.coverImageUrl : undefined}

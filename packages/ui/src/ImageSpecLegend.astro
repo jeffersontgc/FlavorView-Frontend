@@ -1,0 +1,75 @@
+---
+import { buildImageSpecLegend, type RestaurantImageKind } from '@flavorview/utils/restaurant-image-specs';
+import Icon from './Icon.astro';
+
+interface Props {
+  kind: RestaurantImageKind;
+  // The URL field this legend belongs to
+  inputId: string;
+  // Forms without their own preview (root console) get one with the same crop as the menu
+  showPreview?: boolean;
+  previewUrl?: string;
+}
+
+const { kind, inputId, showPreview = false, previewUrl = '' } = Astro.props;
+const legendId = `${inputId}-legend`;
+const hasPreview = previewUrl !== '';
+const isLogo = kind === 'logo';
+---
+
+<div data-image-spec={inputId} data-kind={kind} class="mt-2 space-y-2">
+  <div class="flex items-start gap-3">
+    {
+      isLogo ? (
+        <svg viewBox="0 0 40 40" aria-hidden="true" class="size-10 shrink-0">
+          <rect x="1" y="1" width="38" height="38" rx="10" class="fill-primary-soft stroke-border" stroke-width="1" />
+          <rect x="5" y="5" width="30" height="30" rx="4" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 80 36" aria-hidden="true" class="h-9 w-20 shrink-0">
+          <rect x="1" y="1" width="78" height="34" rx="3" class="fill-primary-soft stroke-border" stroke-width="1" />
+          <rect x="1" y="5" width="78" height="26" class="fill-none stroke-primary" stroke-width="1" stroke-dasharray="3 2" />
+        </svg>
+      )
+    }
+    <p id={legendId} data-image-legend class="text-[13px] leading-snug text-muted">{buildImageSpecLegend(kind)}</p>
+  </div>
+
+  <p
+    role="status"
+    aria-live="polite"
+    data-image-check
+    hidden
+    class="flex items-start gap-1.5 text-[13px] font-semibold data-[level=ok]:text-success data-[level=warning]:text-warning"
+  >
+    <span data-image-check-ok hidden class="mt-px shrink-0"><Icon name="check-circle" size={16} /></span>
+    <span data-image-check-warning hidden class="mt-px shrink-0"><Icon name="alert-triangle" size={16} /></span>
+    <span data-image-check-message></span>
+  </p>
+
+  {
+    showPreview && (
+      <span
+        class:list={[
+          'grid place-items-center overflow-hidden border border-border bg-background text-muted',
+          isLogo ? 'size-14 rounded-[26%]' : 'aspect-[39/17] w-full max-w-md rounded-xl',
+        ]}
+      >
+        <img
+          data-image-spec-preview
+          src={hasPreview ? previewUrl : undefined}
+          alt={isLogo ? 'Vista previa del logo' : 'Vista previa de la portada'}
+          hidden={!hasPreview}
+          class="size-full object-cover object-center"
+        />
+        <span data-image-spec-placeholder hidden={hasPreview}><Icon name="image" size={24} /></span>
+      </span>
+    )
+  }
+</div>
+
+<script>
+  import { initImageSpecChecks } from './image-spec-check';
+
+  initImageSpecChecks();
+</script>
