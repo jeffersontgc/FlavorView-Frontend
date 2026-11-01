@@ -4,19 +4,19 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN", "VERCEL"],
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN", "PUBLIC_SITE_URL", "VERCEL"],
       "outputs": ["dist/**", ".vercel/output/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN"]
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN", "PUBLIC_SITE_URL"]
     },
     "lint": {},
     "typecheck": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN"]
+      "env": ["FLAVORVIEW_API_URL", "FLAVORVIEW_WEB_URL", "FLAVORVIEW_FILES_URL", "FLAVORVIEW_INTERNAL_SECRET", "PUBLIC_ORIGIN", "PUBLIC_SITE_URL"]
     },
     "test": {},
     "codegen": {

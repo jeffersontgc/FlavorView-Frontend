@@ -45,6 +45,21 @@ export default defineConfig({
       PUBLIC_ORIGIN: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
       // Base URL of the API's file storage (web-be STORAGE_*_PUBLIC_URL): its images are resized even over http
       FLAVORVIEW_FILES_URL: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
+      // Production address of the menu site: canonical URLs, share images, sitemap. Never the request host, so a
+      // preview deployment (or the e2e servers, which set it to their own address) never names itself canonical
+      PUBLIC_SITE_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'https://flavorview-menu.vercel.app',
+      }),
+      // Set by Vercel at runtime (production, preview, development); preview and development deployments are noindex
+      VERCEL_ENV: envField.enum({
+        context: 'server',
+        access: 'secret',
+        values: ['production', 'preview', 'development'],
+        optional: true,
+      }),
     },
   },
   // Menu photos are owner-provided URLs: resized by our own endpoint (signed URLs, SSRF-safe download, in-memory
