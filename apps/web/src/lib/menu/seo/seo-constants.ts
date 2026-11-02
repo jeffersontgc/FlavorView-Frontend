@@ -55,6 +55,8 @@ export const PRICE_RANGE_SEPARATOR = ' – ';
 // robots meta: menus are indexable with large image previews; status pages and preview deployments are not
 export const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large';
 export const NOINDEX_ROBOTS = 'noindex';
+// A `?lang` variant: out of the index, links still followed
+export const LANGUAGE_VARIANT_ROBOTS = 'noindex, follow';
 export const PREVIEW_ROBOTS = 'noindex, nofollow';
 
 // Share images (og/menu endpoints): 1.91:1, the size every preview client takes

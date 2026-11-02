@@ -1,0 +1,49 @@
+{
+  "language": {
+    "menuLabel": "Language: {{name}}"
+  },
+  "currency": {
+    "menuLabel": "Price currency"
+  },
+  "menu": {
+    "categoryNav": "Menu categories",
+    "emptyMenu": "This menu has no dishes yet."
+  },
+  "dishSheet": {
+    "close": "Close",
+    "rotateHint": "Rotate it with your finger",
+    "viewInAr": "See it on my table",
+    "model3dAlt": "3D model of {{name}}",
+    "photosOf": "Photos of {{name}}",
+    "carousel": "carousel",
+    "slide": "slide",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "goToSlide": "Go to {{label}}",
+    "photoSlide": "Photo {{position}} of {{total}}",
+    "modelSlide": "3D model {{position}} of {{total}}"
+  },
+  "options": {
+    "chooseExactly": "Choose {{min}}",
+    "chooseRange": "Choose {{min}} to {{max}}",
+    "optional": "Optional",
+    "optionalUpTo": "Optional · up to {{max}}"
+  },
+  "templates": {
+    "retro": { "tagline": "Timeless flavor" },
+    "fresca": { "tagline": "What are you craving today?" },
+    "mercado": { "tagline": "homemade, every day" },
+    "impacto": { "featured": "RECOMMENDED" },
+    "galeria": { "viewAtTable": "See it on your table" },
+    "feed": { "view3d": "View in 3D", "viewDetail": "View details" },
+    "mosaico": { "dishCount_one": "{{count}} dish", "dishCount_other": "{{count}} dishes" }
+  },
+  "status": {
+    "notFound": { "title": "We couldn't find this menu", "message": "Check the link or scan the QR code again." },
+    "unavailable": { "title": "This menu is not available right now", "message": "Please try again later." },
+    "error": { "title": "We couldn't load the menu", "message": "It looks like a connection problem. Please try again.", "retry": "Try again" },
+    "previewExpired": { "title": "The preview has expired", "message": "Open it again from the dashboard." },
+    "previewError": { "title": "We couldn't load the preview", "message": "Please try again from the dashboard." },
+    "sampleDishesNotice": "Showing sample dishes"
+  }
+}

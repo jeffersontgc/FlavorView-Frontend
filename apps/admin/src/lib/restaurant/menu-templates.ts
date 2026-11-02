@@ -1,22 +1,32 @@
+import { MENU_TEMPLATE_KEYS } from '@flavorview/utils/menu-preview';
 import type { MenuTemplate } from '../../../graphql/generated/graphql';
 
 export type MenuTemplateOption = { key: MenuTemplate; label: string };
 
+// Exhaustive over the generated type: a template added to the API breaks the type-check until it has a label
+const MENU_TEMPLATE_LABELS: Record<MenuTemplate, string> = {
+  CLASICA: 'Clásica',
+  IMPACTO: 'Impacto',
+  GALERIA: 'Galería',
+  RETRO: 'Retro',
+  FRESCA: 'Fresca',
+  MOSAICO: 'Mosaico',
+  FEED: 'Feed',
+  CRISTAL: 'Cristal',
+  MERCADO: 'Mercado',
+  LATERAL: 'Lateral',
+};
+
 // The ten public menu templates in the order the owner sees them (1 to 10)
-export const MENU_TEMPLATE_OPTIONS: ReadonlyArray<MenuTemplateOption> = [
-  { key: 'CLASICA', label: 'Clásica' },
-  { key: 'IMPACTO', label: 'Impacto' },
-  { key: 'GALERIA', label: 'Galería' },
-  { key: 'RETRO', label: 'Retro' },
-  { key: 'FRESCA', label: 'Fresca' },
-  { key: 'MOSAICO', label: 'Mosaico' },
-  { key: 'FEED', label: 'Feed' },
-  { key: 'CRISTAL', label: 'Cristal' },
-  { key: 'MERCADO', label: 'Mercado' },
-  { key: 'LATERAL', label: 'Lateral' },
-];
+export const MENU_TEMPLATE_OPTIONS: ReadonlyArray<MenuTemplateOption> = MENU_TEMPLATE_KEYS.map((key) => ({
+  key,
+  label: MENU_TEMPLATE_LABELS[key],
+}));
 
 export const MENU_TEMPLATE_FIELD_NAME = 'template';
+
+// Hidden field the page adds when it posts in the background: it shows its own toast, so the action sets no flash
+export const BACKGROUND_FIELD_NAME = 'background';
 
 export const isMenuTemplate = (value: string): value is MenuTemplate =>
   MENU_TEMPLATE_OPTIONS.some((option) => option.key === value);

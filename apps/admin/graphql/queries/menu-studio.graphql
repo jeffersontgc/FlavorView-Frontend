@@ -16,6 +16,7 @@ query MenuCategories($pagination: PaginationInput) {
       uuid
       name
       description
+      icon
       isActive
       sortOrder
     }

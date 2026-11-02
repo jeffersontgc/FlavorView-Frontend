@@ -26,7 +26,7 @@ const { mainCurrency, canSwitchCurrency, locale, currentUrl, tone } = Astro.prop
   data-js-only
   class="absolute top-[max(12px,calc(env(safe-area-inset-top)+8px))] right-[max(12px,calc(env(safe-area-inset-right)+12px))] z-3 flex items-start gap-2"
 >
-  {canSwitchCurrency && <CurrencyMenu mainCurrency={mainCurrency} tone={tone} />}
+  {canSwitchCurrency && <CurrencyMenu mainCurrency={mainCurrency} tone={tone} locale={locale} />}
   <LanguageMenu locale={locale} currentUrl={currentUrl} tone={tone} />
 </div>
 

@@ -16,7 +16,7 @@ const { dish, menu } = Astro.props;
 
 <!-- Wide piece across both columns: the 4:3 photo on the left half, the text on the right -->
 <a
-  href={buildDishHref(dish.slug)}
+  href={buildDishHref(dish.slug, Astro.url)}
   class="col-span-2 grid grid-cols-2 overflow-hidden rounded-[18px] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mosaico-ink)"
 >
   <div class="relative">

@@ -31,6 +31,7 @@ export type CategoryView = {
   uuid: string;
   name: string;
   description?: string | null;
+  icon?: string | null;
   isActive: boolean;
   dishesCount: number;
   href: string;
@@ -87,6 +88,7 @@ export const buildCategoryViews = (
     uuid: category.uuid,
     name: category.name,
     description: category.description,
+    icon: category.icon,
     isActive: category.isActive,
     dishesCount: counts.get(category.uuid) ?? 0,
     href: buildStudioPath({ categoryUuid: category.uuid }),

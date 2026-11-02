@@ -1,21 +1,25 @@
 ---
 import Icon from '@flavorview/ui/Icon.astro';
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
 
 interface Props {
   // The menu URL without the dish: the link closes the sheet without JavaScript; the script turns it into a close
   href: string;
+  locale: Locale;
   // Positioning (absolute or relative): the 44 px ::after needs a positioned link
   class: string;
 }
 
-const { href, class: className } = Astro.props;
+const { href, locale, class: className } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 {/* 34 px circle; the invisible ::after grows the target to 44 px */}
 <a
   href={href}
   data-sheet-close
-  aria-label="Cerrar"
+  aria-label={t('dishSheet.close')}
   class:list={[
     "grid size-8.5 place-items-center rounded-full border border-line bg-white/95 text-ink shadow-[0_2px_8px_rgb(0_0_0/0.12)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
     className,

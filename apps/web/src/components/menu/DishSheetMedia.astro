@@ -4,6 +4,8 @@ import type { HTMLAttributes } from 'astro/types';
 import { buildDishGallerySlides, buildSlideLabel } from '../../lib/menu/dish-gallery';
 import { hasViewerModel, type MenuDish } from '../../lib/menu/menu-view';
 import { buildDishImageAlt } from '../../lib/menu/seo/menu-page-seo';
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
 import MenuPicture from './MenuPicture.astro';
 import SheetCloseLink from './SheetCloseLink.astro';
 
@@ -12,9 +14,11 @@ interface Props {
   // Named in the photo's alt text: "<dish> – <restaurant>"
   menuName: string;
   closeHref: string;
+  locale: Locale;
 }
 
-const { dish, menuName, closeHref } = Astro.props;
+const { dish, menuName, closeHref, locale } = Astro.props;
+const t = getTranslator(locale);
 const hasModel = hasViewerModel(dish);
 const slides = buildDishGallerySlides(dish, hasModel);
 const isSlider = slides.length > 1;
@@ -28,8 +32,8 @@ const ARROW_CLASSES =
 <section
   data-dish-media
   data-dish-gallery={isSlider ? '' : undefined}
-  aria-roledescription={isSlider ? 'carrusel' : undefined}
-  aria-label={isSlider ? `Fotos de ${dish.name}` : undefined}
+  aria-roledescription={isSlider ? t('dishSheet.carousel') : undefined}
+  aria-label={isSlider ? t('dishSheet.photosOf', { name: dish.name }) : undefined}
   class="dish-media relative mx-3.5 mt-1.5 aspect-4/3 overflow-hidden rounded-[20px]"
 >
   <div
@@ -44,7 +48,7 @@ const ARROW_CLASSES =
       slides.map((slide, index) => {
         const position = index + 1;
         const slideAttributes: HTMLAttributes<'div'> = isSlider
-          ? { role: 'group', 'aria-roledescription': 'diapositiva', 'aria-label': buildSlideLabel(slide, position, slides.length) }
+          ? { role: 'group', 'aria-roledescription': t('dishSheet.slide'), 'aria-label': buildSlideLabel(slide, position, slides.length, t) }
           : {};
         return slide.kind === 'model' ? (
           <div data-gallery-slide {...slideAttributes} class="relative size-full shrink-0 snap-center snap-always">
@@ -52,7 +56,7 @@ const ARROW_CLASSES =
               data-dish-viewer
               src={dish.modelGlbUrl}
               ios-src={dish.modelUsdzUrl ?? undefined}
-              alt={`Modelo 3D de ${dish.name}`}
+              alt={t('dishSheet.model3dAlt', { name: dish.name })}
               ar
               ar-modes="webxr scene-viewer quick-look"
               camera-controls
@@ -72,7 +76,7 @@ const ARROW_CLASSES =
               class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.75 py-1.25 text-[12.5px] font-medium"
             >
               <Icon name="rotate-3d" size={14} />
-              Gíralo con el dedo
+              {t('dishSheet.rotateHint')}
             </span>
             {/* Shown by dish-viewer.ts only when the phone can open AR (canActivateAR); 34 px tall, 44 px target */}
             <button
@@ -82,7 +86,7 @@ const ARROW_CLASSES =
               class="absolute right-2.5 bottom-2.5 inline-flex min-h-8.5 items-center gap-1.5 rounded-(--sheet-button-radius) [border:var(--sheet-button-border)] bg-(--sheet-accent) px-3 text-[12.5px] font-semibold text-(--sheet-on-accent) [box-shadow:var(--sheet-button-shadow)] after:absolute after:-inset-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <Icon name="eye" size={15} />
-              Ver en mi mesa
+              {t('dishSheet.viewInAr')}
             </button>
           </div>
         ) : (
@@ -109,13 +113,13 @@ const ARROW_CLASSES =
   {
     isSlider && (
       <>
-        <button type="button" data-gallery-prev data-js-only disabled aria-label="Foto anterior" class:list={[ARROW_CLASSES, 'left-2.5']}>
+        <button type="button" data-gallery-prev data-js-only disabled aria-label={t('dishSheet.previousPhoto')} class:list={[ARROW_CLASSES, 'left-2.5']}>
           <Icon name="chevron-left" size={18} />
         </button>
-        <button type="button" data-gallery-next data-js-only aria-label="Foto siguiente" class:list={[ARROW_CLASSES, 'right-2.5']}>
+        <button type="button" data-gallery-next data-js-only aria-label={t('dishSheet.nextPhoto')} class:list={[ARROW_CLASSES, 'right-2.5']}>
           <Icon name="chevron-right" size={18} />
         </button>
-        {/* With a model the dots sit at the left: "Ver en mi mesa" takes the bottom right of the viewer */}
+        {/* With a model the dots sit at the left: the AR button takes the bottom right of the viewer */}
         <div
           data-js-only
           class:list={[
@@ -128,7 +132,7 @@ const ARROW_CLASSES =
               <button
                 type="button"
                 data-gallery-dot={index}
-                aria-label={`Ir a ${buildSlideLabel(slide, index + 1, slides.length)}`}
+                aria-label={t('dishSheet.goToSlide', { label: buildSlideLabel(slide, index + 1, slides.length, t) })}
                 aria-current={index === 0 ? 'true' : undefined}
                 class="gallery-dot grid size-6 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
               />
@@ -138,7 +142,7 @@ const ARROW_CLASSES =
       </>
     )
   }
-  <SheetCloseLink href={closeHref} class="absolute top-2.5 right-2.5 z-3" />
+  <SheetCloseLink href={closeHref} locale={locale} class="absolute top-2.5 right-2.5 z-3" />
 </section>
 
 <style>
@@ -201,7 +205,7 @@ const ARROW_CLASSES =
     opacity: 1;
   }
 
-  /* The viewer sits on the media gradient; its own AR button is replaced by "Ver en mi mesa" */
+  /* The viewer sits on the media gradient; its own AR button is replaced by the "view on my table" button */
   model-viewer {
     --poster-color: transparent;
     --progress-bar-color: var(--brand);

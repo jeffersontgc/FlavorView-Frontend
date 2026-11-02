@@ -99,7 +99,7 @@ export const getEmptyState = (params: ListParams, isOutOfRange: boolean): EmptyS
 export const buildMenuUrl = (webBaseUrl: string, slug: string): string =>
   `${webBaseUrl.replace(TRAILING_SLASHES, '')}${MENU_PATH_PREFIX}/${encodeURIComponent(slug)}`;
 
-const formatExchangeRate = ({ currency, supportedCurrencies, exchangeRate }: RestaurantDetail): string => {
+const formatExchangeRate = ({ currency, supportedCurrencies, exchangeRate }: RestaurantDetail['config']): string => {
   const secondary: Currency | undefined = supportedCurrencies.find((supported) => supported !== currency);
   return secondary
     ? `1 ${secondary} = ${formatMoney(exchangeRate, currency)}`
@@ -108,7 +108,7 @@ const formatExchangeRate = ({ currency, supportedCurrencies, exchangeRate }: Res
 
 // "Activo · 12 de 20 usados" or "Inactivo"
 const buildArDishesLabel = (
-  { arDishesActive, arDishesLimit }: Pick<RestaurantDetail, 'arDishesActive' | 'arDishesLimit'>,
+  { arDishesActive, arDishesLimit }: Pick<RestaurantDetail['config'], 'arDishesActive' | 'arDishesLimit'>,
   usedCount: number,
 ): string => (arDishesActive ? `Activo · ${usedCount} de ${arDishesLimit} usados` : 'Inactivo');
 
@@ -127,10 +127,10 @@ export const buildRestaurantFacts = (
     label: 'Ubicación',
     value: joinPresent([restaurant.address, restaurant.city, restaurant.country]) || RESTAURANTS_MESSAGES.NOT_PROVIDED,
   },
-  { label: 'Moneda principal', value: restaurant.currency },
-  { label: 'Monedas aceptadas', value: restaurant.supportedCurrencies.join(', ') },
-  { label: 'Tasa de cambio', value: formatExchangeRate(restaurant) },
-  { label: 'Platos en 3D', value: buildArDishesLabel(restaurant, arDishesUsedCount) },
+  { label: 'Moneda principal', value: restaurant.config.currency },
+  { label: 'Monedas aceptadas', value: restaurant.config.supportedCurrencies.join(', ') },
+  { label: 'Tasa de cambio', value: formatExchangeRate(restaurant.config) },
+  { label: 'Platos en 3D', value: buildArDishesLabel(restaurant.config, arDishesUsedCount) },
 ];
 
 export const buildSummaryCards = (summary: RestaurantSummary): SummaryCard[] => [

@@ -21,3 +21,7 @@ export const buildLanguageHref = (currentUrl: URL, locale: Locale): string => {
   params.set(LANGUAGE_QUERY_PARAM, locale);
   return `${currentUrl.pathname}?${params.toString()}`;
 };
+
+// Cookie that remembers the diner's language (not tracking: it only holds the language code; readable by scripts)
+export const LOCALE_COOKIE_NAME = 'fv_lang';
+export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;

@@ -1,7 +1,7 @@
 ---
+import { getTranslator } from '../../../lib/i18n/i18n';
 import type { Locale } from '../../../lib/i18n/locales';
 import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
-import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
 import DishSheet from '../../menu/DishSheet.astro';
 import CristalBackdrop from './CristalBackdrop.astro';
 import CristalHeader from './CristalHeader.astro';
@@ -23,6 +23,7 @@ interface Props {
 }
 
 const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- 8 · Cristal (docs/design/menu-plantillas/plantillas.html, .t8) -->
@@ -33,20 +34,20 @@ const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = A
       <CristalBackdrop coverImageUrl={menu.coverImageUrl} />
       <div class="relative z-1">
         <CristalHeader menu={menu} locale={locale} currentUrl={currentUrl} />
-        {sections.length > 0 && <CristalTabs sections={sections} />}
+        {sections.length > 0 && <CristalTabs sections={sections} locale={locale} />}
         <main id="fv-menu">
           {
             sections.length > 0 ? (
               sections.map((section) => <CristalSection section={section} menu={menu} />)
             ) : (
-              <p class="px-6 pt-10 text-center opacity-80">{EMPTY_MENU_MESSAGE}</p>
+              <p class="px-6 pt-10 text-center opacity-80">{t('menu.emptyMenu')}</p>
             )
           }
         </main>
         <div data-menu-end aria-hidden="true" class="h-px"></div>
       </div>
     </div>
-    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} locale={locale} />
   </div>
 </div>
 

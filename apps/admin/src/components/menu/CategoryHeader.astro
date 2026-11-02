@@ -29,6 +29,7 @@ const { category, canMoveUp, canMoveDown, actions, updateFeedback } = Astro.prop
 const editValues = resolveFormValues(updateFeedback, readCategoryFormValues, {
   name: category.name,
   description: category.description ?? '',
+  icon: category.icon ?? '',
 });
 const visibilityLabel = category.isActive ? `Ocultar ${category.name} del menú` : `Mostrar ${category.name} en el menú`;
 ---

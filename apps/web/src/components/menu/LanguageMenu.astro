@@ -8,6 +8,7 @@ import {
   FLAG_CLASS,
   type CornerTone,
 } from '../../lib/menu/corner-menu-styles';
+import { getTranslator } from '../../lib/i18n/i18n';
 import { LOCALE_FLAGS } from './flags/locale-flags';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { locale, currentUrl, tone } = Astro.props;
+const t = getTranslator(locale);
 const CurrentFlag = LOCALE_FLAGS[locale];
 ---
 
@@ -27,7 +29,7 @@ const CurrentFlag = LOCALE_FLAGS[locale];
     data-corner-menu-button
     aria-haspopup="menu"
     aria-expanded="false"
-    aria-label={`Idioma: ${LOCALE_NATIVE_NAMES[locale]}`}
+    aria-label={t('language.menuLabel', { name: LOCALE_NATIVE_NAMES[locale] })}
     class:list={[CORNER_BUTTON_BASE_CLASS, CORNER_BUTTON_TONE_CLASS[tone]]}
   >
     <CurrentFlag class={FLAG_CLASS} />

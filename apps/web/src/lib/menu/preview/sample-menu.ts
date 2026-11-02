@@ -1,6 +1,6 @@
 import type { MenuDish, MenuSection } from '../menu-view';
 
-// Sample dishes for the owner's preview of a menu that has none yet (public/preview/CREDITS.md has the photo credits)
+// Sample dishes for the owner's preview of a menu that has none yet (PHOTO-CREDITS.md next to this file has the photo credits)
 
 const SAMPLE_PHOTO_DIRECTORY = '/preview';
 

@@ -15,7 +15,7 @@ const { dish, menu } = Astro.props;
 
 <!-- Half of a pair: the center square of the photo, with the name and price on it -->
 <a
-  href={buildDishHref(dish.slug)}
+  href={buildDishHref(dish.slug, Astro.url)}
   class="tile relative block aspect-square overflow-hidden rounded-[18px] bg-(--galeria-photo) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--galeria-ink)"
 >
   {

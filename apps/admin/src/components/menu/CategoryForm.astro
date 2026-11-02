@@ -2,11 +2,13 @@
 import Alert from '@flavorview/ui/Alert.astro';
 import Button from '@flavorview/ui/Button.astro';
 import FormField from '@flavorview/ui/FormField.astro';
+import Icon from '@flavorview/ui/Icon.astro';
 import Input from '@flavorview/ui/Input.astro';
 import Textarea from '@flavorview/ui/Textarea.astro';
+import { CATEGORY_ICON_LABELS, CATEGORY_ICONS } from '@flavorview/utils/category-icons';
 import { getFirstErrorField, type FieldErrors } from '@flavorview/utils/form-errors';
 import { MENU_LIMITS } from '@flavorview/utils/schemas/menu-fields';
-import { CATEGORY_FIELD_ORDER, type CategoryFormValues } from '../../lib/menu/category-form';
+import { CATEGORY_FIELD_ORDER, CATEGORY_ICON_FIELD_NAME, type CategoryFormValues } from '../../lib/menu/category-form';
 
 interface Props {
   // Unique per page: the create and the edit form can be on the same page
@@ -18,6 +20,9 @@ interface Props {
   alertMessage?: string;
   hiddenFields?: Record<string, string>;
 }
+
+const ICON_OPTION_CLASSES =
+  'flex h-11 items-center justify-center rounded-lg border-[1.5px] border-border bg-surface text-text transition-colors hover:border-input-border peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring';
 
 const { idPrefix, action, submitLabel, values, errors, alertMessage, hiddenFields = {} } = Astro.props;
 const focusField = getFirstErrorField(CATEGORY_FIELD_ORDER, errors);
@@ -52,5 +57,43 @@ const focusField = getFirstErrorField(CATEGORY_FIELD_ORDER, errors);
       autofocus={focusField === 'description'}
     />
   </FormField>
+  <fieldset class="min-w-0" aria-describedby={`${idPrefix}-icon-help`}>
+    <legend class="mb-1.5 text-sm font-medium text-text">Ícono</legend>
+    <div class="grid grid-cols-5 gap-1.5">
+      <label class="block cursor-pointer">
+        <input
+          type="radio"
+          name={CATEGORY_ICON_FIELD_NAME}
+          value=""
+          checked={values.icon === ''}
+          autofocus={focusField === 'icon'}
+          class="peer sr-only"
+        />
+        <span class={ICON_OPTION_CLASSES} title="Sin ícono">
+          <Icon name="ban" />
+          <span class="sr-only">Sin ícono</span>
+        </span>
+      </label>
+      {
+        CATEGORY_ICONS.map((iconName) => (
+          <label class="block cursor-pointer">
+            <input
+              type="radio"
+              name={CATEGORY_ICON_FIELD_NAME}
+              value={iconName}
+              checked={values.icon === iconName}
+              class="peer sr-only"
+            />
+            <span class={ICON_OPTION_CLASSES} title={CATEGORY_ICON_LABELS[iconName]}>
+              <Icon name={iconName} />
+              <span class="sr-only">{CATEGORY_ICON_LABELS[iconName]}</span>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+    <p id={`${idPrefix}-icon-help`} class="mt-1.5 text-xs text-muted">Opcional. Aparece junto al nombre en algunos diseños del menú.</p>
+    {errors.icon && <p class="mt-1 text-xs text-danger">{errors.icon}</p>}
+  </fieldset>
   <Button type="submit" class="w-full">{submitLabel}</Button>
 </form>

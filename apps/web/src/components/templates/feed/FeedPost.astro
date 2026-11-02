@@ -1,9 +1,10 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import Icon from '@flavorview/ui/Icon.astro';
 import { getDishPhotoUrls } from '../../../lib/menu/dish-gallery';
 import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
 import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
-import { FEED_DETAIL_LABEL, FEED_VIEWER_LABEL } from '../../../lib/menu/templates/template-copy';
 import { formatPhotoCounter } from '../../../lib/menu/templates/template-text';
 import MenuPicture from '../../menu/MenuPicture.astro';
 import MenuPrice from '../../menu/MenuPrice.astro';
@@ -12,16 +13,18 @@ import DishPlaceholder from '../shared/DishPlaceholder.astro';
 interface Props {
   dish: MenuDish;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { dish, menu } = Astro.props;
+const { dish, menu, locale } = Astro.props;
+const t = getTranslator(locale);
 const photoCount = getDishPhotoUrls(dish).length;
 const hasModel = hasViewerModel(dish);
 ---
 
 <li class="px-3.5 pb-4">
   <!-- The whole post is one link to the dish sheet (the 3D viewer is in it); the action chips only label it -->
-  <a href={buildDishHref(dish.slug)} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--feed-ink)">
+  <a href={buildDishHref(dish.slug, Astro.url)} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--feed-ink)">
     <div class="relative">
       {
         dish.imageUrl ? (
@@ -54,11 +57,11 @@ const hasModel = hasViewerModel(dish);
         hasModel && (
           <span class="inline-flex items-center gap-[5px] rounded-full bg-brand px-3 py-[7px] text-brand-ink">
             <Icon name="box" size={11} />
-            {FEED_VIEWER_LABEL}
+            {t('templates.feed.view3d')}
           </span>
         )
       }
-      <span class="inline-flex items-center rounded-full bg-(--feed-chip) px-3 py-[7px]">{FEED_DETAIL_LABEL}</span>
+      <span class="inline-flex items-center rounded-full bg-(--feed-chip) px-3 py-[7px]">{t('templates.feed.viewDetail')}</span>
     </div>
   </a>
 </li>

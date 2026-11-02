@@ -16,7 +16,7 @@ const { dish, menu } = Astro.props;
 <li class="border-b border-line">
   <!-- A real link: it opens the dish sheet (Task 4) and works without JavaScript -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class:list={[
       'grid gap-3.5 py-3.5 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
       dish.imageUrl ? 'grid-cols-[1fr_92px]' : 'grid-cols-1',

@@ -1,6 +1,8 @@
 ---
 import { FLAVORVIEW_ADMIN_URL } from 'astro:env/server';
-import { DEFAULT_LOCALE } from '../lib/i18n/locales';
+import { PREVIEW_EXPIRED_STATUS, PREVIEW_TEMPLATE_PARAM, PREVIEW_TOKEN_PARAM } from '@flavorview/utils/menu-preview';
+import { getTranslator } from '../lib/i18n/i18n';
+import { resolveRequestLocale } from '../lib/i18n/resolve-locale';
 import MenuShell from '../components/MenuShell.astro';
 import MenuStatus from '../components/MenuStatus.astro';
 import PreviewNotice from '../components/menu/PreviewNotice.astro';
@@ -8,19 +10,20 @@ import MenuLayout from '../layouts/MenuLayout.astro';
 import { DEFAULT_BRAND_COLOR, LIGHT_BRAND_INK, NO_STORE_CACHE_CONTROL, SERVICE_UNAVAILABLE_STATUS } from '../lib/menu/constants';
 import { getBrandInk, getBrandTextColor, resolveBrandColor } from '../lib/menu/menu-view';
 import { loadMenuPreview } from '../lib/menu/preview/load-menu-preview';
-import { parsePreviewTemplate } from '../lib/menu/preview/preview-params';
+import { buildPreviewQuery, isThumbPreview, parsePreviewTemplate } from '../lib/menu/preview/preview-params';
 import { withSampleDishes } from '../lib/menu/preview/with-sample-dishes';
 import { buildMenuPageSeo, buildStatusPageSeo } from '../lib/menu/seo/menu-page-seo';
 import { buildMenuTitle } from '../lib/menu/seo/menu-metadata';
 import { getSiteUrl } from '../lib/menu/seo/seo-env';
 import { resolveTemplateKey } from '../lib/menu/templates/template-registry';
 
-const EXPIRED_STATUS = 401;
-const THUMB_PARAM_VALUE = '1';
-
-const token = Astro.url.searchParams.get('token') ?? '';
-const template = parsePreviewTemplate(Astro.url.searchParams.get('template'));
-const isThumb = Astro.url.searchParams.get('thumb') === THUMB_PARAM_VALUE;
+const { locale } = resolveRequestLocale(Astro);
+const t = getTranslator(locale);
+const token = Astro.url.searchParams.get(PREVIEW_TOKEN_PARAM) ?? '';
+const template = parsePreviewTemplate(Astro.url.searchParams.get(PREVIEW_TEMPLATE_PARAM));
+const isThumb = isThumbPreview(Astro.url);
+// Without JavaScript closing the sheet is a link: it keeps the preview query
+const closeHref = `${Astro.url.pathname}?${buildPreviewQuery(Astro.url)}`;
 
 const result = token && template ? await loadMenuPreview(token, template, () => Astro.clientAddress) : { kind: 'expired' as const };
 const { menu, isSample } = result.kind === 'menu' ? withSampleDishes(result.menu) : { menu: null, isSample: false };
@@ -28,7 +31,7 @@ const { menu, isSample } = result.kind === 'menu' ? withSampleDishes(result.menu
 // The preview is private (it can show an inactive restaurant) and only the admin app may frame it
 Astro.response.headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
 Astro.response.headers.set('Content-Security-Policy', `frame-ancestors ${new URL(FLAVORVIEW_ADMIN_URL).origin}`);
-if (result.kind === 'expired') Astro.response.status = EXPIRED_STATUS;
+if (result.kind === 'expired') Astro.response.status = PREVIEW_EXPIRED_STATUS;
 if (result.kind === 'error') Astro.response.status = SERVICE_UNAVAILABLE_STATUS;
 
 const brandColor = menu ? resolveBrandColor(menu.brandColor) : DEFAULT_BRAND_COLOR;
@@ -41,6 +44,7 @@ const menuTitle = menu ? buildMenuTitle(menu) : seo.title;
 
 <MenuLayout
   seo={seo}
+  locale={locale}
   brandColor={brandColor}
   brandInk={brandInk}
   brandText={brandText}
@@ -52,11 +56,11 @@ const menuTitle = menu ? buildMenuTitle(menu) : seo.title;
   {
     menu && (
       <>
-        <MenuShell menu={menu} openDish={null} closeHref={Astro.url.pathname} menuTitle={menuTitle} locale={DEFAULT_LOCALE} currentUrl={Astro.url} />
-        {isSample && !isThumb && <PreviewNotice />}
+        <MenuShell menu={menu} openDish={null} closeHref={closeHref} menuTitle={menuTitle} locale={locale} currentUrl={Astro.url} />
+        {isSample && !isThumb && <PreviewNotice locale={locale} />}
       </>
     )
   }
-  {result.kind === 'expired' && <MenuStatus title="La vista previa expiró" message="Vuelve a abrirla desde el panel." />}
-  {result.kind === 'error' && <MenuStatus title="No pudimos cargar la vista previa" message="Inténtalo de nuevo desde el panel." />}
+  {result.kind === 'expired' && <MenuStatus title={t('status.previewExpired.title')} message={t('status.previewExpired.message')} />}
+  {result.kind === 'error' && <MenuStatus title={t('status.previewError.title')} message={t('status.previewError.message')} />}
 </MenuLayout>

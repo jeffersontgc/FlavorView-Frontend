@@ -1,18 +1,21 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
-import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
 import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
 
 interface Props {
+  locale: Locale;
   sections: Pick<MenuSection, 'name' | 'slug'>[];
 }
 
-const { sections } = Astro.props;
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Sticky segmented bar; it scrolls sideways when the categories do not fit. Plain #anchors without JavaScript -->
 <nav
-  aria-label={CATEGORY_NAV_LABEL}
+  aria-label={t('menu.categoryNav')}
   data-category-tabs
   class="sticky top-0 z-3 overflow-x-auto bg-(--galeria-paper) px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 >

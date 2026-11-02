@@ -16,7 +16,7 @@ const { dish, menu } = Astro.props;
 <li>
   <!-- A real link: it opens the dish sheet and works without JavaScript. Without a photo the text takes the width -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class="mx-3 mb-2.5 flex items-center gap-3 rounded-3xl bg-white p-2.5 shadow-[0_6px_0_-2px_var(--fresca-card-shadow)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fresca-ink)"
   >
     {

@@ -1,6 +1,6 @@
 import { actions } from 'astro:actions';
 import { showFlashToast } from '../../flash-toast';
-import { buildMenuTemplateSavedMessage, MENU_TEMPLATE_FIELD_NAME } from '../menu-templates';
+import { BACKGROUND_FIELD_NAME, buildMenuTemplateSavedMessage, MENU_TEMPLATE_FIELD_NAME } from '../menu-templates';
 import { RESTAURANT_ERROR_MESSAGES } from '../restaurant-errors';
 
 // "Diseño del menú": picking a template previews it, "Guardar diseño" saves it in the background. Without JS the
@@ -118,7 +118,9 @@ const initMenuDesignCard = (card: HTMLElement): void => {
     saveButton.setAttribute('aria-busy', 'true');
     renderState();
     try {
-      const { data, error } = await actions.restaurant.saveMenuTemplate(new FormData(form));
+      const formData = new FormData(form);
+      formData.set(BACKGROUND_FIELD_NAME, '1');
+      const { data, error } = await actions.restaurant.saveMenuTemplate(formData);
       if (error?.code === UNAUTHORIZED_CODE) {
         // The session ended: the reload goes through the login
         window.location.reload();

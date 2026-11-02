@@ -74,7 +74,7 @@ const title = restaurant?.name ?? (result.kind === 'not-found' ? RESTAURANTS_MES
                 Editar
               </a>
               {
-                restaurant.isActive ? (
+                restaurant.config.isActive ? (
                   <ConfirmDialog
                     id="deactivate-restaurant"
                     triggerLabel="Desactivar"

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getTranslator } from '../i18n/i18n';
 import {
   buildDishGallerySlides,
   buildSlideLabel,
@@ -34,8 +35,8 @@ describe('dish gallery slides', () => {
   });
 
   it('labels each slide by its position among all slides', () => {
-    expect(buildSlideLabel({ kind: 'photo', url: SIDE }, 2, 5)).toBe('Foto 2 de 5');
-    expect(buildSlideLabel({ kind: 'model' }, 1, 3)).toBe('Modelo 3D 1 de 3');
+    expect(buildSlideLabel({ kind: 'photo', url: SIDE }, 2, 5, getTranslator('es'))).toBe('Foto 2 de 5');
+    expect(buildSlideLabel({ kind: 'model' }, 1, 3, getTranslator('es'))).toBe('Modelo 3D 1 de 3');
   });
 });
 

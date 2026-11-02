@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '../../../lib/i18n/locales';
 import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
-import { MERCADO_TAGLINE } from '../../../lib/menu/templates/template-copy';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import CornerControls from '../../menu/CornerControls.astro';
 import MenuPicture from '../../menu/MenuPicture.astro';
 import CoverTint from '../shared/CoverTint.astro';
@@ -14,6 +14,7 @@ interface Props {
 }
 
 const { menu, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Striped awning in the brand color, then the shop sign: the 16:9 cover with the logo and the name under it -->
@@ -34,7 +35,7 @@ const { menu, locale, currentUrl } = Astro.props;
       <TemplateLogo name={menu.name} logoUrl={menu.logoUrl} class="w-[54px] bg-brand text-[22px] font-extrabold text-brand-ink" />
       <div class="min-w-0">
         <h1 class="m-0 text-[22px] leading-none font-extrabold tracking-[-.02em]">{menu.name}</h1>
-        <p class="font-(family-name:--mercado-hand) text-[15px] font-bold text-brand-text">{MERCADO_TAGLINE}</p>
+        <p class="font-(family-name:--mercado-hand) text-[15px] font-bold text-brand-text">{t('templates.mercado.tagline')}</p>
       </div>
     </div>
   </div>

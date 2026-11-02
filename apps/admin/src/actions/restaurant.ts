@@ -17,7 +17,7 @@ import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
 import { readWifiFormValues, toWifiUpdateArgs, WIFI_REMOVE_ARGS } from '../lib/qr/wifi-form';
 import { setFlash } from '../lib/flash';
-import { isMenuTemplate, MENU_TEMPLATE_FIELD_NAME, toMenuTemplateFlashKey } from '../lib/restaurant/menu-templates';
+import { BACKGROUND_FIELD_NAME, isMenuTemplate, MENU_TEMPLATE_FIELD_NAME, toMenuTemplateFlashKey } from '../lib/restaurant/menu-templates';
 import { RESTAURANT_ERROR_MESSAGES, restaurantErrors } from '../lib/restaurant/restaurant-errors';
 import {
   buildBrandCandidate,
@@ -148,7 +148,8 @@ const saveMenuTemplate = defineAction({
     if (!isMenuTemplate(template)) return { ok: false, fieldErrors: {}, message: RESTAURANT_ERROR_MESSAGES.INVALID_REQUEST };
     try {
       await apiRequest(UpdateMyMenuTemplateDocument, { template }, context);
-      setFlash(context.cookies, toMenuTemplateFlashKey(template));
+      // The background post shows its own toast; only the no-JS form post leaves the flash for the next page
+      if (!formData.has(BACKGROUND_FIELD_NAME)) setFlash(context.cookies, toMenuTemplateFlashKey(template));
       return { ok: true };
     } catch (error) {
       return restaurantErrors.toApiFailure(error);

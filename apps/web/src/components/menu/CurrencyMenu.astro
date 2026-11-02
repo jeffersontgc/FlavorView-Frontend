@@ -8,14 +8,18 @@ import {
   type CornerTone,
 } from '../../lib/menu/corner-menu-styles';
 import type { MenuCurrency } from '../../lib/menu/menu-view';
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
 
 interface Props {
   // The restaurant's main currency: the one shown until the diner picks the other (the gate script applies a remembered choice)
   mainCurrency: MenuCurrency;
   tone: CornerTone;
+  locale: Locale;
 }
 
-const { mainCurrency, tone } = Astro.props;
+const { mainCurrency, tone, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Button with the current currency symbol -> "C$ / US$". The current one follows <html data-currency>, which
@@ -26,7 +30,7 @@ const { mainCurrency, tone } = Astro.props;
     data-corner-menu-button
     aria-haspopup="menu"
     aria-expanded="false"
-    aria-label="Moneda de los precios"
+    aria-label={t('currency.menuLabel')}
     class:list={[CORNER_BUTTON_BASE_CLASS, CORNER_BUTTON_TONE_CLASS[tone]]}
   >
     {CURRENCY_SWITCH_ORDER.map((currency) => <span data-currency-label={currency}>{CURRENCY_SYMBOLS[currency]}</span>)}

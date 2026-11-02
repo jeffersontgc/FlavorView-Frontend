@@ -5,7 +5,8 @@ import splashPaintSource from '../lib/menu/client/splash-paint.js?raw';
 import { SPLASH_LATEST_PAINT_MS, SPLASH_PAINT_MARK, SPLASH_SCREEN_SELECTOR } from '../lib/menu/constants';
 import type { MenuCurrency } from '../lib/menu/menu-view';
 import type { PageSeo } from '../lib/menu/seo/menu-page-seo';
-import { buildFontFaceCss } from '../lib/menu/templates/font-face-css';
+import { DEFAULT_LOCALE, type Locale } from '../lib/i18n/locales';
+import { buildFontFaceCss, buildLocaleFallbackCss } from '../lib/menu/templates/font-face-css';
 import { DEFAULT_TEMPLATE_KEY, TEMPLATE_FONTS, type MenuTemplateKey } from '../lib/menu/templates/template-registry';
 import SeoHead from '../components/seo/SeoHead.astro';
 import '../styles/global.css';
@@ -31,6 +32,8 @@ interface Props {
   isPreview?: boolean;
   // Preview as a thumbnail (inside the template selector): <html data-thumb> turns the interaction off
   isThumb?: boolean;
+  // Language of the interface: it becomes <html lang> and picks the Cyrillic / Chinese font fallback
+  locale?: Locale;
 }
 
 const {
@@ -45,13 +48,14 @@ const {
   template = DEFAULT_TEMPLATE_KEY,
   isPreview = false,
   isThumb = false,
+  locale = DEFAULT_LOCALE,
 } = Astro.props;
 const templateFonts = TEMPLATE_FONTS[template];
 ---
 
 <!doctype html>
 <html
-  lang="es"
+  lang={locale}
   data-currency={mainCurrency}
   data-preview={isPreview ? '' : undefined}
   data-thumb={isThumb ? '' : undefined}
@@ -85,7 +89,7 @@ const templateFonts = TEMPLATE_FONTS[template];
     }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <style is:inline set:html={buildFontFaceCss(templateFonts)} />
+    <style is:inline set:html={buildFontFaceCss(templateFonts) + buildLocaleFallbackCss(templateFonts, locale)} />
     {templateFonts.map((font) => <link rel="preload" href={font.url} as="font" type="font/woff2" crossorigin />)}
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={brandColor} />

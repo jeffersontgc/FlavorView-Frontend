@@ -1,14 +1,17 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import Icon from '@flavorview/ui/Icon.astro';
 import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
 import { resolveCategoryIcon } from '../../../lib/menu/templates/category-icon';
-import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
 
 interface Props {
+  locale: Locale;
   sections: Pick<MenuSection, 'name' | 'slug' | 'icon'>[];
 }
 
-const { sections } = Astro.props;
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Sticky side rail: each category with the icon its owner picked. The category in view lights up as the page scrolls
@@ -16,7 +19,7 @@ const { sections } = Astro.props;
 <!-- The column carries the rail's background and edge down the whole list; the nav inside it is the sticky part -->
 <div class="border-r border-(--lateral-line) bg-(--lateral-rail)">
 <nav
-  aria-label={CATEGORY_NAV_LABEL}
+  aria-label={t('menu.categoryNav')}
   data-lateral-rail
   class="sticky top-0 max-h-dvh overflow-y-auto px-1.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 >

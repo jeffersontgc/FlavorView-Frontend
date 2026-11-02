@@ -16,3 +16,12 @@ html[data-thumb] body {
 html[data-thumb] [data-corner-controls] {
   display: none;
 }
+
+/* Owner's preview (inside the admin iframe): scrolls as usual but the page scrollbar is hidden */
+html[data-preview] {
+  scrollbar-width: none;
+}
+
+html[data-preview]::-webkit-scrollbar {
+  display: none;
+}

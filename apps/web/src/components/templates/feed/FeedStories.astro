@@ -1,20 +1,23 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
 import { buildFeedStories } from '../../../lib/menu/templates/feed-stories';
-import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
 import MenuPicture from '../../menu/MenuPicture.astro';
 
 interface Props {
+  locale: Locale;
   sections: MenuSection[];
 }
 
-const { sections } = Astro.props;
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
 // One story per category: the photo of its first dish with a photo, or the category initial on the brand color
 const stories = buildFeedStories(sections);
 ---
 
 <!-- "Stories" row: tapping one jumps to its category (plain #anchors). More categories scroll sideways -->
-<nav aria-label={CATEGORY_NAV_LABEL} class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<nav aria-label={t('menu.categoryNav')} class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
   <ul class="flex w-max gap-3 px-3.5 pt-3 pb-2.5">
     {
       stories.map((story) => (

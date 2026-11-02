@@ -17,7 +17,7 @@ const { dish, menu } = Astro.props;
 <li>
   <!-- A real link: it opens the dish sheet and works without JavaScript. The price hangs on a tilted paper tag -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class="relative block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--mercado-ink)"
   >
     <div class="relative overflow-hidden rounded-xl border-4 border-(--mercado-card) shadow-[0_2px_0_var(--mercado-edge)]">

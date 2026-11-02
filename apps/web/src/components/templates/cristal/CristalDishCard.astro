@@ -16,7 +16,7 @@ const { dish, menu } = Astro.props;
 <li>
   <!-- Glass card: the square thumbnail and the text. Without a photo the text takes the width -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class="cristal-glass mx-3 mb-2.5 flex items-center gap-3 rounded-[20px] p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
   >
     {

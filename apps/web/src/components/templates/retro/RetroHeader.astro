@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '../../../lib/i18n/locales';
 import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildRetroTagline } from '../../../lib/menu/templates/template-text';
 import CornerControls from '../../menu/CornerControls.astro';
 import MenuPicture from '../../menu/MenuPicture.astro';
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const { menu, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <header class="relative">
@@ -46,7 +48,7 @@ const { menu, locale, currentUrl } = Astro.props;
 
   <div class="px-4 pt-[42px] pb-1.5 text-center">
     <h1 class="name m-0 font-(family-name:--retro-display) text-[28px] leading-none font-normal text-brand">{menu.name}</h1>
-    <p class="mt-2 text-xs font-bold">{buildRetroTagline(menu)}</p>
+    <p class="mt-2 text-xs font-bold">{buildRetroTagline(menu, t)}</p>
   </div>
 </header>
 

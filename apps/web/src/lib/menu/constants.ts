@@ -9,6 +9,10 @@ export const MIN_TEXT_CONTRAST = 4.5;
 
 export const MENU_ROUTE_PREFIX = '/menu';
 export const SHARED_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=300';
+// Pages whose language came from a cookie (or set it): never in a shared cache
+export const PRIVATE_CACHE_CONTROL = 'private, max-age=60';
+// What the language of a menu page depends on
+export const LOCALE_VARY = 'Accept-Language, Cookie';
 export const NO_STORE_CACHE_CONTROL = 'no-store';
 
 export const NOT_FOUND_STATUS = 404;

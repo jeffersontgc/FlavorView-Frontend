@@ -1,4 +1,5 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
 import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
 import { buildGaleriaSlots } from '../../../lib/menu/templates/galeria-rhythm';
 import GaleriaLargeTile from './GaleriaLargeTile.astro';
@@ -8,9 +9,10 @@ import GaleriaTextList from './GaleriaTextList.astro';
 interface Props {
   section: MenuSection;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { section, menu } = Astro.props;
+const { section, menu, locale } = Astro.props;
 const sectionId = buildSectionId(section.slug);
 const headingId = `${sectionId}-title`;
 // Large, large, pair of squares… and the dishes without a photo in a plain list at the end
@@ -29,7 +31,7 @@ const slots = buildGaleriaSlots(section.dishes);
   {section.description && <p class="mx-3.5 -mt-1 mb-2 text-xs text-(--galeria-muted)">{section.description}</p>}
   {
     slots.map((slot) => {
-      if (slot.kind === 'large') return <GaleriaLargeTile dish={slot.dish} menu={menu} />;
+      if (slot.kind === 'large') return <GaleriaLargeTile dish={slot.dish} menu={menu} locale={locale} />;
       if (slot.kind === 'pair')
         return (
           <div class="mx-3 mb-3 grid grid-cols-2 gap-2.5">

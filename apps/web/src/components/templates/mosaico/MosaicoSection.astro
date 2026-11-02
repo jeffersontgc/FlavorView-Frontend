@@ -1,4 +1,6 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
 import { buildMosaicoTiles } from '../../../lib/menu/templates/mosaico-tiles';
 import { formatDishCount } from '../../../lib/menu/templates/template-text';
@@ -9,9 +11,11 @@ import MosaicoWideTile from './MosaicoWideTile.astro';
 interface Props {
   section: MenuSection;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { section, menu } = Astro.props;
+const { section, menu, locale } = Astro.props;
+const t = getTranslator(locale);
 const sectionId = buildSectionId(section.slug);
 const headingId = `${sectionId}-title`;
 // The first dish with a photo goes wide, the rest in 4:3 tiles; the dishes without a photo in a list at the end
@@ -29,7 +33,7 @@ const { wide, tiles, textList } = buildMosaicoTiles(section.dishes);
     >
       {section.name}
     </h2>
-    <span class="shrink-0 text-[11.5px] opacity-85">{formatDishCount(section.dishes.length)}</span>
+    <span class="shrink-0 text-[11.5px] opacity-85">{formatDishCount(section.dishes.length, t)}</span>
   </div>
   {section.description && <p class="col-span-2 px-1 text-xs text-(--mosaico-muted)">{section.description}</p>}
   {wide && <MosaicoWideTile dish={wide} menu={menu} />}

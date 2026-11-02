@@ -1,4 +1,5 @@
 ---
+import type { Locale } from '../../lib/i18n/locales';
 import { DISH_SHEET_TITLE_ID } from '../../lib/menu/constants';
 import type { MenuDish, MenuSection, PublicMenu } from '../../lib/menu/menu-view';
 import { buildDishTitle } from '../../lib/menu/seo/menu-metadata';
@@ -14,9 +15,10 @@ interface Props {
   closeHref: string;
   // Page title of the menu, put back when the sheet closes
   menuTitle: string;
+  locale: Locale;
 }
 
-const { sections, menu, openDish, closeHref, menuTitle } = Astro.props;
+const { sections, menu, openDish, closeHref, menuTitle, locale } = Astro.props;
 const dishes = sections.flatMap((section) => section.dishes);
 // The template's theme reaches the sheet (and the dish content cloned into it) as --sheet-* variables
 const themeStyle = buildSheetThemeStyle(SHEET_THEMES[resolveTemplateKey(menu.menuTemplate)]);
@@ -47,7 +49,7 @@ const themeStyle = buildSheetThemeStyle(SHEET_THEMES[resolveTemplateKey(menu.men
       <span class="h-[5px] w-10 rounded-[3px] bg-(--sheet-line)"></span>
     </div>
     <div data-sheet-content>
-      {openDish && <DishSheetContent dish={openDish} menu={menu} closeHref={closeHref} />}
+      {openDish && <DishSheetContent dish={openDish} menu={menu} closeHref={closeHref} locale={locale} />}
     </div>
   </div>
 </dialog>
@@ -56,7 +58,7 @@ const themeStyle = buildSheetThemeStyle(SHEET_THEMES[resolveTemplateKey(menu.men
 {
   dishes.map((dish) => (
     <template data-dish-template={dish.slug} data-dish-uuid={dish.uuid} data-dish-title={buildDishTitle(dish.name, menu.name)}>
-      <DishSheetContent dish={dish} menu={menu} closeHref={closeHref} />
+      <DishSheetContent dish={dish} menu={menu} closeHref={closeHref} locale={locale} />
     </template>
   ))
 }

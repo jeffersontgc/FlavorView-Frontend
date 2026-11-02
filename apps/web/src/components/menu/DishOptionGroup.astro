@@ -1,4 +1,6 @@
 ---
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
 import { EXTRA_COST_PREFIX } from '../../lib/menu/constants';
 import { getOptionRuleLabel, type DishOption, type PublicMenu } from '../../lib/menu/menu-view';
 import MenuPrice from './MenuPrice.astro';
@@ -6,9 +8,11 @@ import MenuPrice from './MenuPrice.astro';
 interface Props {
   option: DishOption;
   menu: Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { option, menu } = Astro.props;
+const { option, menu, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 {/* Informative only: the menu is for looking, not ordering */}
@@ -16,7 +20,7 @@ const { option, menu } = Astro.props;
   <h3 class="mb-1 flex items-center justify-between gap-3 text-sm font-semibold">
     {option.name}
     <span class="shrink-0 rounded-full border border-line bg-white px-2 py-px text-[11.5px] font-semibold text-ink-2">
-      {getOptionRuleLabel(option)}
+      {getOptionRuleLabel(option, t)}
     </span>
   </h3>
   <ul>

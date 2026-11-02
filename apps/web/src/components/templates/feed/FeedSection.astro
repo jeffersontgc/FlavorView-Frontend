@@ -1,13 +1,15 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
 import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
 import FeedPost from './FeedPost.astro';
 
 interface Props {
   section: MenuSection;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { section, menu } = Astro.props;
+const { section, menu, locale } = Astro.props;
 const sectionId = buildSectionId(section.slug);
 const headingId = `${sectionId}-title`;
 ---
@@ -23,6 +25,6 @@ const headingId = `${sectionId}-title`;
   </h2>
   {section.description && <p class="mx-3.5 -mt-1 mb-2.5 text-xs text-(--feed-muted)">{section.description}</p>}
   <ul>
-    {section.dishes.map((dish) => <FeedPost dish={dish} menu={menu} />)}
+    {section.dishes.map((dish) => <FeedPost dish={dish} menu={menu} locale={locale} />)}
   </ul>
 </section>

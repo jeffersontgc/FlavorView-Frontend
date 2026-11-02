@@ -1,8 +1,8 @@
 ---
+import { getTranslator } from '../../../lib/i18n/i18n';
 import type { Locale } from '../../../lib/i18n/locales';
 import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
 import { findFeaturedDish } from '../../../lib/menu/templates/featured-dish';
-import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
 import DishSheet from '../../menu/DishSheet.astro';
 import ImpactoFeatured from './ImpactoFeatured.astro';
 import ImpactoHeader from './ImpactoHeader.astro';
@@ -24,6 +24,7 @@ interface Props {
 }
 
 const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
 // The featured dish also stays in its own category, as in the mockup
 const featuredDish = findFeaturedDish(menu);
 ---
@@ -34,20 +35,20 @@ const featuredDish = findFeaturedDish(menu);
     {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
     <div data-sheet-background inert={openDish !== null}>
       <ImpactoHeader menu={menu} locale={locale} currentUrl={currentUrl} />
-      {sections.length > 0 && <ImpactoTabs sections={sections} />}
+      {sections.length > 0 && <ImpactoTabs sections={sections} locale={locale} />}
       <main id="fv-menu">
-        {featuredDish && <ImpactoFeatured dish={featuredDish} menu={menu} />}
+        {featuredDish && <ImpactoFeatured dish={featuredDish} menu={menu} locale={locale} />}
         {
           sections.length > 0 ? (
             sections.map((section) => <ImpactoSection section={section} menu={menu} />)
           ) : (
-            <p class="px-6 pt-10 text-center">{EMPTY_MENU_MESSAGE}</p>
+            <p class="px-6 pt-10 text-center">{t('menu.emptyMenu')}</p>
           )
         }
       </main>
       <div data-menu-end aria-hidden="true" class="h-px"></div>
     </div>
-    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} locale={locale} />
   </div>
 </div>
 

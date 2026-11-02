@@ -1,19 +1,22 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
-import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
 import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
 
 interface Props {
+  locale: Locale;
   sections: Pick<MenuSection, 'name' | 'slug'>[];
 }
 
-const { sections } = Astro.props;
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Sticky tabs; more categories scroll sideways. Plain #anchors without JavaScript. Each tab's invisible ::after grows
      its touch target to 47 px; it stays inside the bar's padding, so the scroller does not clip it -->
 <nav
-  aria-label={CATEGORY_NAV_LABEL}
+  aria-label={t('menu.categoryNav')}
   data-category-tabs
   class="sticky top-0 z-3 overflow-x-auto bg-(--mosaico-paper) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 >

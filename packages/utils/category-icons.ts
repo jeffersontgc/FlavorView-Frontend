@@ -1,0 +1,48 @@
+// Mirrors CATEGORY_ICONS in web-be/src/utils/constants.ts; every name exists in the @flavorview/ui icon registry
+export const CATEGORY_ICONS = [
+  'utensils',
+  'salad',
+  'soup',
+  'beef',
+  'drumstick',
+  'fish',
+  'shrimp',
+  'pizza',
+  'sandwich',
+  'egg-fried',
+  'croissant',
+  'cake-slice',
+  'ice-cream-cone',
+  'cookie',
+  'coffee',
+  'cup-soda',
+  'wine',
+  'beer',
+  'martini',
+  'citrus',
+] as const;
+
+export type CategoryIconName = (typeof CATEGORY_ICONS)[number];
+
+export const CATEGORY_ICON_LABELS: Record<CategoryIconName, string> = {
+  utensils: 'Cubiertos',
+  salad: 'Ensalada',
+  soup: 'Sopa',
+  beef: 'Carne',
+  drumstick: 'Pollo',
+  fish: 'Pescado',
+  shrimp: 'Mariscos',
+  pizza: 'Pizza',
+  sandwich: 'Sándwich',
+  'egg-fried': 'Desayunos',
+  croissant: 'Panadería',
+  'cake-slice': 'Postres',
+  'ice-cream-cone': 'Helados',
+  cookie: 'Galletas',
+  coffee: 'Café',
+  'cup-soda': 'Refrescos',
+  wine: 'Vinos',
+  beer: 'Cervezas',
+  martini: 'Cócteles',
+  citrus: 'Jugos',
+};

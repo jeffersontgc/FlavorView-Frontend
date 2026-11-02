@@ -1,7 +1,8 @@
 ---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import { buildDishHref, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
 import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
-import { IMPACTO_FEATURED_LABEL } from '../../../lib/menu/templates/template-copy';
 import MenuPicture from '../../menu/MenuPicture.astro';
 import MenuPrice from '../../menu/MenuPrice.astro';
 import DishPlaceholder from '../shared/DishPlaceholder.astro';
@@ -9,18 +10,20 @@ import DishPlaceholder from '../shared/DishPlaceholder.astro';
 interface Props {
   dish: MenuDish;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
 }
 
-const { dish, menu } = Astro.props;
+const { dish, menu, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
-<!-- "RECOMENDADO" block: the featured dish, which also stays in its category -->
+<!-- Featured block: the featured dish, which also stays in its category -->
 <a
-  href={buildDishHref(dish.slug)}
+  href={buildDishHref(dish.slug, Astro.url)}
   class="mx-3.5 my-2.5 grid grid-cols-[1fr_128px] items-stretch overflow-hidden rounded-[20px] bg-(--impacto-ink) text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--impacto-ink)"
 >
   <div class="p-3.5">
-    <span class="block text-[10px] font-extrabold tracking-[.1em] text-(--impacto-pop)">{IMPACTO_FEATURED_LABEL}</span>
+    <span class="block text-[10px] font-extrabold tracking-[.1em] text-(--impacto-pop)">{t('templates.impacto.featured')}</span>
     <strong class="mt-1 mb-2 block font-(family-name:--impacto-display) text-[21px] leading-none font-normal uppercase">{dish.name}</strong>
     <span class="inline-block rounded-[10px] bg-(--impacto-pop) px-2.5 py-1 text-[15px] font-black text-(--impacto-ink) tabular-nums">
       <MenuPrice amount={dish.price} menu={menu} />

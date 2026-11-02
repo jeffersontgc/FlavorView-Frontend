@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '../../../lib/i18n/locales';
 import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
-import { FRESCA_TAGLINE } from '../../../lib/menu/templates/template-copy';
+import { getTranslator } from '../../../lib/i18n/i18n';
 import CornerControls from '../../menu/CornerControls.astro';
 import MenuPicture from '../../menu/MenuPicture.astro';
 import CoverTint from '../shared/CoverTint.astro';
@@ -14,6 +14,7 @@ interface Props {
 }
 
 const { menu, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Brand-colored block with the logo, the name and the whole 16:9 cover inside -->
@@ -27,7 +28,7 @@ const { menu, locale, currentUrl } = Astro.props;
       />
       <div class="min-w-0">
         <h1 class="m-0 font-(family-name:--fresca-display) text-2xl leading-[1.05] font-semibold">{menu.name}</h1>
-        <p class="mt-0.5 text-xs font-bold">{FRESCA_TAGLINE}</p>
+        <p class="mt-0.5 text-xs font-bold">{t('templates.fresca.tagline')}</p>
       </div>
     </div>
     <div class="relative z-1 mt-3 aspect-video overflow-hidden rounded-[18px] border-3 border-white">

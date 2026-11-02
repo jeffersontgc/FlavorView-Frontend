@@ -53,9 +53,9 @@ describe('dish form → schema', () => {
 
 describe('category form → schema', () => {
   it('clears an emptied description on update', () => {
-    const data = categorySchema.parse(buildCategoryCandidate({ name: 'Postres', description: '   ' }));
+    const data = categorySchema.parse(buildCategoryCandidate({ name: 'Postres', description: '   ', icon: '' }));
 
-    expect(toCategoryUpdateArgs(data)).toEqual({ name: 'Postres', description: null });
+    expect(toCategoryUpdateArgs(data)).toEqual({ name: 'Postres', description: null, icon: null });
   });
 });
 

@@ -1,0 +1,54 @@
+{
+  "language": {
+    "menuLabel": "Язык: {{name}}"
+  },
+  "currency": {
+    "menuLabel": "Валюта цен"
+  },
+  "menu": {
+    "categoryNav": "Разделы меню",
+    "emptyMenu": "В этом меню пока нет блюд."
+  },
+  "dishSheet": {
+    "close": "Закрыть",
+    "rotateHint": "Вращайте пальцем",
+    "viewInAr": "Посмотреть у меня на столе",
+    "model3dAlt": "3D-модель: {{name}}",
+    "photosOf": "Фотографии: {{name}}",
+    "carousel": "карусель",
+    "slide": "слайд",
+    "previousPhoto": "Предыдущее фото",
+    "nextPhoto": "Следующее фото",
+    "goToSlide": "Перейти: {{label}}",
+    "photoSlide": "Фото {{position}} из {{total}}",
+    "modelSlide": "3D-модель {{position}} из {{total}}"
+  },
+  "options": {
+    "chooseExactly": "Выберите: {{min}}",
+    "chooseRange": "Выберите от {{min}} до {{max}}",
+    "optional": "По желанию",
+    "optionalUpTo": "По желанию · не более {{max}}"
+  },
+  "templates": {
+    "retro": { "tagline": "Вкус, как раньше" },
+    "fresca": { "tagline": "Чего вам хочется сегодня?" },
+    "mercado": { "tagline": "домашняя кухня, каждый день" },
+    "impacto": { "featured": "РЕКОМЕНДУЕМ" },
+    "galeria": { "viewAtTable": "Посмотреть у себя на столе" },
+    "feed": { "view3d": "Смотреть в 3D", "viewDetail": "Подробнее" },
+    "mosaico": {
+      "dishCount_one": "{{count}} блюдо",
+      "dishCount_few": "{{count}} блюда",
+      "dishCount_many": "{{count}} блюд",
+      "dishCount_other": "{{count}} блюда"
+    }
+  },
+  "status": {
+    "notFound": { "title": "Мы не нашли это меню", "message": "Проверьте ссылку или отсканируйте QR-код ещё раз." },
+    "unavailable": { "title": "Это меню сейчас недоступно", "message": "Попробуйте ещё раз чуть позже." },
+    "error": { "title": "Не удалось загрузить меню", "message": "Похоже, проблема с соединением. Попробуйте ещё раз.", "retry": "Повторить" },
+    "previewExpired": { "title": "Срок действия предпросмотра истёк", "message": "Откройте его снова из панели управления." },
+    "previewError": { "title": "Не удалось загрузить предпросмотр", "message": "Попробуйте ещё раз из панели управления." },
+    "sampleDishesNotice": "Показаны примеры блюд"
+  }
+}

@@ -18,7 +18,7 @@ const { dish, menu } = Astro.props;
 <li>
   <!-- A real link: it opens the dish sheet and works without JavaScript -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class="mx-3.5 mb-2.5 grid grid-cols-[104px_1fr] items-center gap-3 rounded-[18px] border-2 border-(--impacto-card-line) bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--impacto-ink)"
   >
     {
