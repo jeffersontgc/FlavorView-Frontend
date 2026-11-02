@@ -1,10 +1,11 @@
 import {
+  isScanRing,
   MAX_SCAN_PHOTOS,
   MIN_SHUTTER_INTERVAL_MS,
   PHOTO_COUNT_SHUTTER_INTERVAL_MS,
   RING_DONE_VIBRATION_MS,
   SCAN_RINGS,
-  SOFT_HINT_GRACE_MS,
+  SHOT_VIBRATION_MS,
   type ScanRing,
 } from './capture-constants';
 import {
@@ -30,7 +31,8 @@ import type {
   RestoredPhoto,
   UploadStopReason,
 } from './capture-session-types';
-import { evaluateQuality, isSoftHint, QUALITY_THRESHOLDS, type FrameMetrics, type PoseSignals, type QualityHint, type QualityVerdict } from './quality-check';
+import { smoothPlate } from './plate-ellipse';
+import { evaluateQuality, isBlockingHint, QUALITY_THRESHOLDS, type FrameMetrics, type PoseSignals } from './quality-check';
 import {
   checkOrientationTimeout,
   createRingTracker,
@@ -47,8 +49,6 @@ import {
 
 const ACTIVE_CAPTURE_STATUSES: readonly CaptureStatus[] = ['capturing', 'paused'];
 const LEAVABLE_STATUSES: readonly CaptureStatus[] = ['permission', 'capturing', 'paused', 'review'];
-// Hints that make even a manual shot useless
-const UNUSABLE_HINTS: readonly QualityHint[] = ['too_dark', 'too_bright', 'blurry'];
 
 const UPLOAD_STOP_NOTICES: Readonly<Record<UploadStopReason, CaptureNotice>> = {
   unauthorized: 'session_expired',
@@ -65,17 +65,8 @@ const getMsSinceLastShot = (session: CaptureSession, nowMs: number): number =>
 
 const getShutterInterval = (mode: TrackerMode): number => (mode === 'photo_count' ? PHOTO_COUNT_SHUTTER_INTERVAL_MS : MIN_SHUTTER_INTERVAL_MS);
 
-// The soft hint shown now has stayed the same for the grace period
-const hasSoftHintSettled = (session: CaptureSession, nowMs: number): boolean =>
-  isSoftHint(session.hint) && session.softHintSinceMs !== null && nowMs - session.softHintSinceMs >= SOFT_HINT_GRACE_MS;
-
-// A good frame, or one whose only problem is a framing hint that has persisted for the grace period
-// (a patterned table must not block auto-capture). Exposure, blur and tilt always block.
-// `session` already carries this frame's hint and its softHintSinceMs
-export const isFrameAcceptable = (session: CaptureSession, quality: QualityVerdict, nowMs: number): boolean =>
-  quality.ok || (quality.hint === session.hint && hasSoftHintSettled(session, nowMs));
-
-// Auto-capture rule: capturing, a known mode, an acceptable frame, an empty sector, the shutter rested
+// Auto-capture rule: capturing, a known mode, a frame that passed the blocking checks (framing and tilt
+// hints are advice and never hold it back), an empty sector, the shutter rested
 // (350 ms; 1.2 s in photo-count mode), room under the cap, and the current ring still incomplete
 export const shouldCapture = (session: CaptureSession, isSectorFilled: boolean, isFrameAccepted: boolean, msSinceLast: number): boolean =>
   session.status === 'capturing' &&
@@ -96,7 +87,8 @@ export const createCaptureSession = (scanUuid: string, nowMs: number): CaptureSe
   lastShotAtMs: null,
   tracker: createRingTracker(nowMs),
   hint: 'ok',
-  softHintSinceMs: null,
+  lastFrame: null,
+  plate: null,
   notice: null,
 });
 
@@ -147,8 +139,8 @@ const buildPhoto = (session: CaptureSession, nowMs: number): CapturedPhoto => ({
   capturedAtMs: nowMs,
 });
 
-// Records the shot right away (so a second frame 16 ms later cannot fire again) and, when it completes
-// the ring, vibrates and moves on to the next incomplete ring
+// Records the shot right away (so a second frame 16 ms later cannot fire again) with a short tick and,
+// when it completes the ring, a longer vibration and a move to the next incomplete ring
 const takePhoto = (session: CaptureSession, nowMs: number): CaptureTransition => {
   const photo = buildPhoto(session, nowMs);
   const wasRingComplete = getRingCoverage(session, session.ring).isComplete;
@@ -156,7 +148,9 @@ const takePhoto = (session: CaptureSession, nowMs: number): CaptureTransition =>
   const notice = photos.length >= MAX_SCAN_PHOTOS ? 'max_photos' : session.notice;
   const next: CaptureSession = { ...session, photos, lastShotAtMs: nowMs, notice };
   const captureEffect: CaptureEffect = { type: 'capture', photo };
-  if (wasRingComplete || !getRingCoverage(next, session.ring).isComplete) return { session: next, effects: [captureEffect] };
+  if (wasRingComplete || !getRingCoverage(next, session.ring).isComplete) {
+    return { session: next, effects: [captureEffect, { type: 'vibrate', durationMs: SHOT_VIBRATION_MS }] };
+  }
   return { session: advanceAfterRingDone(next, session.ring), effects: [captureEffect, { type: 'vibrate', durationMs: RING_DONE_VIBRATION_MS }] };
 };
 
@@ -165,19 +159,17 @@ const getPoseSignals = (session: CaptureSession): PoseSignals | undefined => {
   return hasPose(session) && pose ? { isTilted: isPoseTilted(pose, session.ring), degreesPerSecond } : undefined;
 };
 
-// The grace period of a soft hint runs while that same hint stays; any other hint restarts it
-const getSoftHintSince = (session: CaptureSession, hint: QualityHint, nowMs: number): number | null => {
-  if (!isSoftHint(hint)) return null;
-  return hint === session.hint && session.softHintSinceMs !== null ? session.softHintSinceMs : nowMs;
-};
-
 const handleFrame = (session: CaptureSession, metrics: FrameMetrics, nowMs: number): CaptureTransition => {
   if (session.status !== 'capturing') return unchanged(session);
   const timed = withTracker(session, checkOrientationTimeout(session.tracker, nowMs));
   const quality = evaluateQuality(metrics, QUALITY_THRESHOLDS, getPoseSignals(timed));
-  const next = { ...timed, hint: quality.hint, softHintSinceMs: getSoftHintSince(timed, quality.hint, nowMs) };
-  const isFrameAccepted = isFrameAcceptable(next, quality, nowMs);
-  if (!shouldCapture(next, isCurrentSectorFilled(next), isFrameAccepted, getMsSinceLastShot(next, nowMs))) return unchanged(next);
+  const next: CaptureSession = {
+    ...timed,
+    hint: quality.hint,
+    lastFrame: { metrics, isAccepted: quality.ok, atMs: nowMs },
+    plate: smoothPlate(timed.plate, metrics.plate),
+  };
+  if (!shouldCapture(next, isCurrentSectorFilled(next), quality.ok, getMsSinceLastShot(next, nowMs))) return unchanged(next);
   return takePhoto(next, nowMs);
 };
 
@@ -189,7 +181,7 @@ const handleManualCapture = (session: CaptureSession, nowMs: number): CaptureTra
     session.tracker.mode !== 'waiting' &&
     session.photos.length < MAX_SCAN_PHOTOS &&
     getMsSinceLastShot(session, nowMs) >= MIN_SHUTTER_INTERVAL_MS &&
-    !UNUSABLE_HINTS.includes(session.hint);
+    !isBlockingHint(session.hint);
   return isAllowed ? takePhoto(session, nowMs) : unchanged(session);
 };
 
@@ -209,7 +201,7 @@ const handlePermissions = (session: CaptureSession, event: Extract<CaptureEvent,
   if (event.camera !== 'granted') return unchanged({ ...session, notice: 'camera_denied' });
   const isMotionGranted = event.motion === 'granted';
   const tracker = getStartTracker(session, isMotionGranted, event.nowMs);
-  return unchanged({ ...session, status: 'capturing', tracker, notice: getStartNotice(tracker), lastShotAtMs: null, softHintSinceMs: null });
+  return unchanged({ ...session, status: 'capturing', tracker, notice: getStartNotice(tracker), lastShotAtMs: null, plate: null });
 };
 
 const removePhoto = (session: CaptureSession, index: number): CaptureSession => ({
@@ -218,11 +210,13 @@ const removePhoto = (session: CaptureSession, index: number): CaptureSession => 
 });
 
 // Undo drops the last shot and re-opens its sector (and its ring, if that shot had completed it).
-// A photo the server already has is not undone: the API would keep it
+// A photo the server already has is not undone: the API would keep it. A restored photo of the retired
+// middle turn keeps the current ring
 const handleUndo = (session: CaptureSession): CaptureTransition => {
   const lastPhoto = session.photos.at(-1);
   if (!isActiveCapture(session) || !lastPhoto || session.uploadedIndexes.includes(lastPhoto.index)) return unchanged(session);
-  const next = { ...removePhoto(session, lastPhoto.index), ring: lastPhoto.ring, lastShotAtMs: null };
+  const ring = isScanRing(lastPhoto.ring) ? lastPhoto.ring : session.ring;
+  const next = { ...removePhoto(session, lastPhoto.index), ring, lastShotAtMs: null };
   return { session: next, effects: [{ type: 'delete_photo', index: lastPhoto.index }] };
 };
 
@@ -307,8 +301,8 @@ export const transition = (session: CaptureSession, event: CaptureEvent): Captur
     case 'pause':
       return moveStatus(session, 'capturing', 'paused');
     case 'resume':
-      // The grace period only counts frames actually seen: a long pause must not pre-approve a soft hint
-      return session.status === 'paused' ? unchanged({ ...session, status: 'capturing', softHintSinceMs: null }) : unchanged(session);
+      // The phone moved during the pause: the old plate outline would point at the wrong place
+      return session.status === 'paused' ? unchanged({ ...session, status: 'capturing', plate: null }) : unchanged(session);
     case 'select_ring':
       return unchanged(isActiveCapture(session) ? { ...session, ring: event.ring } : session);
     case 'finish':

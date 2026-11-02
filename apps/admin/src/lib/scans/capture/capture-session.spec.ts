@@ -1,13 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SCAN_PHOTOS, MIN_SCAN_PHOTOS, SOFT_HINT_GRACE_MS } from './capture-constants';
+import { MAX_SCAN_PHOTOS, MIN_SCAN_PHOTOS, RING_DONE_VIBRATION_MS, SHOT_VIBRATION_MS } from './capture-constants';
 import { canFinish, getRingCoverage, getOverallCoverage } from './capture-selectors';
 import { createCaptureSession, restoreSession, shouldCapture, transition } from './capture-session';
 import type { CaptureEffect, CaptureEvent, CaptureSession, CapturedPhoto, RestoredPhoto } from './capture-session-types';
 import { BLURRY_METRICS, DARK_METRICS, GOOD_METRICS, OFF_CENTER_METRICS, readingAt, RING_PITCH_DEGREES } from './capture.test-helper';
-import type { FrameMetrics } from './quality-check';
+import { RETICLE_ELLIPSE, type FrameMetrics } from './quality-check';
 
 const SCAN_UUID = '6f1c2b8e-3a4d-4e5f-9a0b-1c2d3e4f5a6b';
-const TOO_CLOSE_METRICS: FrameMetrics = { ...GOOD_METRICS, edgeSpread: 1.8 };
+// A confident plate fit 40% wider than the reticle
+const WIDE_PLATE_SCALE = 1.4;
+const TOO_CLOSE_METRICS: FrameMetrics = {
+  ...GOOD_METRICS,
+  plate: {
+    centerX: RETICLE_ELLIPSE.centerX,
+    centerY: RETICLE_ELLIPSE.centerY,
+    radiusX: RETICLE_ELLIPSE.radiusX * WIDE_PLATE_SCALE,
+    radiusY: RETICLE_ELLIPSE.radiusY * WIDE_PLATE_SCALE,
+    confidence: 0.9,
+  },
+};
+// Total photo target of the two rings (24 + 16)
+const ALL_RINGS_PHOTOS = 40;
 
 type Run = { session: CaptureSession; effects: CaptureEffect[] };
 
@@ -33,6 +46,9 @@ const orientation = (heading: number, nowMs: number, pitch: number = RING_PITCH_
 const captures = (effects: readonly CaptureEffect[]): CapturedPhoto[] =>
   effects.flatMap((effect) => (effect.type === 'capture' ? [effect.photo] : []));
 
+const vibrations = (effects: readonly CaptureEffect[]): number[] =>
+  effects.flatMap((effect) => (effect.type === 'vibrate' ? [effect.durationMs] : []));
+
 // Photo-count mode, one good frame per shutter rest: every frame is a shot until the rings are full
 const shootPhotoCount = (session: CaptureSession, count: number, startMs = 0): Run =>
   run(
@@ -57,8 +73,8 @@ const photoAt = (index: number, ring: CapturedPhoto['ring'], sector: number | nu
 
 const withPhotos = (session: CaptureSession, photos: CapturedPhoto[]): CaptureSession => ({ ...session, photos });
 
-const photoCountPhotos = (low: number, mid: number, top: number): CapturedPhoto[] => {
-  const rings = [...Array<'low'>(low).fill('low'), ...Array<'mid'>(mid).fill('mid'), ...Array<'top'>(top).fill('top')];
+const photoCountPhotos = (low: number, top: number): CapturedPhoto[] => {
+  const rings = [...Array<'low'>(low).fill('low'), ...Array<'top'>(top).fill('top')];
   return rings.map((ring, index) => photoAt(index, ring, null));
 };
 
@@ -131,24 +147,24 @@ describe('sector coverage', () => {
     expect(getRingCoverage(session, 'low').filledSectors[0]).toBe(true);
   });
 
-  it('completes the low ring after 24 sectors with one vibration and moves on to mid', () => {
+  it('ticks on every shot, vibrates longer when the low ring completes after 24 sectors and moves on to top', () => {
     const { session, effects } = walkLowRing(startCapture('granted'), 24);
 
     expect(captures(effects)).toHaveLength(24);
     expect(getRingCoverage(session, 'low').isComplete).toBe(true);
-    expect(effects.filter(({ type }) => type === 'vibrate')).toEqual([{ type: 'vibrate', durationMs: 30 }]);
-    expect(session.ring).toBe('mid');
+    expect(vibrations(effects)).toEqual([...Array<number>(23).fill(SHOT_VIBRATION_MS), RING_DONE_VIBRATION_MS]);
+    expect(session.ring).toBe('top');
   });
 
-  it('blocks auto-capture while the phone is held at another ring height', () => {
+  it('only advises while the phone is held at another ring height: the shot is still taken', () => {
     const { session, effects } = run(startCapture('granted'), [
-      orientation(1, 100, RING_PITCH_DEGREES.mid),
+      orientation(1, 100, RING_PITCH_DEGREES.top),
       frame(100),
       frame(5000),
     ]);
 
     expect(session.hint).toBe('tilted');
-    expect(captures(effects)).toHaveLength(0);
+    expect(captures(effects)).toHaveLength(1);
   });
 });
 
@@ -167,7 +183,7 @@ describe('undo', () => {
     const walked = walkLowRing(startCapture('granted'), 24);
     const undone = transition(walked.session, { type: 'undo' });
 
-    expect(walked.session.ring).toBe('mid');
+    expect(walked.session.ring).toBe('top');
     expect(undone.session.ring).toBe('low');
     expect(getRingCoverage(undone.session, 'low').isComplete).toBe(false);
   });
@@ -194,11 +210,11 @@ describe('undo', () => {
 });
 
 describe('photo-count mode', () => {
-  it('completes every ring by count (24 / 24 / 16) and can then finish', () => {
-    const { session, effects } = shootPhotoCount(startCapture('denied'), 70);
+  it('completes every ring by count (24 / 16) and can then finish', () => {
+    const { session, effects } = shootPhotoCount(startCapture('denied'), 50);
 
-    expect(captures(effects)).toHaveLength(64);
-    expect(effects.filter(({ type }) => type === 'vibrate')).toHaveLength(3);
+    expect(captures(effects)).toHaveLength(ALL_RINGS_PHOTOS);
+    expect(vibrations(effects).filter((durationMs) => durationMs === RING_DONE_VIBRATION_MS)).toHaveLength(2);
     expect(canFinish(session)).toBe(true);
     expect(getOverallCoverage(session)).toBe(100);
   });
@@ -214,14 +230,14 @@ describe('photo limits and finishing', () => {
   });
 
   it('refuses to finish with an incomplete ring even past 20 photos', () => {
-    const { session } = shootPhotoCount(startCapture('denied'), 40);
+    const { session } = shootPhotoCount(startCapture('denied'), 30);
 
-    expect(session.photos).toHaveLength(40);
+    expect(session.photos).toHaveLength(30);
     expect(transition(session, { type: 'finish' }).session.status).toBe('capturing');
   });
 
   it('finishes into review, releasing the camera and starting the upload', () => {
-    const { session } = shootPhotoCount(startCapture('denied'), 64);
+    const { session } = shootPhotoCount(startCapture('denied'), ALL_RINGS_PHOTOS);
     const finished = transition(session, { type: 'finish' });
 
     expect(finished.session.status).toBe('review');
@@ -229,10 +245,10 @@ describe('photo limits and finishing', () => {
   });
 
   it.each([
-    [photoCountPhotos(24, 24, 16), true],
-    [photoCountPhotos(24, 24, 15), false],
-    [photoCountPhotos(MAX_SCAN_PHOTOS, 0, 0), true],
-    [photoCountPhotos(MAX_SCAN_PHOTOS - 1, 0, 0), false],
+    [photoCountPhotos(24, 16), true],
+    [photoCountPhotos(24, 15), false],
+    [photoCountPhotos(MAX_SCAN_PHOTOS, 0), true],
+    [photoCountPhotos(MAX_SCAN_PHOTOS - 1, 0), false],
   ])('canFinish with %# photos-set is %s', (photos, expected) => {
     const session = withPhotos({ ...startCapture('denied') }, photos);
 
@@ -251,8 +267,8 @@ describe('photo limits and finishing', () => {
   });
 
   it(`caps auto shots at ${MAX_SCAN_PHOTOS}`, () => {
-    // The mid ring stays incomplete, so only the cap can stop auto-capture
-    const almostFull = { ...withPhotos(startCapture('denied'), photoCountPhotos(MAX_SCAN_PHOTOS - 10, 9, 0)), ring: 'mid' as const };
+    // The top ring stays incomplete, so only the cap can stop auto-capture
+    const almostFull = { ...withPhotos(startCapture('denied'), photoCountPhotos(MAX_SCAN_PHOTOS - 10, 9)), ring: 'top' as const };
     const { effects, session } = run(almostFull, [frame(0), frame(1200), frame(2400)]);
 
     expect(captures(effects)).toHaveLength(1);
@@ -297,7 +313,7 @@ describe('exit and restore', () => {
     expect(restored.status).toBe('idle');
     expect(restored.photos).toHaveLength(24);
     expect(restored.uploadedIndexes).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(restored.ring).toBe('mid');
+    expect(restored.ring).toBe('top');
     expect(restored.tracker.mode).toBe('waiting');
   });
 
@@ -314,14 +330,15 @@ describe('exit and restore', () => {
 
 describe('upload and submit', () => {
   const reviewWith = (uploadedIndexes: number[]): CaptureSession => {
-    const { session } = shootPhotoCount(startCapture('denied'), 64);
+    const { session } = shootPhotoCount(startCapture('denied'), ALL_RINGS_PHOTOS);
     return { ...transition(session, { type: 'finish' }).session, uploadedIndexes };
   };
-  const allIndexes = Array.from({ length: 64 }, (_, index) => index);
+  const allIndexes = Array.from({ length: ALL_RINGS_PHOTOS }, (_, index) => index);
+  const lastIndex = ALL_RINGS_PHOTOS - 1;
 
   it('waits for every photo before submitting', () => {
-    const created = transition(reviewWith(allIndexes.slice(0, 63)), { type: 'create_model' });
-    const lastUpload = transition(created.session, { type: 'photo_uploaded', index: 63 });
+    const created = transition(reviewWith(allIndexes.slice(0, lastIndex)), { type: 'create_model' });
+    const lastUpload = transition(created.session, { type: 'photo_uploaded', index: lastIndex });
 
     expect(created.session.status).toBe('uploading');
     expect(created.effects).toEqual([{ type: 'start_upload' }]);
@@ -333,7 +350,7 @@ describe('upload and submit', () => {
   });
 
   it('ignores a duplicate or unknown upload notice', () => {
-    const uploading = transition(reviewWith(allIndexes.slice(0, 62)), { type: 'create_model' }).session;
+    const uploading = transition(reviewWith(allIndexes.slice(0, lastIndex - 1)), { type: 'create_model' }).session;
 
     expect(transition(uploading, { type: 'photo_uploaded', index: 0 }).effects).toEqual([]);
     expect(transition(uploading, { type: 'photo_uploaded', index: 999 }).effects).toEqual([]);
@@ -370,66 +387,26 @@ describe('upload and submit', () => {
   });
 });
 
-describe('soft framing hints (a patterned table must not block auto-capture)', () => {
-  const GRACE = SOFT_HINT_GRACE_MS;
-
-  it(`holds an off-center frame back until the same hint has lasted ${GRACE} ms, then shoots with the hint still shown`, () => {
-    const { session, effects } = run(startCapture('denied'), [frame(0, OFF_CENTER_METRICS), frame(GRACE - 1, OFF_CENTER_METRICS)]);
-    const settled = transition(session, frame(GRACE, OFF_CENTER_METRICS));
-
-    expect(captures(effects)).toHaveLength(0);
-    expect(session.hint).toBe('off_center');
-    expect(captures(settled.effects)).toHaveLength(1);
-    expect(settled.session.hint).toBe('off_center');
-  });
-
-  it('keeps shooting while the soft hint stays', () => {
-    const frames = Array.from({ length: 6 }, (_, step) => frame(step * 1200, TOO_CLOSE_METRICS));
-    const { effects } = run(startCapture('denied'), frames);
-
-    // 0, 1200, 2400: grace; 3600, 4800, 6000: shots
-    expect(captures(effects)).toHaveLength(3);
-  });
-
-  it('applies to too_close too: the patterned-table case', () => {
-    const { effects } = run(startCapture('denied'), [frame(0, TOO_CLOSE_METRICS), frame(GRACE, TOO_CLOSE_METRICS)]);
+describe('advisory framing hints (a patterned table must not block auto-capture)', () => {
+  it('shoots an off-center frame right away, with the hint still shown', () => {
+    const { session, effects } = run(startCapture('denied'), [frame(0, OFF_CENTER_METRICS)]);
 
     expect(captures(effects)).toHaveLength(1);
+    expect(session.hint).toBe('off_center');
   });
 
-  it('restarts the grace period when the soft hint changes', () => {
-    const { effects } = run(startCapture('denied'), [
-      frame(0, OFF_CENTER_METRICS),
-      frame(2000, TOO_CLOSE_METRICS),
-      frame(GRACE, TOO_CLOSE_METRICS),
-      frame(2000 + GRACE, TOO_CLOSE_METRICS),
-    ]);
+  it('keeps shooting while the advisory hint stays', () => {
+    const frames = Array.from({ length: 6 }, (_, step) => frame(step * 1200, TOO_CLOSE_METRICS));
+    const { session, effects } = run(startCapture('denied'), frames);
 
-    expect(captures(effects).map(({ capturedAtMs }) => capturedAtMs)).toEqual([2000 + GRACE]);
+    expect(session.hint).toBe('too_close');
+    expect(captures(effects)).toHaveLength(6);
   });
 
-  it('restarts the grace period after a blocking hint', () => {
-    const { effects } = run(startCapture('denied'), [
-      frame(0, OFF_CENTER_METRICS),
-      frame(2000, DARK_METRICS),
-      frame(2500, OFF_CENTER_METRICS),
-      frame(GRACE + 100, OFF_CENTER_METRICS),
-      frame(2500 + GRACE, OFF_CENTER_METRICS),
-    ]);
+  it('shoots as soon as a blocking hint clears', () => {
+    const { effects } = run(startCapture('denied'), [frame(0, DARK_METRICS), frame(1200, OFF_CENTER_METRICS)]);
 
-    expect(captures(effects).map(({ capturedAtMs }) => capturedAtMs)).toEqual([2500 + GRACE]);
-  });
-
-  it('restarts the grace period after a pause', () => {
-    const { effects } = run(startCapture('denied'), [
-      frame(0, OFF_CENTER_METRICS),
-      { type: 'pause' },
-      { type: 'resume' },
-      frame(10_000, OFF_CENTER_METRICS),
-      frame(10_000 + GRACE, OFF_CENTER_METRICS),
-    ]);
-
-    expect(captures(effects).map(({ capturedAtMs }) => capturedAtMs)).toEqual([10_000 + GRACE]);
+    expect(captures(effects).map(({ capturedAtMs }) => capturedAtMs)).toEqual([1200]);
   });
 
   it.each([
@@ -444,23 +421,24 @@ describe('soft framing hints (a patterned table must not block auto-capture)', (
     expect(captures(effects)).toHaveLength(0);
   });
 
-  it('never lets tilted through, even on an off-center frame', () => {
+  it('lets a tilted, off-center frame through as advice', () => {
     const events = Array.from({ length: 8 }, (_, step) => [
-      orientation(1, step * 1000 + 100, RING_PITCH_DEGREES.mid),
+      orientation(1, step * 1000 + 100, RING_PITCH_DEGREES.top),
       frame(step * 1000 + 100, OFF_CENTER_METRICS),
     ]).flat();
     const { session, effects } = run(startCapture('granted'), events);
 
     expect(session.hint).toBe('tilted');
-    expect(captures(effects)).toHaveLength(0);
+    // One sector, one photo
+    expect(captures(effects)).toHaveLength(1);
   });
 
-  it('still respects the sector rule after the grace period', () => {
+  it('still respects the sector rule', () => {
     const { effects } = run(startCapture('granted'), [
       orientation(1, 100),
       frame(100, OFF_CENTER_METRICS),
-      frame(100 + GRACE, OFF_CENTER_METRICS),
-      frame(600 + GRACE, OFF_CENTER_METRICS),
+      frame(3100, OFF_CENTER_METRICS),
+      frame(3600, OFF_CENTER_METRICS),
     ]);
 
     expect(captures(effects)).toHaveLength(1);

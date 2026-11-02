@@ -17,9 +17,14 @@ const formatModelMegabytes = (bytes: number): string => `${(bytes / MEGABYTE).to
 
 const pluralize = (count: number, singular: string, plural: string): string => `${count} ${count === 1 ? singular : plural}`;
 
-export const RING_LABELS: Readonly<Record<ScanRing, string>> = { low: 'Baja', mid: 'Media', top: 'Arriba' };
+export const RING_LABELS: Readonly<Record<ScanRing, string>> = { low: 'Baja', top: 'Arriba' };
 
-export const RING_DIAL_LABELS: Readonly<Record<ScanRing, string>> = { low: 'vuelta baja', mid: 'vuelta media', top: 'desde arriba' };
+export const RING_DIAL_LABELS: Readonly<Record<ScanRing, string>> = { low: 'vuelta baja', top: 'desde arriba' };
+
+// The ring as a noun inside a sentence ("Falta un lado en la vuelta desde arriba")
+const RING_TURN_LABELS: Readonly<Record<ScanRing, string>> = { low: 'vuelta baja', top: 'vuelta desde arriba' };
+
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 // One hint at a time, always text and color (spec §4.4)
 export const QUALITY_HINT_COPY: Readonly<Record<QualityHint, string>> = {
@@ -63,7 +68,7 @@ export const SCAN_COPY = {
     title: 'Dale vida en 3D',
     body: 'Tus clientes lo verán sobre su mesa con realidad aumentada.',
     action: 'Escanear plato',
-    duration: 'Unos 2 minutos · 1 vuelta alrededor del plato',
+    duration: 'Unos 2 minutos · 2 vueltas alrededor del plato',
     inactive: 'Los platos en 3D no están activos para tu restaurante. Escríbenos para activarlos',
     limitReached: (used: number, limit: number) => `Usaste ${used} de ${limit} platos en 3D`,
     scansLeft: (count: number) => `${count === 1 ? 'Te queda' : 'Te quedan'} ${pluralize(count, 'escaneo', 'escaneos')} para este plato`,
@@ -101,12 +106,11 @@ export const SCAN_COPY = {
     eyebrow: 'Así se escanea',
     title: 'Cómo moverte',
     step: '2 de 2',
-    illustrationLabel: 'Tres vueltas alrededor del plato a distintas alturas',
-    illustrationRings: { low: '1 · baja', mid: '2 · media', top: '3 · arriba' } as Readonly<Record<ScanRing, string>>,
+    illustrationLabel: 'Dos vueltas alrededor del plato: una a la altura del borde y otra desde arriba',
+    illustrationRings: { low: '1 · baja', top: '2 · arriba' } as Readonly<Record<ScanRing, string>>,
     rings: [
-      { title: 'Vuelta baja', body: 'Teléfono a la altura del borde del plato, a un brazo de distancia.' },
-      { title: 'Vuelta media', body: 'Un poco más arriba, inclinando el teléfono hacia el plato.' },
-      { title: 'Desde arriba', body: 'Casi encima del plato, para la parte de adentro.' },
+      { title: 'Vuelta baja', body: 'Camina alrededor del plato con el teléfono a la altura del borde, a un brazo de distancia.' },
+      { title: 'Desde arriba', body: 'Da otra vuelta con el teléfono por encima del plato, apuntando hacia abajo para ver la parte de adentro.' },
     ],
     openCamera: 'Abrir cámara',
     permissionNote: 'Al tocar "Abrir cámara" el navegador pide permiso de cámara y de movimiento (para medir la vuelta).',
@@ -115,7 +119,7 @@ export const SCAN_COPY = {
     photoCount: (count: number) => `${pluralize(count, 'foto', 'fotos')} · captura automática`,
     dialLabel: (ring: ScanRing, percent: number) => `${RING_DIAL_LABELS[ring]}: ${percent} por ciento`,
     ringTabsLabel: 'Vueltas',
-    ringDone: (ring: ScanRing) => `Vuelta ${RING_LABELS[ring].toLowerCase()} lista`,
+    ringDone: (ring: ScanRing) => `${capitalize(RING_TURN_LABELS[ring])} lista`,
     levelLabel: 'Altura del teléfono',
     levelHigh: 'alto',
     levelLow: 'bajo',
@@ -191,7 +195,7 @@ export const SCAN_COPY = {
     coverage: (percent: number) => `Cobertura ${percent}%`,
     discarded: (count: number) =>
       count === 1 ? 'Descartamos 1 foto movida. No hace falta repetirla.' : `Descartamos ${count} fotos movidas. No hace falta repetirlas.`,
-    missingSector: (ring: ScanRing) => `Falta un lado en la ${RING_DIAL_LABELS[ring]}`,
+    missingSector: (ring: ScanRing) => `Falta un lado en la ${RING_TURN_LABELS[ring]}`,
     recaptureSector: 'Volver solo a esa parte',
     diameterLabel: 'Diámetro del plato (cm)',
     diameterHint: 'Mide el plato de borde a borde. Así el modelo queda en tamaño real.',

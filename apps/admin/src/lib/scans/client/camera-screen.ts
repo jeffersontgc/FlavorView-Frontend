@@ -5,7 +5,7 @@ import { CAPTURE_NOTICE_COPY, QUALITY_HINT_COPY, RING_DIAL_LABELS, SCAN_COPY } f
 import { DIAL_CIRCUMFERENCE, SCAN_DOM_IDS } from '../scan-screens';
 import type { CaptureController } from './capture-controller';
 import { queryPart } from './dom-parts';
-import { computeReticleBox } from './reticle-layout';
+import { createReticleView } from './reticle-view';
 
 // Screen 4A, drawn from the capture session: dial, ring tabs, level, one hint at a time, the controls. Browser only
 
@@ -31,6 +31,8 @@ type CameraParts = {
   root: HTMLElement;
   video: HTMLVideoElement;
   reticle: HTMLElement;
+  guide: SVGElement;
+  plate: HTMLElement;
   ringTabs: HTMLElement[];
   hint: HTMLElement;
   hintLed: HTMLElement;
@@ -60,6 +62,8 @@ const readParts = (root: HTMLElement): CameraParts => ({
   root,
   video: queryPart(root, '[data-camera-video]', HTMLVideoElement),
   reticle: queryPart(root, '[data-camera-reticle]', HTMLElement),
+  guide: queryPart(root, '[data-camera-guide]', SVGElement),
+  plate: queryPart(root, '[data-camera-plate]', HTMLElement),
   ringTabs: [...root.querySelectorAll<HTMLElement>('[data-camera-ring]')],
   hint: queryPart(root, '[data-camera-hint]', HTMLElement),
   hintLed: queryPart(root, '[data-camera-led]', HTMLElement),
@@ -150,7 +154,9 @@ const renderHintAndLevel = (parts: CameraParts, session: CaptureSession): void =
 
 export const createCameraScreen = (root: HTMLElement, controller: CaptureController, onExit: () => void): CameraScreen => {
   const parts = readParts(root);
+  const reticleView = createReticleView(parts);
   let frameId = 0;
+  let lastShotAtMs = controller.getSession().lastShotAtMs;
   let transientNotice: string | null = null;
   let transientTimer = 0;
   let previousDoneRings = new Set<ScanRing>();
@@ -171,6 +177,7 @@ export const createCameraScreen = (root: HTMLElement, controller: CaptureControl
     renderHintAndLevel(parts, session);
     renderControls(parts, session, controller);
     renderNotice(session);
+    reticleView.render(session);
   };
 
   // Orientation events arrive at 60 Hz: the screen is drawn at most once per animation frame
@@ -197,18 +204,15 @@ export const createCameraScreen = (root: HTMLElement, controller: CaptureControl
     previousDoneRings = doneRings;
   };
 
+  // Every new photo (auto or manual) flashes the reticle and the counter; an undo clears lastShotAtMs
+  const flashNewShot = (session: CaptureSession): void => {
+    if (session.lastShotAtMs !== null && session.lastShotAtMs !== lastShotAtMs) reticleView.flashShot();
+    lastShotAtMs = session.lastShotAtMs;
+  };
+
   const placeReticle = (): void => {
-    const box = computeReticleBox(
-      { width: parts.video.videoWidth, height: parts.video.videoHeight },
-      { width: root.clientWidth, height: root.clientHeight },
-    );
-    if (!box) return;
-    Object.assign(parts.reticle.style, {
-      left: `${box.centerX}px`,
-      top: `${box.centerY}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-    });
+    reticleView.place();
+    scheduleRender();
   };
 
   const pauseForDialog = (): void => {
@@ -240,6 +244,7 @@ export const createCameraScreen = (root: HTMLElement, controller: CaptureControl
   const bind = (): (() => void) => {
     const unsubscribe = controller.subscribe((session) => {
       announceDoneRings(session);
+      flashNewShot(session);
       scheduleRender();
     });
     const cleanups: (() => void)[] = [unsubscribe];
@@ -295,6 +300,7 @@ export const createCameraScreen = (root: HTMLElement, controller: CaptureControl
     showTransientNotice,
     destroy: () => {
       unbind();
+      reticleView.destroy();
       cancelAnimationFrame(frameId);
       window.clearTimeout(transientTimer);
     },

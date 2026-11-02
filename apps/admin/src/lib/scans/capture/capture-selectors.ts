@@ -13,7 +13,6 @@ export const getRingCoverage = (session: CaptureSession, ring: ScanRing): RingCo
 
 export const getRingCoverages = (session: CaptureSession): Record<ScanRing, RingCoverage> => ({
   low: getRingCoverage(session, 'low'),
-  mid: getRingCoverage(session, 'mid'),
   top: getRingCoverage(session, 'top'),
 });
 

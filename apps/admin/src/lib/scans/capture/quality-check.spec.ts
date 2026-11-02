@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GOOD_METRICS } from './capture.test-helper';
+import type { PlateEllipse } from './plate-ellipse';
 import {
   analyzeFrame,
   evaluateQuality,
   getAnalysisSize,
-  isSoftHint,
+  isBlockingHint,
   QUALITY_THRESHOLDS,
   RETICLE_ELLIPSE,
   type FrameData,
@@ -126,10 +127,12 @@ describe('analyzeFrame + evaluateQuality on synthetic frames', () => {
     expect(hintOf(plateFrame(reticlePlate(0.3)))).toBe('too_far');
   });
 
-  it('says too_close when texture fills the whole frame', () => {
+  it('says too_close for a plate wider than the reticle, but not for texture filling the frame', () => {
     const random = createRandom(3);
 
-    expect(hintOf(buildFrame(() => 50 + Math.round(random() * 160)))).toBe('too_close');
+    expect(hintOf(plateFrame(reticlePlate(1.3)))).toBe('too_close');
+    // A patterned tablecloth around a well-framed plate looks the same: no rim, no distance hint
+    expect(hintOf(buildFrame(() => 50 + Math.round(random() * 160)))).toBe('ok');
   });
 
   it('handles an empty or undersized frame without throwing', () => {
@@ -142,10 +145,17 @@ describe('analyzeFrame + evaluateQuality on synthetic frames', () => {
 });
 
 describe('evaluateQuality', () => {
+  const centeredPlate = (scale: number, confidence = 0.9): PlateEllipse => ({
+    centerX: RETICLE_ELLIPSE.centerX,
+    centerY: RETICLE_ELLIPSE.centerY,
+    radiusX: RETICLE_ELLIPSE.radiusX * scale,
+    radiusY: RETICLE_ELLIPSE.radiusY * scale,
+    confidence,
+  });
   const withMetrics = (overrides: Partial<FrameMetrics>) => evaluateQuality({ ...GOOD_METRICS, ...overrides });
 
-  it('says tilted for a tilted pose on a good frame', () => {
-    expect(evaluateQuality(GOOD_METRICS, QUALITY_THRESHOLDS, { isTilted: true, degreesPerSecond: 0 }).hint).toBe('tilted');
+  it('says tilted for a tilted pose on a good frame, as advice that does not block', () => {
+    expect(evaluateQuality(GOOD_METRICS, QUALITY_THRESHOLDS, { isTilted: true, degreesPerSecond: 0 })).toEqual({ ok: true, hint: 'tilted' });
   });
 
   it('says blurry when the phone turns faster than 30°/s', () => {
@@ -153,7 +163,7 @@ describe('evaluateQuality', () => {
     expect(evaluateQuality(GOOD_METRICS, QUALITY_THRESHOLDS, { isTilted: false, degreesPerSecond: 31 }).hint).toBe('blurry');
   });
 
-  it('puts tilt before framing, so a soft hint never hides a blocking one', () => {
+  it('puts tilt before framing', () => {
     const verdict = evaluateQuality({ ...GOOD_METRICS, centerOffset: 0.9 }, QUALITY_THRESHOLDS, { isTilted: true, degreesPerSecond: 0 });
 
     expect(verdict.hint).toBe('tilted');
@@ -164,31 +174,33 @@ describe('evaluateQuality', () => {
   });
 
   it.each([
-    [{ centerContrast: 0.69 }, 'off_center'],
-    [{ centerContrast: 0.7 }, 'ok'],
+    [{ centerContrast: 0.1 }, 'ok'],
     [{ centerOffset: 0.46 }, 'off_center'],
     [{ centerOffset: 0.45 }, 'ok'],
-    [{ edgeSpread: 1.5 }, 'ok'],
-    [{ edgeSpread: 1.51 }, 'too_close'],
-    [{ edgeDensity: 0.36 }, 'too_close'],
+    [{ edgeSpread: 1.8 }, 'ok'],
+    [{ edgeDensity: 0.9 }, 'ok'],
+    [{ edgeDensity: 0.009 }, 'off_center'],
     [{ edgeSpread: 0.35 }, 'ok'],
     [{ edgeSpread: 0.34 }, 'too_far'],
-    [{ centerContrast: 0.5, edgeSpread: 1.6 }, 'too_close'],
+    [{ plate: centeredPlate(1.3) }, 'too_close'],
+    [{ plate: centeredPlate(1.3, 0.4) }, 'ok'],
+    [{ plate: centeredPlate(0.5) }, 'too_far'],
+    [{ plate: centeredPlate(1), plateOffset: 0.5 }, 'off_center'],
     [{ brightness: 60 }, 'ok'],
     [{ brightness: 59 }, 'too_dark'],
     [{ brightness: 215 }, 'ok'],
     [{ brightness: 216 }, 'too_bright'],
-    [{ sharpness: 40 }, 'ok'],
-    [{ sharpness: 39 }, 'blurry'],
+    [{ sharpness: 15 }, 'ok'],
+    [{ sharpness: 14.9 }, 'blurry'],
   ] as const)('%o gives %s', (overrides, hint) => {
     expect(withMetrics(overrides).hint).toBe(hint);
   });
 });
 
-describe('isSoftHint', () => {
-  it('treats only the framing hints as soft', () => {
-    expect(['off_center', 'too_close', 'too_far'].every((hint) => isSoftHint(hint as never))).toBe(true);
-    expect(['too_dark', 'too_bright', 'blurry', 'tilted', 'ok'].some((hint) => isSoftHint(hint as never))).toBe(false);
+describe('isBlockingHint', () => {
+  it('treats only exposure and blur as blocking', () => {
+    expect(['too_dark', 'too_bright', 'blurry'].every((hint) => isBlockingHint(hint as never))).toBe(true);
+    expect(['off_center', 'too_close', 'too_far', 'tilted', 'ok'].some((hint) => isBlockingHint(hint as never))).toBe(false);
   });
 });
 

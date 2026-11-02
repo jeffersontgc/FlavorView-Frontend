@@ -1,4 +1,4 @@
-import type { ScanRing } from './capture-constants';
+import type { PhotoRing } from './capture-constants';
 
 // IndexedDB keeps every photo on the phone as soon as it is taken (spec §5), so a reload or a dropped
 // connection loses nothing. One object store keyed by [scanUuid, index]
@@ -6,7 +6,7 @@ import type { ScanRing } from './capture-constants';
 export type StoredPhoto = {
   scanUuid: string;
   index: number;
-  ring: ScanRing;
+  ring: PhotoRing;
   sector: number | null;
   headingDegrees: number | null;
   blob: Blob;

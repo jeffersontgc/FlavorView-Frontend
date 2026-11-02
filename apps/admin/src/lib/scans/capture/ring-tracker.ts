@@ -8,18 +8,18 @@ import {
   RING_PHOTO_TARGETS,
   RING_SECTOR_DEGREES,
   TOP_RING_MIN_SPREAD_DEGREES,
+  type PhotoRing,
   type ScanRing,
 } from './capture-constants';
 
 // Tilt is measured as the camera pitch below the horizon: 0° = looking straight ahead, 90° = straight down.
-// First guesses from the spec (§4.3): calibrate them with real phones
+// First guesses from the spec (§4.3), not calibrated on real phones: tilt is advice only (quality-check)
 export const TILT_THRESHOLDS = {
-  // Pitch below this is the low ring (phone near vertical, looking slightly down)
-  lowRingMaxPitchDegrees: 27.5,
-  // Pitch below this (and above the low limit) is the mid ring; anything steeper is the top ring
-  midRingMaxPitchDegrees: 55,
+  // Pitch below this is the low ring (phone near vertical at rim height); anything steeper is the top ring.
+  // Halfway between both ring targets
+  lowRingMaxPitchDegrees: 42.5,
   // Where the level sits at 0 for each ring
-  ringTargetPitchDegrees: { low: 15, mid: 40, top: 70 } as Readonly<Record<ScanRing, number>>,
+  ringTargetPitchDegrees: { low: 15, top: 70 } as Readonly<Record<ScanRing, number>>,
   // Pitch error that pushes the level to ±1
   levelRangeDegrees: 25,
   // Sideways roll of the screen that counts as a tilted phone ("Endereza el teléfono")
@@ -66,7 +66,7 @@ export type RingTrackerState = {
 };
 
 export type SectorPhoto = {
-  ring: ScanRing;
+  ring: PhotoRing;
   sector: number | null;
   headingDegrees: number | null;
 };
@@ -203,10 +203,8 @@ export const updateOrientation = (
   return hasJumped ? rebaseAfterJump(state, pose, reading.timestampMs) : acceptPose(state, pose, reading, thresholds);
 };
 
-export const detectRingFromPitch = (pitchDownDegrees: number, thresholds: TiltThresholds = TILT_THRESHOLDS): ScanRing => {
-  if (pitchDownDegrees < thresholds.lowRingMaxPitchDegrees) return 'low';
-  return pitchDownDegrees < thresholds.midRingMaxPitchDegrees ? 'mid' : 'top';
-};
+export const detectRingFromPitch = (pitchDownDegrees: number, thresholds: TiltThresholds = TILT_THRESHOLDS): ScanRing =>
+  pitchDownDegrees < thresholds.lowRingMaxPitchDegrees ? 'low' : 'top';
 
 // -1..1: positive means the camera points further down than the ring wants (raise the view), negative higher
 export const getLevel = (pitchDownDegrees: number, ring: ScanRing, thresholds: TiltThresholds = TILT_THRESHOLDS): number =>
@@ -241,7 +239,7 @@ const getSectorProgress = (ring: ScanRing, photoCount: number, filledSectors: re
   return filledSectors.filter(Boolean).length / filledSectors.length;
 };
 
-// Low/mid: every 10° sector holds a good photo. Top: 16 photos spread over ≥ 270°.
+// Low: every 15° sector holds a good photo. Top: 16 photos spread over ≥ 270°.
 // Photo-count mode ignores sectors: progress = good photos / target
 export const computeRingCoverage = (ring: ScanRing, photos: readonly SectorPhoto[], mode: TrackerMode): RingCoverage => {
   const ringPhotos = photos.filter((photo) => photo.ring === ring);

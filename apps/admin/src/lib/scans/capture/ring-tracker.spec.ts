@@ -88,10 +88,8 @@ describe('updateOrientation: the unwrapped walk', () => {
 describe('ring by tilt', () => {
   it.each([
     [0, 'low'],
-    [27.4, 'low'],
-    [27.5, 'mid'],
-    [54.9, 'mid'],
-    [55, 'top'],
+    [42.4, 'low'],
+    [42.5, 'top'],
     [90, 'top'],
   ] as const)('pitch %s° is the %s ring', (pitch, ring) => {
     expect(detectRingFromPitch(pitch)).toBe(ring);
@@ -109,22 +107,22 @@ describe('ring by tilt', () => {
     expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 15, rollDegrees: 0 }, 'low')).toBe(false);
     expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 15, rollDegrees: 16 }, 'low')).toBe(true);
     expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 15, rollDegrees: -16 }, 'low')).toBe(true);
-    expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 40, rollDegrees: 0 }, 'low')).toBe(true);
-    expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 40, rollDegrees: 0 }, 'mid')).toBe(false);
+    expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 50, rollDegrees: 0 }, 'low')).toBe(true);
+    expect(isPoseTilted({ headingDegrees: 0, pitchDownDegrees: 50, rollDegrees: 0 }, 'top')).toBe(false);
   });
 
   it('reads the pitch of a real reading', () => {
-    const state = walk([0], RING_PITCH_DEGREES.mid);
+    const state = walk([0], RING_PITCH_DEGREES.top);
 
-    expect(state.pose?.pitchDownDegrees).toBeCloseTo(40);
-    expect(detectRingFromPitch(state.pose?.pitchDownDegrees ?? 0)).toBe('mid');
+    expect(state.pose?.pitchDownDegrees).toBeCloseTo(70);
+    expect(detectRingFromPitch(state.pose?.pitchDownDegrees ?? 0)).toBe('top');
   });
 });
 
 describe('sectors', () => {
-  it('uses 15° sectors on the low and mid rings: 24 per ring', () => {
+  it('uses 15° sectors on the low ring (24) and 20° on the top ring (18)', () => {
     expect(getSectorCount('low')).toBe(24);
-    expect(getSectorCount('mid')).toBe(24);
+    expect(getSectorCount('top')).toBe(18);
   });
 
   it.each([
@@ -151,7 +149,7 @@ describe('computeRingCoverage', () => {
   });
 
   it('counts a sector once however many photos it holds', () => {
-    const coverage = computeRingCoverage('mid', sectorPhotos('mid', [3, 3, 3]), 'sectors');
+    const coverage = computeRingCoverage('low', sectorPhotos('low', [3, 3, 3]), 'sectors');
 
     expect(coverage.photoCount).toBe(3);
     expect(coverage.progress).toBeCloseTo(1 / 24);
@@ -163,8 +161,9 @@ describe('computeRingCoverage', () => {
     expect(computeRingCoverage('low', sectorPhotos('low', allSectors), 'sectors').isComplete).toBe(true);
   });
 
-  it('ignores photos of other rings', () => {
-    expect(computeRingCoverage('mid', sectorPhotos('low', [0, 1, 2]), 'sectors').photoCount).toBe(0);
+  it('ignores photos of other rings, including the retired middle one', () => {
+    expect(computeRingCoverage('top', sectorPhotos('low', [0, 1, 2]), 'sectors').photoCount).toBe(0);
+    expect(computeRingCoverage('low', sectorPhotos('mid', [0, 1, 2]), 'sectors').photoCount).toBe(0);
   });
 
   it('judges the top ring by 16 photos spread over at least 270°', () => {

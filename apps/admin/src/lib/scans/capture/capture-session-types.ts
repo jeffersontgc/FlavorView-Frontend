@@ -1,4 +1,5 @@
-import type { ScanRing } from './capture-constants';
+import type { PhotoRing, ScanRing } from './capture-constants';
+import type { SmoothedPlate } from './plate-ellipse';
 import type { FrameMetrics, QualityHint } from './quality-check';
 import type { OrientationReading, RingTrackerState } from './ring-tracker';
 
@@ -6,7 +7,8 @@ export type CaptureStatus = 'idle' | 'permission' | 'capturing' | 'paused' | 're
 
 export type CapturedPhoto = {
   index: number;
-  ring: ScanRing;
+  // Always a flow ring for new shots; 'mid' only on photos restored from before the two-turn flow
+  ring: PhotoRing;
   // null for photos taken in photo-count mode
   sector: number | null;
   headingDegrees: number | null;
@@ -35,9 +37,18 @@ export type CaptureSession = {
   lastShotAtMs: number | null;
   tracker: RingTrackerState;
   hint: QualityHint;
-  // When the current soft (framing) hint first showed up; null when the hint is not soft
-  softHintSinceMs: number | null;
+  // The last analysed frame, for the diagnostics overlay (?debug=1)
+  lastFrame: AnalysedFrame | null;
+  // The plate outline drawn over the camera, smoothed across frames; null when no plate was seen lately
+  plate: SmoothedPlate | null;
   notice: CaptureNotice | null;
+};
+
+export type AnalysedFrame = {
+  metrics: FrameMetrics;
+  // Passed the blocking checks (exposure, blur, speed): the shutter may fire on it
+  isAccepted: boolean;
+  atMs: number;
 };
 
 export type PermissionResult = 'granted' | 'denied' | 'unavailable';
@@ -89,7 +100,7 @@ export type CaptureTransition = { session: CaptureSession; effects: CaptureEffec
 // A stored photo as read back from IndexedDB after a reload
 export type RestoredPhoto = {
   index: number;
-  ring: ScanRing;
+  ring: PhotoRing;
   sector: number | null;
   headingDegrees: number | null;
   uploaded: boolean;

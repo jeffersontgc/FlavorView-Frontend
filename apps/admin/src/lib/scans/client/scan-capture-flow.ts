@@ -15,6 +15,7 @@ import { queryPart } from './dom-parts';
 import { exitImmersive } from './immersive-screen';
 import { createReviewScreen, type ReviewScreen } from './review-screen';
 import { discardScan, startScan, submitScan } from './scan-actions';
+import { createScanDebugOverlay, isScanDebugEnabled } from './scan-debug-overlay';
 import type { ScanFlowContext } from './scan-flow-context';
 import { isIosDevice } from './scan-device';
 
@@ -55,6 +56,7 @@ export const createCaptureFlow = (root: HTMLElement, context: ScanFlowContext): 
   const desktopNoCamera = queryPart(root, '[data-desktop-no-camera]', HTMLElement);
   let controller: CaptureController | null = null;
   let cameraScreen: CameraScreen | null = null;
+  let removeDebugOverlay: (() => void) | null = null;
   let previousStatus: CaptureSession['status'] | null = null;
   let previousNotice: CaptureSession['notice'] = null;
   let plateDiameterCm: number | null = null;
@@ -120,6 +122,7 @@ export const createCaptureFlow = (root: HTMLElement, context: ScanFlowContext): 
   };
 
   const setUpController = (session: CaptureSession, store: CaptureStore): CaptureController => {
+    removeDebugOverlay?.();
     cameraScreen?.destroy();
     controller?.destroy();
     previousStatus = session.status;
@@ -132,6 +135,7 @@ export const createCaptureFlow = (root: HTMLElement, context: ScanFlowContext): 
     });
     controller = next;
     cameraScreen = createCameraScreen(cameraRoot, next, () => next.dispatch({ type: 'exit' }));
+    removeDebugOverlay = isScanDebugEnabled() ? createScanDebugOverlay(cameraRoot, next) : null;
     next.subscribe(handleSessionChange);
     next.subscribeUploads((event) => review.applyUploadEvent(event, next.getSession()));
     return next;

@@ -14,7 +14,7 @@ const copy = SCAN_COPY.camera;
   data-scan-view="camera"
   hidden
   aria-label={SCAN_COPY.howToMove.eyebrow}
-  class="fixed inset-0 z-50 touch-manipulation overflow-hidden bg-black text-white select-none"
+  class="group/camera fixed inset-0 z-50 touch-manipulation overflow-hidden bg-black text-white select-none"
 >
   <video data-camera-video playsinline muted autoplay class="absolute inset-0 size-full object-cover"></video>
   <div
@@ -22,13 +22,59 @@ const copy = SCAN_COPY.camera;
   >
   </div>
 
+  <!--
+    The guide is an SVG ellipse, not a dashed CSS border: browsers dash the four elliptical corners of a
+    rounded border separately, which drew uneven, "wavy" dashes. rx/ry in % follow the box width/height.
+    It also flashes on every photo (data-shot on the section)
+  -->
   <button
     type="button"
     data-camera-reticle
     aria-label={copy.manualShot}
-    class="absolute top-[46%] left-1/2 h-[min(52vw,226px)] w-[min(78vw,340px)] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[50%] border-2 border-dashed border-white/75 shadow-[0_0_0_2000px_rgba(0,0,0,.08)] after:absolute after:-bottom-2.5 after:left-1/2 after:size-2.5 after:-translate-x-1/2 after:rounded-full after:bg-white after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+    class="absolute top-[46%] left-1/2 h-[min(52vw,226px)] w-[min(78vw,340px)] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
   >
+    <svg
+      data-camera-guide
+      aria-hidden="true"
+      class="absolute inset-0 size-full overflow-visible transition-opacity duration-200 motion-reduce:transition-none data-plate:opacity-35"
+    >
+      <ellipse
+        cx="50%"
+        cy="50%"
+        rx="50%"
+        ry="50%"
+        class="fill-white opacity-0 transition-opacity duration-150 group-data-shot/camera:opacity-30 motion-reduce:transition-none"
+      ></ellipse>
+      <ellipse
+        cx="50%"
+        cy="50%"
+        rx="50%"
+        ry="50%"
+        fill="none"
+        stroke-width="2"
+        stroke-dasharray="8 7"
+        class="stroke-white/80 transition-[stroke] duration-150 group-data-shot/camera:stroke-cam-ok motion-reduce:transition-none"
+      ></ellipse>
+    </svg>
   </button>
+
+  <!-- Follows the detected plate: laid out on the guide box, moved with transform only -->
+  <div
+    data-camera-plate
+    aria-hidden="true"
+    class="pointer-events-none absolute top-[46%] left-1/2 h-[min(52vw,226px)] w-[min(78vw,340px)] -translate-x-1/2 -translate-y-1/2 opacity-0 transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none data-visible:opacity-100"
+  >
+    <svg class="absolute inset-0 size-full overflow-visible">
+      <ellipse
+        cx="50%"
+        cy="50%"
+        rx="50%"
+        ry="50%"
+        class="fill-white opacity-0 transition-opacity duration-150 group-data-shot/camera:opacity-30 motion-reduce:transition-none"
+      ></ellipse>
+      <ellipse cx="50%" cy="50%" rx="50%" ry="50%" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke" class="stroke-cam-ok"></ellipse>
+    </svg>
+  </div>
 
   <div class="absolute inset-x-3 top-[max(12px,calc(env(safe-area-inset-top)+8px))] z-10 flex items-center justify-between gap-2">
     <button type="button" data-camera-exit aria-label={copy.exit} title={copy.exit} class={CAMERA_ROUND_BUTTON_CLASSES}>
@@ -145,7 +191,10 @@ const copy = SCAN_COPY.camera;
       </button>
     </div>
 
-    <span data-camera-count class="text-[12.5px] font-bold opacity-95 [text-shadow:0_1px_2px_rgba(0,0,0,.8)]">
+    <span
+      data-camera-count
+      class="text-[12.5px] font-bold opacity-95 transition-colors duration-150 [text-shadow:0_1px_2px_rgba(0,0,0,.8)] group-data-shot/camera:text-cam-ok motion-reduce:transition-none"
+    >
       {copy.photoCount(0)}
     </span>
     <button
