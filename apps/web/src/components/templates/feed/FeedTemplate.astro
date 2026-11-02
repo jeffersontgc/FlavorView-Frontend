@@ -1,0 +1,62 @@
+---
+import { getTranslator } from '../../../lib/i18n/i18n';
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import DishSheet from '../../menu/DishSheet.astro';
+import FeedBar from './FeedBar.astro';
+import FeedIntro from './FeedIntro.astro';
+import FeedSection from './FeedSection.astro';
+import FeedStories from './FeedStories.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- 7 · Feed (docs/design/menu-plantillas/plantillas.html, .t7) -->
+<div class="feed min-h-dvh bg-white font-(family-name:--feed-font) leading-[normal] text-(--feed-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <FeedBar menu={menu} locale={locale} currentUrl={currentUrl} />
+      {sections.length > 0 && <FeedStories sections={sections} locale={locale} />}
+      <FeedIntro menu={menu} />
+      <main id="fv-menu">
+        {
+          sections.length > 0 ? (
+            sections.map((section) => <FeedSection section={section} menu={menu} locale={locale} />)
+          ) : (
+            <p class="px-6 pt-10 text-center text-(--feed-muted)">{t('menu.emptyMenu')}</p>
+          )
+        }
+      </main>
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} locale={locale} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .feed {
+    --feed-ink: #0f1419;
+    --feed-muted: #536471;
+    --feed-line: #eff1f3;
+    --feed-chip: #f1f3f5;
+    --feed-photo: #cfc5b8;
+    --feed-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+</style>

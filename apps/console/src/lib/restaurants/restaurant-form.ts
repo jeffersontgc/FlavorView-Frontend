@@ -116,11 +116,11 @@ export const toFormValues = (restaurant: RestaurantDetail): RestaurantFormValues
   city: restaurant.city ?? '',
   country: restaurant.country ?? '',
   phone: restaurant.phone ?? '',
-  currency: restaurant.currency,
-  supportedCurrencies: restaurant.supportedCurrencies,
-  exchangeRate: String(restaurant.exchangeRate),
-  arDishesActive: restaurant.arDishesActive,
-  arDishesLimit: String(restaurant.arDishesLimit),
+  currency: restaurant.config.currency,
+  supportedCurrencies: restaurant.config.supportedCurrencies,
+  exchangeRate: String(restaurant.config.exchangeRate),
+  arDishesActive: restaurant.config.arDishesActive,
+  arDishesLimit: String(restaurant.config.arDishesLimit),
   owner: { firstName: '', lastName: '', email: '' },
 });
 

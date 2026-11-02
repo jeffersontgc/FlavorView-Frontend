@@ -1,0 +1,30 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
+import FeedPost from './FeedPost.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
+}
+
+const { section, menu, locale } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+---
+
+<!-- scroll-margin keeps the section start visible below the sticky bar after a story jump -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-14">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="mx-3.5 mt-1 mb-2.5 text-xs font-bold tracking-[.12em] text-(--feed-muted) uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--feed-ink)"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mx-3.5 -mt-1 mb-2.5 text-xs text-(--feed-muted)">{section.description}</p>}
+  <ul>
+    {section.dishes.map((dish) => <FeedPost dish={dish} menu={menu} locale={locale} />)}
+  </ul>
+</section>

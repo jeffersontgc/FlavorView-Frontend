@@ -34,13 +34,15 @@ const RESTAURANT: HomeRestaurant = {
   name: 'La Terraza',
   slug: 'la-terraza',
   logoUrl: null,
-  brandColor: null,
-  isActive: true,
   status: 'ACTIVE',
-  exchangeRate: 36.62,
-  currency: 'NIO',
-  supportedCurrencies: ['NIO', 'USD'],
-  arDishesActive: true,
+  config: {
+    brandColor: null,
+    isActive: true,
+    exchangeRate: 36.62,
+    currency: 'NIO',
+    supportedCurrencies: ['NIO', 'USD'],
+    arDishesActive: true,
+  },
 };
 
 const notice = (overrides: Partial<HomeScanNotice>): HomeScanNotice => ({
@@ -77,11 +79,11 @@ describe('public menu url', () => {
 describe('stat tiles', () => {
   it('formats the exchange rate as one unit of the secondary currency', () => {
     expect(formatExchangeRate(RESTAURANT)).toBe('1 US$ = C$ 36.62');
-    expect(formatExchangeRate({ ...RESTAURANT, currency: 'USD', exchangeRate: 0.0273 })).toBe('1 C$ = US$ 0.0273');
+    expect(formatExchangeRate({ ...RESTAURANT, config: { ...RESTAURANT.config, currency: 'USD', exchangeRate: 0.0273 } })).toBe('1 C$ = US$ 0.0273');
   });
 
   it('has no rate with a single currency', () => {
-    const singleCurrency = { ...RESTAURANT, supportedCurrencies: ['NIO' as const] };
+    const singleCurrency = { ...RESTAURANT, config: { ...RESTAURANT.config, supportedCurrencies: ['NIO' as const] } };
 
     expect(formatExchangeRate(singleCurrency)).toBeNull();
     expect(buildStatTiles(STATS, singleCurrency).at(-1)?.value).toBe('Sin definir');

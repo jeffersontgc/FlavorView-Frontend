@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { formatMenuLocation } from '../../../lib/menu/templates/template-text';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+const location = formatMenuLocation(menu);
+const hasCover = Boolean(menu.coverImageUrl);
+---
+
+<!-- Edge-to-edge 16:9 cover with the logo and the name on it (dark ink on the brand tint when there is no photo) -->
+<header class="relative">
+  <div class:list={['hero relative aspect-video overflow-hidden', { 'has-photo': hasCover }]}>
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0" />
+      )
+    }
+    <div class:list={['absolute right-3.5 bottom-3 left-3.5 z-2 flex items-center gap-2.5', hasCover ? 'text-white' : 'text-(--galeria-ink)']}>
+      <TemplateLogo
+        name={menu.name}
+        logoUrl={menu.logoUrl}
+        class="w-[46px] border-2 border-white/85 bg-brand text-lg font-bold text-brand-ink"
+      />
+      <div class="min-w-0">
+        <h1 class="m-0 text-[21px] leading-[1.1] font-bold tracking-[-.02em]">{menu.name}</h1>
+        {location && <p class="text-[11.5px] opacity-90">{location}</p>}
+      </div>
+    </div>
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+</header>
+
+<style>
+  /* The photo darkens towards the bottom so the white name stays readable */
+  .hero.has-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 30%, rgb(0 0 0 / 0.65));
+  }
+</style>

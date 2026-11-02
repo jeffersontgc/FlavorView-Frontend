@@ -4,10 +4,13 @@ import { actions } from 'astro:actions';
 import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
 import { INVALID_FORM_STATUS } from '@flavorview/auth/read-form-post';
 import DetailsForm from '../components/restaurant/DetailsForm.astro';
+import MenuDesignCard from '../components/restaurant/MenuDesignCard.astro';
 import SlugCard from '../components/restaurant/SlugCard.astro';
 import AdminLayout from '../layouts/AdminLayout.astro';
 import { buildPublicMenuUrl } from '../lib/home/home-view';
 import { loadMyRestaurant } from '../lib/restaurant/load-my-restaurant';
+import { loadMenuPreviewToken } from '../lib/restaurant/menu-preview';
+import { readMenuTemplateFormValue } from '../lib/restaurant/menu-templates';
 import { readDetailsFormValues, readSlugFormValues, toDetailsFormValues } from '../lib/restaurant/restaurant-form';
 import { readRestaurantOutcome, resolveFeedbackValues } from '../lib/restaurant/restaurant-outcome';
 
@@ -17,14 +20,19 @@ const SEE_OTHER_STATUS = 303;
 const outcome = await readRestaurantOutcome(Astro.request, [
   { form: 'details', result: Astro.getActionResult(actions.restaurant.updateDetails) },
   { form: 'slug', result: Astro.getActionResult(actions.restaurant.updateSlug) },
+  { form: 'menuTemplate', result: Astro.getActionResult(actions.restaurant.saveMenuTemplate) },
 ]);
 if (outcome.kind === 'redirect') return Astro.redirect(RESTAURANT_PATH, SEE_OTHER_STATUS);
 const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
 if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
 
-const { restaurant, errorMessage } = await loadMyRestaurant(Astro.cookies);
+const [{ restaurant, errorMessage }, previewToken] = await Promise.all([
+  loadMyRestaurant(Astro.cookies),
+  loadMenuPreviewToken(Astro.cookies),
+]);
 const detailsFeedback = feedback?.form === 'details' ? feedback : undefined;
 const slugFeedback = feedback?.form === 'slug' ? feedback : undefined;
+const menuTemplateFeedback = feedback?.form === 'menuTemplate' ? feedback : undefined;
 const detailsValues = restaurant
   ? resolveFeedbackValues(feedback, ['details'], readDetailsFormValues, toDetailsFormValues(restaurant))
   : undefined;
@@ -32,6 +40,10 @@ const typedSlug = restaurant
   ? resolveFeedbackValues(feedback, ['slug'], readSlugFormValues, { slug: restaurant.slug }).slug
   : '';
 const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.slug) : '';
+const savedTemplate = restaurant?.config.menuTemplate;
+const selectedTemplate = savedTemplate
+  ? resolveFeedbackValues(feedback, ['menuTemplate'], (formData) => readMenuTemplateFormValue(formData, savedTemplate), savedTemplate)
+  : undefined;
 ---
 
 <AdminLayout title="Restaurante">
@@ -46,6 +58,16 @@ const menuUrl = restaurant ? buildPublicMenuUrl(FLAVORVIEW_WEB_URL, restaurant.s
           errors={detailsFeedback?.errors ?? {}}
           alertMessage={detailsFeedback?.alertMessage}
         />
+        {savedTemplate && selectedTemplate && (
+          <MenuDesignCard
+            action={`${RESTAURANT_PATH}${actions.restaurant.saveMenuTemplate.queryString}`}
+            menuUrl={menuUrl}
+            savedTemplate={savedTemplate}
+            selectedTemplate={selectedTemplate}
+            previewToken={previewToken}
+            alertMessage={menuTemplateFeedback?.alertMessage}
+          />
+        )}
         <div class="grid items-start gap-3.5 studio:grid-cols-3">
           <div class="studio:col-span-1">
             <SlugCard

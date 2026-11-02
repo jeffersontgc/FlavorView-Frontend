@@ -1,0 +1,64 @@
+---
+import { getTranslator } from '../../../lib/i18n/i18n';
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import DishSheet from '../../menu/DishSheet.astro';
+import LateralHeader from './LateralHeader.astro';
+import LateralRail from './LateralRail.astro';
+import LateralSection from './LateralSection.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- 10 · Lateral (docs/design/menu-plantillas/plantillas.html, .t10) -->
+<div class="lateral min-h-dvh bg-white font-(family-name:--lateral-font) leading-[normal] text-(--lateral-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <LateralHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+      {
+        sections.length > 0 ? (
+          <div class="grid grid-cols-[66px_1fr]">
+            <LateralRail sections={sections} locale={locale} />
+            <main id="fv-menu" class="min-w-0 px-2.5 pt-1.5 pb-3.5">
+              {sections.map((section) => <LateralSection section={section} menu={menu} />)}
+            </main>
+          </div>
+        ) : (
+          <main id="fv-menu">
+            <p class="px-6 pt-10 text-center text-(--lateral-muted)">{t('menu.emptyMenu')}</p>
+          </main>
+        )
+      }
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} locale={locale} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .lateral {
+    --lateral-ink: #111827;
+    --lateral-muted: #6b7280;
+    --lateral-line: #f1f2f4;
+    --lateral-rail: #fafafb;
+    --lateral-photo: #cfc5b8;
+    --lateral-font: 'Plus Jakarta Sans', sans-serif;
+  }
+</style>

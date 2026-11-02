@@ -1,16 +1,20 @@
 ---
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
 import { buildSectionId, type MenuSection } from '../../lib/menu/menu-view';
 
 interface Props {
+  locale: Locale;
   sections: Pick<MenuSection, 'name' | 'slug'>[];
 }
 
-const { sections } = Astro.props;
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
 ---
 
 <!-- Sticky under the cover. Plain #anchors without JavaScript; the script adds the scrollspy and the smooth jump -->
 <nav
-  aria-label="Categorías del menú"
+  aria-label={t('menu.categoryNav')}
   data-category-tabs
   class="sticky top-0 z-10 mt-3.5 border-b border-line bg-paper/94 backdrop-blur-sm"
 >

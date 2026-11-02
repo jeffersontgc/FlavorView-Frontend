@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { MenuDish } from './menu-view';
 
 // The dish sheet media as slides: the 3D viewer first (when the dish has a model), then the photos, main first
@@ -23,8 +24,8 @@ export const buildDishGallerySlides = (
 ];
 
 // "Foto 2 de 5" (positions count every slide, the viewer included)
-export const buildSlideLabel = (slide: DishGallerySlide, position: number, total: number): string =>
-  `${slide.kind === 'model' ? 'Modelo 3D' : 'Foto'} ${position} de ${total}`;
+export const buildSlideLabel = (slide: DishGallerySlide, position: number, total: number, t: TFunction): string =>
+  t(slide.kind === 'model' ? 'dishSheet.modelSlide' : 'dishSheet.photoSlide', { position, total });
 
 export const clampSlideIndex = (index: number, slideCount: number): number =>
   Math.min(Math.max(index, 0), Math.max(slideCount - 1, 0));

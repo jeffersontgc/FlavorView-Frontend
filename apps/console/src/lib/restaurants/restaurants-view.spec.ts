@@ -27,12 +27,14 @@ const RESTAURANT: RestaurantDetail = {
   city: 'Managua',
   country: null,
   phone: null,
-  currency: 'NIO',
-  supportedCurrencies: ['NIO', 'USD'],
-  exchangeRate: 36.5,
-  arDishesActive: false,
-  arDishesLimit: 0,
-  isActive: true,
+  config: {
+    currency: 'NIO',
+    supportedCurrencies: ['NIO', 'USD'],
+    exchangeRate: 36.5,
+    arDishesActive: false,
+    arDishesLimit: 0,
+    isActive: true,
+  },
   status: 'ACTIVE',
   createdAt: '2026-01-01T00:00:00Z',
   owner: null,
@@ -101,12 +103,15 @@ describe('buildRestaurantFacts', () => {
     buildRestaurantFacts(restaurant, 'x', 0).find(({ label }) => label === 'Tasa de cambio')?.value;
 
   it('words the rate from the secondary currency when USD is the main one', () => {
-    const usdMain = { ...RESTAURANT, currency: 'USD' as const, supportedCurrencies: ['USD' as const, 'NIO' as const], exchangeRate: 0.5 };
+    const usdMain = {
+      ...RESTAURANT,
+      config: { ...RESTAURANT.config, currency: 'USD' as const, supportedCurrencies: ['USD' as const, 'NIO' as const], exchangeRate: 0.5 },
+    };
     expect(rateOf(usdMain)).toBe('1 NIO = USD 0.50');
   });
 
   it('has no rate with a single supported currency', () => {
-    expect(rateOf({ ...RESTAURANT, supportedCurrencies: ['NIO'] })).toBe(RESTAURANTS_MESSAGES.NOT_PROVIDED);
+    expect(rateOf({ ...RESTAURANT, config: { ...RESTAURANT.config, supportedCurrencies: ['NIO' as const] } })).toBe(RESTAURANTS_MESSAGES.NOT_PROVIDED);
   });
 });
 

@@ -1,0 +1,54 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
+import Icon from '@flavorview/ui/Icon.astro';
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+
+interface Props {
+  // Only dishes with a photo reach a tile (buildGaleriaSlots)
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  locale: Locale;
+}
+
+const { dish, menu, locale } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- Large 4:3 photo with the name and price on it; "Verlo en tu mesa" marks the dishes with 3D (the sheet opens it) -->
+<a
+  href={buildDishHref(dish.slug, Astro.url)}
+  class="tile relative mx-3 mb-3 block aspect-[4/3] overflow-hidden rounded-[22px] bg-(--galeria-photo) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--galeria-ink)"
+>
+  {
+    dish.imageUrl && (
+      <MenuPicture src={dish.imageUrl} preset="dishWide" alt={buildDishImageAlt(dish.name, menu.name)} isLazy class="absolute inset-0 size-full object-cover" />
+    )
+  }
+  <div class="absolute right-3.5 bottom-3 left-3.5 z-2 text-white">
+    <h3 class="block text-lg leading-[1.15] font-bold tracking-[-.02em]">{dish.name}</h3>
+    <div class="mt-2 flex items-center justify-between text-sm font-bold tabular-nums">
+      <span><MenuPrice amount={dish.price} menu={menu} /></span>
+      {
+        hasViewerModel(dish) && (
+          <span class="inline-flex items-center gap-[5px] rounded-full border border-white/35 bg-white/22 px-[11px] py-[7px] text-[11px] font-bold backdrop-blur-[10px]">
+            <Icon name="box" size={11} />
+            {t('templates.galeria.viewAtTable')}
+          </span>
+        )
+      }
+    </div>
+  </div>
+</a>
+
+<style>
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.75));
+  }
+</style>

@@ -1,10 +1,9 @@
 ---
+import type { Locale } from '../lib/i18n/locales';
 import { getVisibleSections, type MenuDish, type PublicMenu } from '../lib/menu/menu-view';
-import CategoryTabs from './menu/CategoryTabs.astro';
-import DishSheet from './menu/DishSheet.astro';
-import MenuCover from './menu/MenuCover.astro';
-import MenuSectionBlock from './menu/MenuSectionBlock.astro';
+import { resolveTemplateKey } from '../lib/menu/templates/template-registry';
 import MenuSplash from './menu/MenuSplash.astro';
+import { getTemplateComponent } from './templates/template-components';
 
 interface Props {
   menu: PublicMenu;
@@ -14,36 +13,33 @@ interface Props {
   closeHref: string;
   // Restored as the page title when a sheet closes
   menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
 }
 
-const { menu, openDish, closeHref, menuTitle } = Astro.props;
+const { menu, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
 const sections = getVisibleSections(menu);
+const templateKey = resolveTemplateKey(menu.menuTemplate);
+const Template = getTemplateComponent(templateKey);
 ---
 
-<MenuSplash name={menu.name} logoUrl={menu.logoUrl} />
+<MenuSplash name={menu.name} logoUrl={menu.logoUrl} templateKey={templateKey} />
 
-<!-- The data-* settings feed the client scripts (currency switch, dish sheet) -->
+<!-- The data-* settings feed the client scripts (corner menus, dish sheet) -->
 <div
   data-menu-slug={menu.slug}
   data-currency={menu.currency}
   data-exchange-rate={menu.exchangeRate}
   data-supported-currencies={menu.supportedCurrencies.join(',')}
-  class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]"
 >
-  {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
-  <div data-sheet-background inert={openDish !== null}>
-    <MenuCover menu={menu} />
-    {sections.length > 0 && <CategoryTabs sections={sections} />}
-    <main id="fv-menu">
-      {
-        sections.length > 0 ? (
-          sections.map((section) => <MenuSectionBlock section={section} menu={menu} />)
-        ) : (
-          <p class="px-6 pt-10 text-center text-ink-2">Este menú todavía no tiene platos.</p>
-        )
-      }
-    </main>
-    <div data-menu-end aria-hidden="true" class="h-px"></div>
-  </div>
-  <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+  <Template
+    menu={menu}
+    sections={sections}
+    openDish={openDish}
+    closeHref={closeHref}
+    menuTitle={menuTitle}
+    locale={locale}
+    currentUrl={currentUrl}
+  />
 </div>

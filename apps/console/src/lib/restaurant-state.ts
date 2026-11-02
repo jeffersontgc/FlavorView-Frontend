@@ -12,10 +12,10 @@ const REASON_SEPARATOR = ' · ';
 
 // A restaurant is active only when the root flag and the owner-driven status both say so
 export const getRestaurantStateLabel = ({
-  isActive,
+  config: { isActive },
   status,
 }: {
-  isActive: boolean;
+  config: { isActive: boolean };
   status: RestaurantStatus;
 }): RestaurantStateLabel => {
   const isOwnerRemoved = status === 'INACTIVE';

@@ -1,0 +1,16 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 24 18" class={className} aria-hidden="true" focusable="false">
+  <rect width="24" height="18" rx="3" fill="#DE2910" />
+  <g fill="#FFDE00">
+    <circle cx="5" cy="5" r="2.4" />
+    <circle cx="9.6" cy="2.2" r="0.7" /><circle cx="11.4" cy="4.2" r="0.7" />
+    <circle cx="11.4" cy="6.8" r="0.7" /><circle cx="9.6" cy="8.6" r="0.7" />
+  </g>
+</svg>

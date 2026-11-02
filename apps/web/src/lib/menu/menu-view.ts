@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { PublicMenuQuery } from '../../../graphql/generated/graphql';
 import {
   ANDROID_USER_AGENT_PATTERN,
@@ -16,6 +17,7 @@ import {
   MONEY_LOCALE,
   SECTION_ID_PREFIX,
 } from './constants';
+import { buildPreviewQuery } from './preview/preview-params';
 
 export type PublicMenu = PublicMenuQuery['publicMenu'];
 export type MenuSection = PublicMenu['categories'][number];
@@ -38,6 +40,9 @@ export const getInitials = (name: string): string => {
   const [firstLetter] = Array.from(name.trim());
   return firstLetter ? firstLetter.toLocaleUpperCase(MONEY_LOCALE) : '';
 };
+
+// Initial shown in place of a dish photo it does not have
+export const getDishPlaceholderInitial = (name: string): string => getInitials(name);
 
 // Only a #RRGGBB value reaches the page's CSS variables; anything else falls back to the default accent
 export const resolveBrandColor = (brandColor: string | null): string =>
@@ -120,8 +125,12 @@ const getBrandSoftColor = (brandColor: string): string =>
 export const getBrandTextColor = (brandColor: string): string =>
   getContrastRatio(brandColor, getBrandSoftColor(brandColor)) >= MIN_TEXT_CONTRAST ? brandColor : DARK_BRAND_INK;
 
-// A dish row links to its sheet: shareable, and rendered open by the server when JavaScript is off
-export const buildDishHref = (dishSlug: string): string => `?${DISH_QUERY_PARAM}=${encodeURIComponent(dishSlug)}`;
+// A dish row links to its sheet: shareable, and rendered open by the server when JavaScript is off. On the preview
+// page (`currentUrl`) the link keeps the preview query, after the dish so the client script still finds it
+export const buildDishHref = (dishSlug: string, currentUrl?: URL): string => {
+  const preservedQuery = currentUrl ? buildPreviewQuery(currentUrl).toString() : '';
+  return `?${DISH_QUERY_PARAM}=${encodeURIComponent(dishSlug)}${preservedQuery && `&${preservedQuery}`}`;
+};
 
 // "Managua" (or the country when the city is missing), shown under the restaurant name
 export const getMenuPlace = (menu: Pick<PublicMenu, 'city' | 'country'>): string => menu.city ?? menu.country ?? '';
@@ -162,12 +171,14 @@ export const getPriceVariants = (
 };
 
 // "Elige 1" / "Elige 1 a 3" for a required choice, "Opcional" / "Opcional · hasta 2" otherwise (informative only)
-export const getOptionRuleLabel = (option: Pick<DishOption, 'minSelections' | 'maxSelections'>): string => {
+export const getOptionRuleLabel = (option: Pick<DishOption, 'minSelections' | 'maxSelections'>, t: TFunction): string => {
   const { minSelections, maxSelections } = option;
   if (minSelections > 0) {
-    return minSelections >= maxSelections ? `Elige ${minSelections}` : `Elige ${minSelections} a ${maxSelections}`;
+    return minSelections >= maxSelections
+      ? t('options.chooseExactly', { min: minSelections })
+      : t('options.chooseRange', { min: minSelections, max: maxSelections });
   }
-  return maxSelections > 1 ? `Opcional · hasta ${maxSelections}` : 'Opcional';
+  return maxSelections > 1 ? t('options.optionalUpTo', { max: maxSelections }) : t('options.optional');
 };
 
 // Platform for the AR decision (canViewInAr): Quick Look on iPhone and iPad, Scene Viewer on Android

@@ -20,6 +20,7 @@ import {
   resolveBrandColor,
 } from './menu-view';
 import type { PublicMenu } from './menu-view';
+import { getTranslator } from '../i18n/i18n';
 import { buildDish, buildMenu, buildSection } from './test-data/public-menu';
 
 type MoneySettings = Pick<PublicMenu, 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
@@ -113,6 +114,7 @@ describe('brand color', () => {
     expect(getBrandInk(DEFAULT_BRAND_COLOR)).toBe(LIGHT_BRAND_INK);
     expect(getBrandInk('#F2C94C')).toBe(DARK_BRAND_INK);
     expect(getBrandInk('#FFFFFF')).toBe(DARK_BRAND_INK);
+    expect(getBrandInk('#FFE8A0')).toBe(DARK_BRAND_INK);
   });
 
   it('keeps brand-colored small text only when it reaches AA on its soft tint', () => {
@@ -146,11 +148,18 @@ describe('sections and dishes', () => {
     expect(buildDishHref('a b&c')).toBe('?plato=a%20b%26c');
   });
 
+  it('keeps the preview query in a dish link of the preview page, after the dish', () => {
+    const previewUrl = new URL('https://menu.test/vista-previa?token=abc&template=RETRO&thumb=1&other=x');
+
+    expect(buildDishHref('churrasco', previewUrl)).toBe('?plato=churrasco&token=abc&template=RETRO&thumb=1');
+    expect(buildDishHref('churrasco', new URL('https://menu.test/menu/casa'))).toBe('?plato=churrasco');
+  });
+
   it('labels the option rules', () => {
-    expect(getOptionRuleLabel({ minSelections: 1, maxSelections: 1 })).toBe('Elige 1');
-    expect(getOptionRuleLabel({ minSelections: 1, maxSelections: 3 })).toBe('Elige 1 a 3');
-    expect(getOptionRuleLabel({ minSelections: 0, maxSelections: 1 })).toBe('Opcional');
-    expect(getOptionRuleLabel({ minSelections: 0, maxSelections: 2 })).toBe('Opcional · hasta 2');
+    expect(getOptionRuleLabel({ minSelections: 1, maxSelections: 1 }, getTranslator('es'))).toBe('Elige 1');
+    expect(getOptionRuleLabel({ minSelections: 1, maxSelections: 3 }, getTranslator('es'))).toBe('Elige 1 a 3');
+    expect(getOptionRuleLabel({ minSelections: 0, maxSelections: 1 }, getTranslator('es'))).toBe('Opcional');
+    expect(getOptionRuleLabel({ minSelections: 0, maxSelections: 2 }, getTranslator('es'))).toBe('Opcional · hasta 2');
   });
 });
 

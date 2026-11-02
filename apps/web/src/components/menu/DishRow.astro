@@ -6,22 +6,20 @@ import MenuPicture from './MenuPicture.astro';
 import MenuPrice from './MenuPrice.astro';
 
 interface Props {
-  dish: Pick<MenuDish, 'name' | 'slug' | 'description' | 'price' | 'imageUrl' | 'modelGlbUrl' | 'isAvailable'>;
+  dish: Pick<MenuDish, 'name' | 'slug' | 'description' | 'price' | 'imageUrl' | 'modelGlbUrl'>;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
 }
 
 const { dish, menu } = Astro.props;
-const isSoldOut = !dish.isAvailable;
 ---
 
 <li class="border-b border-line">
   <!-- A real link: it opens the dish sheet (Task 4) and works without JavaScript -->
   <a
-    href={buildDishHref(dish.slug)}
+    href={buildDishHref(dish.slug, Astro.url)}
     class:list={[
       'grid gap-3.5 py-3.5 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
       dish.imageUrl ? 'grid-cols-[1fr_92px]' : 'grid-cols-1',
-      { 'opacity-62': isSoldOut },
     ]}
   >
     <div class="min-w-0">
@@ -34,14 +32,8 @@ const isSoldOut = !dish.isAvailable;
           </span>
         )
       }
-      {
-        isSoldOut ? (
-          <p class="mt-[3px] text-[13px] leading-[1.4] font-medium">Agotado por hoy</p>
-        ) : (
-          dish.description && <p class="mt-[3px] line-clamp-2 text-[13px] leading-[1.4] text-ink-2">{dish.description}</p>
-        )
-      }
-      <p class:list={['mt-1.5 font-display text-[15px] font-semibold tabular-nums', { 'line-through': isSoldOut }]}>
+      {dish.description && <p class="mt-[3px] line-clamp-2 text-[13px] leading-[1.4] text-ink-2">{dish.description}</p>}
+      <p class="mt-1.5 font-display text-[15px] font-semibold tabular-nums">
         <MenuPrice amount={dish.price} menu={menu} />
       </p>
     </div>

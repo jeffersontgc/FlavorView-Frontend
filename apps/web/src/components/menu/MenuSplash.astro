@@ -1,18 +1,28 @@
 ---
 import { getInitials } from '../../lib/menu/menu-view';
+import { buildSplashThemeStyle, SHEET_THEMES } from '../../lib/menu/templates/sheet-themes';
+import type { MenuTemplateKey } from '../../lib/menu/templates/template-registry';
 import MenuPicture from './MenuPicture.astro';
 
 interface Props {
   name: string;
   logoUrl: string | null;
+  // Template of the menu: its page background and title typeface dress the splash
+  templateKey: MenuTemplateKey;
 }
 
-const { name, logoUrl } = Astro.props;
+const { name, logoUrl, templateKey } = Astro.props;
+const themeStyle = buildSplashThemeStyle(SHEET_THEMES[templateKey]);
 ---
 
 <!-- Hidden unless splash-gate.js turned it on (first load of the session, JavaScript available). Decorative: the menu is
      already in the page underneath, so assistive tech reads the menu, not the splash -->
-<div data-splash-screen class="splash fixed inset-0 z-50 place-items-center bg-paper" aria-hidden="true">
+<div
+  data-splash-screen
+  style={themeStyle}
+  class="splash fixed inset-0 z-50 place-items-center bg-(--splash-background) text-(--splash-foreground)"
+  aria-hidden="true"
+>
   <div class="splash-content grid justify-items-center gap-3.5 px-6 text-center">
     {
       logoUrl ? (
@@ -29,7 +39,11 @@ const { name, logoUrl } = Astro.props;
         </div>
       )
     }
-    <p class="font-display text-[26px] leading-tight font-semibold tracking-[-0.01em] text-balance">{name}</p>
+    <p
+      class="font-(family-name:--splash-heading-font) text-[26px] leading-tight font-(weight:--splash-heading-weight) tracking-[-0.01em] [text-transform:var(--splash-heading-case)] text-balance"
+    >
+      {name}
+    </p>
     <div class="mt-1.5 h-[3px] w-24 overflow-hidden rounded-xs bg-line">
       <span class="splash-loader block h-full w-2/5 rounded-xs bg-brand"></span>
     </div>

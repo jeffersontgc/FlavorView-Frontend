@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!-- A restaurant without a cover photo: soft glows of its brand (the mockup's .tint) -->
+<div aria-hidden="true" class:list={['cover-tint', className]}></div>
+
+<style>
+  .cover-tint {
+    background:
+      radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--brand) 38%, transparent), transparent 62%),
+      radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, var(--brand) 24%, transparent), transparent 70%),
+      color-mix(in oklab, var(--brand) 12%, #fff);
+  }
+</style>

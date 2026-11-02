@@ -1,0 +1,23 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 24 18" class={className} aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="flag-us-clip"><rect width="24" height="18" rx="3" /></clipPath>
+  </defs>
+  <g clip-path="url(#flag-us-clip)">
+    <rect width="24" height="18" fill="#fff" />
+    <path d="M0 1.4h24M0 4.2h24M0 7h24M0 9.8h24M0 12.6h24M0 15.4h24" stroke="#C8102E" stroke-width="1.4" />
+    <rect width="10.5" height="9.8" fill="#1F3A7A" />
+    <g fill="#fff">
+      <circle cx="2.4" cy="2.2" r="0.6" /><circle cx="5.2" cy="2.2" r="0.6" /><circle cx="8" cy="2.2" r="0.6" />
+      <circle cx="3.8" cy="4.9" r="0.6" /><circle cx="6.6" cy="4.9" r="0.6" />
+      <circle cx="2.4" cy="7.6" r="0.6" /><circle cx="5.2" cy="7.6" r="0.6" /><circle cx="8" cy="7.6" r="0.6" />
+    </g>
+  </g>
+</svg>

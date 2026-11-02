@@ -1,0 +1,22 @@
+---
+import { getDishPlaceholderInitial } from '../../../lib/menu/menu-view';
+
+interface Props {
+  dishName: string;
+  // Size, radius and typeface of the photo it stands in for (each template sets them)
+  class?: string;
+}
+
+const { dishName, class: className } = Astro.props;
+---
+
+<!-- In place of a missing 4:3 photo (Impacto, Retro): the brand gradient with the dish initial, so the card keeps its shape -->
+<div aria-hidden="true" class:list={['dish-placeholder grid place-items-center text-brand-ink', className]}>
+  {getDishPlaceholderInitial(dishName)}
+</div>
+
+<style>
+  .dish-placeholder {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--brand) 72%, white), var(--brand) 55%, color-mix(in oklab, var(--brand) 78%, black));
+  }
+</style>

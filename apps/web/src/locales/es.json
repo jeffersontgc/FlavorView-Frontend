@@ -1,0 +1,49 @@
+{
+  "language": {
+    "menuLabel": "Idioma: {{name}}"
+  },
+  "currency": {
+    "menuLabel": "Moneda de los precios"
+  },
+  "menu": {
+    "categoryNav": "Categorías del menú",
+    "emptyMenu": "Este menú todavía no tiene platos."
+  },
+  "dishSheet": {
+    "close": "Cerrar",
+    "rotateHint": "Gíralo con el dedo",
+    "viewInAr": "Ver en mi mesa",
+    "model3dAlt": "Modelo 3D de {{name}}",
+    "photosOf": "Fotos de {{name}}",
+    "carousel": "carrusel",
+    "slide": "diapositiva",
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "goToSlide": "Ir a {{label}}",
+    "photoSlide": "Foto {{position}} de {{total}}",
+    "modelSlide": "Modelo 3D {{position}} de {{total}}"
+  },
+  "options": {
+    "chooseExactly": "Elige {{min}}",
+    "chooseRange": "Elige {{min}} a {{max}}",
+    "optional": "Opcional",
+    "optionalUpTo": "Opcional · hasta {{max}}"
+  },
+  "templates": {
+    "retro": { "tagline": "Sabor de siempre" },
+    "fresca": { "tagline": "¿Qué se te antoja hoy?" },
+    "mercado": { "tagline": "hecho en casa, todos los días" },
+    "impacto": { "featured": "RECOMENDADO" },
+    "galeria": { "viewAtTable": "Verlo en tu mesa" },
+    "feed": { "view3d": "Ver en 3D", "viewDetail": "Ver detalle" },
+    "mosaico": { "dishCount_one": "{{count}} plato", "dishCount_other": "{{count}} platos" }
+  },
+  "status": {
+    "notFound": { "title": "No encontramos este menú", "message": "Revisa el enlace o vuelve a escanear el código QR." },
+    "unavailable": { "title": "Este menú no está disponible por ahora", "message": "Vuelve a intentarlo más tarde." },
+    "error": { "title": "No pudimos cargar el menú", "message": "Parece un problema de conexión. Inténtalo de nuevo.", "retry": "Reintentar" },
+    "previewExpired": { "title": "La vista previa expiró", "message": "Vuelve a abrirla desde el panel." },
+    "previewError": { "title": "No pudimos cargar la vista previa", "message": "Inténtalo de nuevo desde el panel." },
+    "sampleDishesNotice": "Vista con platos de ejemplo"
+  }
+}

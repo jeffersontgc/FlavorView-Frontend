@@ -8,6 +8,6 @@ describe('getRestaurantStateLabel', () => {
     [true, 'INACTIVE', 'Owner dado de baja', 'danger'],
     [false, 'INACTIVE', 'Desactivado por el root · Owner dado de baja', 'danger'],
   ] as const)('isActive %s with status %s is "%s" (%s)', (isActive, status, label, tone) => {
-    expect(getRestaurantStateLabel({ isActive, status })).toEqual({ label, tone });
+    expect(getRestaurantStateLabel({ config: { isActive }, status })).toEqual({ label, tone });
   });
 });

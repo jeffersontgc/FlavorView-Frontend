@@ -1,4 +1,7 @@
 ---
+import { getTranslator } from '../../lib/i18n/i18n';
+import { LANGUAGE_QUERY_PARAM } from '../../lib/i18n/locales';
+import { isSharedCacheable, resolveRequestLocale } from '../../lib/i18n/resolve-locale';
 import MenuShell from '../../components/MenuShell.astro';
 import MenuStatus from '../../components/MenuStatus.astro';
 import MenuLayout from '../../layouts/MenuLayout.astro';
@@ -6,9 +9,11 @@ import {
   CURRENCY_STORAGE_PREFIX,
   DEFAULT_BRAND_COLOR,
   DISH_QUERY_PARAM,
+  LOCALE_VARY,
   LIGHT_BRAND_INK,
   NOT_FOUND_STATUS,
   NO_STORE_CACHE_CONTROL,
+  PRIVATE_CACHE_CONTROL,
   SERVICE_UNAVAILABLE_STATUS,
   SHARED_CACHE_CONTROL,
   SPLASH_STORAGE_PREFIX,
@@ -26,9 +31,13 @@ import {
 import { buildMenuPageSeo, buildStatusPageSeo } from '../../lib/menu/seo/menu-page-seo';
 import { buildMenuTitle } from '../../lib/menu/seo/menu-metadata';
 import { APPLE_TOUCH_ICON_SIZE } from '../../lib/menu/seo/seo-constants';
+import { resolveTemplateKey } from '../../lib/menu/templates/template-registry';
 import { getSiteUrl, isIndexableSite } from '../../lib/menu/seo/seo-env';
 
 const { slug = '' } = Astro.params;
+const localeResolution = resolveRequestLocale(Astro);
+const { locale } = localeResolution;
+const t = getTranslator(locale);
 const result = await loadPublicMenu(slug, () => Astro.clientAddress);
 
 const brandColor = result.kind === 'menu' ? resolveBrandColor(result.menu.brandColor) : DEFAULT_BRAND_COLOR;
@@ -36,7 +45,9 @@ const brandInk = result.kind === 'menu' ? getBrandInk(brandColor) : LIGHT_BRAND_
 const brandText = result.kind === 'menu' ? getBrandTextColor(brandColor) : brandColor;
 
 if (result.kind === 'menu') {
-  Astro.response.headers.set('Cache-Control', SHARED_CACHE_CONTROL);
+  // Never serve one language's page from a shared cache to someone who asked for another (spec §5.5)
+  Astro.response.headers.set('Cache-Control', isSharedCacheable(localeResolution) ? SHARED_CACHE_CONTROL : PRIVATE_CACHE_CONTROL);
+  Astro.response.headers.set('Vary', LOCALE_VARY);
 } else {
   Astro.response.headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
   if (result.kind === 'error') Astro.response.status = SERVICE_UNAVAILABLE_STATUS;
@@ -47,7 +58,7 @@ const { menu } = result.kind === 'menu' ? result : { menu: null };
 // `?plato=<slug>` renders that dish's sheet open (a shared link, or a reload while it was open); it previews that dish
 const openDish = menu ? findDishBySlug(getVisibleSections(menu), Astro.url.searchParams.get(DISH_QUERY_PARAM)) : null;
 const isIndexable = isIndexableSite();
-const seo = menu ? buildMenuPageSeo({ menu, openDish, siteUrl: getSiteUrl(), isIndexable }) : buildStatusPageSeo(isIndexable);
+const seo = menu ? buildMenuPageSeo({ menu, openDish, siteUrl: getSiteUrl(), isIndexable, hasLanguageParam: Astro.url.searchParams.has(LANGUAGE_QUERY_PARAM) }) : buildStatusPageSeo(isIndexable);
 // Restored as the page title when a dish sheet closes
 const menuTitle = menu ? buildMenuTitle(menu) : seo.title;
 const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APPLE_TOUCH_ICON_SIZE) : null;
@@ -55,12 +66,14 @@ const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APP
 
 <MenuLayout
   seo={seo}
+  locale={locale}
   appleTouchIconUrl={appleTouchIconUrl}
   brandColor={brandColor}
   brandInk={brandInk}
   brandText={brandText}
   splashKey={menu && !openDish ? `${SPLASH_STORAGE_PREFIX}${menu.slug}` : undefined}
   mainCurrency={menu?.currency}
+  template={menu ? resolveTemplateKey(menu.menuTemplate) : undefined}
   currencyMemory={
     menu && canSwitchCurrency(menu)
       ? {
@@ -70,15 +83,26 @@ const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APP
       : undefined
   }
 >
-  {result.kind === 'menu' && <MenuShell menu={result.menu} openDish={openDish} closeHref={Astro.url.pathname} menuTitle={menuTitle} />}
-  {result.kind === 'notFound' && <MenuStatus title="No encontramos este menú" message="Revisa el enlace o vuelve a escanear el código QR." />}
-  {result.kind === 'unavailable' && <MenuStatus title="Este menú no está disponible por ahora" message="Vuelve a intentarlo más tarde." />}
+  {
+    result.kind === 'menu' && (
+      <MenuShell
+        menu={result.menu}
+        openDish={openDish}
+        closeHref={Astro.url.pathname}
+        menuTitle={menuTitle}
+        locale={locale}
+        currentUrl={Astro.url}
+      />
+    )
+  }
+  {result.kind === 'notFound' && <MenuStatus title={t('status.notFound.title')} message={t('status.notFound.message')} />}
+  {result.kind === 'unavailable' && <MenuStatus title={t('status.unavailable.title')} message={t('status.unavailable.message')} />}
   {
     result.kind === 'error' && (
       <MenuStatus
-        title="No pudimos cargar el menú"
-        message="Parece un problema de conexión. Inténtalo de nuevo."
-        action={{ label: 'Reintentar', href: Astro.url.pathname + Astro.url.search }}
+        title={t('status.error.title')}
+        message={t('status.error.message')}
+        action={{ label: t('status.error.retry'), href: Astro.url.pathname + Astro.url.search }}
       />
     )
   }

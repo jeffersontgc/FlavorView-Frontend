@@ -1,21 +1,27 @@
 ---
+import type { Locale } from '../../lib/i18n/locales';
 import { DISH_SHEET_TITLE_ID } from '../../lib/menu/constants';
 import type { MenuDish, MenuSection, PublicMenu } from '../../lib/menu/menu-view';
 import { buildDishTitle } from '../../lib/menu/seo/menu-metadata';
+import { buildSheetThemeStyle, SHEET_THEMES } from '../../lib/menu/templates/sheet-themes';
+import { resolveTemplateKey } from '../../lib/menu/templates/template-registry';
 import DishSheetContent from './DishSheetContent.astro';
 
 interface Props {
   sections: MenuSection[];
-  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+  menu: Pick<PublicMenu, 'name' | 'slug' | 'currency' | 'exchangeRate' | 'supportedCurrencies' | 'menuTemplate'>;
   // Rendered open (deep link `?plato=<slug>`); null renders it closed
   openDish: MenuDish | null;
   closeHref: string;
   // Page title of the menu, put back when the sheet closes
   menuTitle: string;
+  locale: Locale;
 }
 
-const { sections, menu, openDish, closeHref, menuTitle } = Astro.props;
+const { sections, menu, openDish, closeHref, menuTitle, locale } = Astro.props;
 const dishes = sections.flatMap((section) => section.dishes);
+// The template's theme reaches the sheet (and the dish content cloned into it) as --sheet-* variables
+const themeStyle = buildSheetThemeStyle(SHEET_THEMES[resolveTemplateKey(menu.menuTemplate)]);
 ---
 
 <!-- Bottom sheet of a dish. Without JavaScript the server renders it open for `?plato=<slug>` and its links go back
@@ -28,20 +34,22 @@ const dishes = sections.flatMap((section) => section.dishes);
   aria-modal="true"
   aria-labelledby={DISH_SHEET_TITLE_ID}
   data-menu-title={menuTitle}
-  class="dish-sheet fixed inset-0 z-60 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink"
+  data-menu-slug={menu.slug}
+  style={themeStyle}
+  class="dish-sheet fixed inset-0 z-60 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 font-(family-name:--sheet-body-font) text-(--sheet-foreground)"
 >
   <a href={closeHref} data-sheet-backdrop tabindex="-1" aria-hidden="true" class="sheet-backdrop absolute inset-0 bg-ink/35"
   ></a>
   <div
     data-sheet-panel
-    class="sheet-panel absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-xl overflow-y-auto overscroll-contain rounded-t-[26px] bg-paper shadow-[0_-10px_40px_rgb(0_0_0/0.2)]"
+    class="sheet-panel sheet-surface absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-xl overflow-y-auto overscroll-contain rounded-t-(--sheet-radius) bg-(--sheet-background) shadow-[0_-10px_40px_rgb(0_0_0/0.2)]"
   >
     <!-- Grab area: dragging it down closes the sheet (keyboard and screen readers use the X or Esc) -->
-    <div data-sheet-grab aria-hidden="true" class="sticky top-0 z-3 grid h-6 touch-none place-items-center bg-paper">
-      <span class="h-[5px] w-10 rounded-[3px] bg-line"></span>
+    <div data-sheet-grab aria-hidden="true" class="sheet-surface sticky top-0 z-3 grid h-6 touch-none place-items-center bg-(--sheet-background)">
+      <span class="h-[5px] w-10 rounded-[3px] bg-(--sheet-line)"></span>
     </div>
     <div data-sheet-content>
-      {openDish && <DishSheetContent dish={openDish} menu={menu} closeHref={closeHref} />}
+      {openDish && <DishSheetContent dish={openDish} menu={menu} closeHref={closeHref} locale={locale} />}
     </div>
   </div>
 </dialog>
@@ -49,8 +57,8 @@ const dishes = sections.flatMap((section) => section.dishes);
 <!-- Each dish's sheet content, cloned in when it opens (no request: the whole menu came with the page) -->
 {
   dishes.map((dish) => (
-    <template data-dish-template={dish.slug} data-dish-title={buildDishTitle(dish.name, menu.name)}>
-      <DishSheetContent dish={dish} menu={menu} closeHref={closeHref} />
+    <template data-dish-template={dish.slug} data-dish-uuid={dish.uuid} data-dish-title={buildDishTitle(dish.name, menu.name)}>
+      <DishSheetContent dish={dish} menu={menu} closeHref={closeHref} locale={locale} />
     </template>
   ))
 }
@@ -74,6 +82,19 @@ const dishes = sections.flatMap((section) => section.dishes);
 
   .sheet-panel::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Glass themes (Cristal) blur what shows through the translucent panel; without backdrop-filter the panel turns
+     near-opaque so the text keeps AA contrast. Other themes leave both variables at their defaults */
+  .sheet-panel {
+    -webkit-backdrop-filter: var(--sheet-backdrop-filter);
+    backdrop-filter: var(--sheet-backdrop-filter);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .sheet-surface {
+      background-color: var(--sheet-background-fallback);
+    }
   }
 
   .sheet-backdrop {

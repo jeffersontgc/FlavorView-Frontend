@@ -1,0 +1,38 @@
+---
+import { buildDishHref, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+
+interface Props {
+  // Only dishes with a photo reach a tile (buildGaleriaSlots)
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<!-- Half of a pair: the center square of the photo, with the name and price on it -->
+<a
+  href={buildDishHref(dish.slug, Astro.url)}
+  class="tile relative block aspect-square overflow-hidden rounded-[18px] bg-(--galeria-photo) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--galeria-ink)"
+>
+  {
+    dish.imageUrl && (
+      <MenuPicture src={dish.imageUrl} preset="dishSquare" alt={buildDishImageAlt(dish.name, menu.name)} isLazy class="absolute inset-0 size-full object-cover" />
+    )
+  }
+  <div class="absolute right-2 bottom-[9px] left-2.5 z-2 text-xs leading-[1.25] font-bold text-white">
+    <h3 class="inline">{dish.name}</h3><br /><span class="tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+  </div>
+</a>
+
+<style>
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.75));
+  }
+</style>

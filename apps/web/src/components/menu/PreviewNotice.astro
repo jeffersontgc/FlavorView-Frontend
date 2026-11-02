@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../../lib/i18n/locales';
+import { getTranslator } from '../../lib/i18n/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+// Tells the owner the dishes on screen are samples (their menu has none visible yet)
+const { locale } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<p
+  role="status"
+  class="fixed inset-x-0 bottom-[max(84px,calc(env(safe-area-inset-bottom)+72px))] z-40 mx-auto w-fit max-w-[calc(100%-32px)] rounded-full bg-ink px-4 py-2 text-center text-[13px] font-medium text-paper shadow-lg"
+>
+  {t('status.sampleDishesNotice')}
+</p>

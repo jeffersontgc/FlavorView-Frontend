@@ -1,4 +1,5 @@
 ---
+import type { Locale } from '../../lib/i18n/locales';
 import { DISH_SHEET_TITLE_ID } from '../../lib/menu/constants';
 import { hasViewerModel, type MenuDish, type PublicMenu } from '../../lib/menu/menu-view';
 import DishOptionGroup from './DishOptionGroup.astro';
@@ -10,32 +11,31 @@ interface Props {
   dish: MenuDish;
   menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
   closeHref: string;
+  locale: Locale;
 }
 
-const { dish, menu, closeHref } = Astro.props;
+const { dish, menu, closeHref, locale } = Astro.props;
 const hasMedia = hasViewerModel(dish) || Boolean(dish.imageUrl);
-const isSoldOut = !dish.isAvailable;
 const optionGroups = dish.options.filter((option) => option.items.length > 0);
 ---
 
-{hasMedia && <DishSheetMedia dish={dish} menuName={menu.name} closeHref={closeHref} />}
+{hasMedia && <DishSheetMedia dish={dish} menuName={menu.name} closeHref={closeHref} locale={locale} />}
 <div class="grid gap-3 px-4.5 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
   <div class="flex items-start gap-3">
     <div class="min-w-0 flex-1">
-      <h2 id={DISH_SHEET_TITLE_ID} class="font-display text-2xl leading-tight font-semibold text-balance">{dish.name}</h2>
-      {isSoldOut && <p class="mt-1 text-[13px] font-medium">Agotado por hoy</p>}
-      {dish.description && <p class="mt-1 text-ink-2">{dish.description}</p>}
+      <h2 id={DISH_SHEET_TITLE_ID} class="font-(family-name:--sheet-heading-font) text-(length:--sheet-heading-size) leading-tight font-(weight:--sheet-heading-weight) [text-transform:var(--sheet-heading-case)] text-balance">{dish.name}</h2>
+      {dish.description && <p class="mt-1 text-[color-mix(in_oklab,var(--sheet-foreground)_75%,transparent)]">{dish.description}</p>}
     </div>
     {/* Without media the X sits next to the name */}
-    {!hasMedia && <SheetCloseLink href={closeHref} class="relative shrink-0" />}
+    {!hasMedia && <SheetCloseLink href={closeHref} locale={locale} class="relative shrink-0" />}
   </div>
   <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-    <p class:list={['font-display text-[22px] font-semibold tabular-nums', { 'line-through': isSoldOut }]}>
+    <p class="font-(family-name:--sheet-heading-font) text-[22px] font-(weight:--sheet-heading-weight) text-(--sheet-price-color) tabular-nums">
       <MenuPrice amount={dish.price} menu={menu} />
     </p>
-    <p class="text-[13px] text-ink-2 tabular-nums">
+    <p class="text-[13px] text-[color-mix(in_oklab,var(--sheet-foreground)_75%,transparent)] tabular-nums">
       <MenuPrice amount={dish.price} menu={menu} kind="approximate" />
     </p>
   </div>
-  {optionGroups.map((option) => <DishOptionGroup option={option} menu={menu} />)}
+  {optionGroups.map((option) => <DishOptionGroup option={option} menu={menu} locale={locale} />)}
 </div>

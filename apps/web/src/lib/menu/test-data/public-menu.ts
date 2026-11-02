@@ -12,7 +12,6 @@ export const buildDish = (overrides: Partial<MenuDish> = {}): MenuDish => ({
   imageUrls: [],
   modelGlbUrl: null,
   modelUsdzUrl: null,
-  isAvailable: true,
   options: [],
   ...overrides,
 });
@@ -22,6 +21,7 @@ export const buildSection = (overrides: Partial<MenuSection> = {}): MenuSection 
   name: 'Platos fuertes',
   slug: 'platos-fuertes',
   description: null,
+  icon: null,
   dishes: [buildDish()],
   ...overrides,
 });
@@ -39,6 +39,8 @@ export const buildMenu = (overrides: Partial<PublicMenu> = {}): PublicMenu => ({
   currency: 'NIO',
   supportedCurrencies: ['NIO', 'USD'],
   exchangeRate: 36.6,
+  menuTemplate: 'CLASICA',
+  featuredDishUuid: null,
   categories: [buildSection()],
   updatedAt: '2026-10-30T15:00:00.000Z',
   ...overrides,

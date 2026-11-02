@@ -1,0 +1,28 @@
+---
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
+import MercadoItem from './MercadoItem.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { section, menu } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+---
+
+<!-- Handwritten category name over a two-column crate. scroll-margin keeps it visible below the sticky tabs -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-[50px]">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="mx-4 mt-2.5 mb-1.5 font-(family-name:--mercado-hand) text-[26px] font-bold text-brand-text outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mercado-ink)"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mx-4 -mt-1 mb-1.5 text-xs text-(--mercado-muted)">{section.description}</p>}
+  <ul class="grid grid-cols-2 gap-x-2.5 gap-y-3.5 px-3.5 pt-1.5 pb-2.5">
+    {section.dishes.map((dish) => <MercadoItem dish={dish} menu={menu} />)}
+  </ul>
+</section>

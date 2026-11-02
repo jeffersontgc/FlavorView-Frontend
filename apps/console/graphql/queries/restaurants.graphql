@@ -5,7 +5,9 @@ query Restaurants($filter: RestaurantsFilterInput, $pagination: PaginationInput)
       name
       slug
       createdAt
-      isActive
+      config {
+        isActive
+      }
       status
       owner {
         email

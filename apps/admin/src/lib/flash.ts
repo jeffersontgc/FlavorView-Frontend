@@ -1,4 +1,5 @@
 import { createFlash } from '@flavorview/utils/flash';
+import { MENU_TEMPLATE_FLASH_MESSAGES } from './restaurant/menu-templates';
 
 export const FLASH_COOKIE = 'fv_admin_flash';
 
@@ -24,6 +25,7 @@ export const FLASH_MESSAGES = {
   slugSaved: 'Enlace del menú actualizado',
   wifiSaved: 'Wi-Fi guardado',
   wifiRemoved: 'Wi-Fi quitado',
+  ...MENU_TEMPLATE_FLASH_MESSAGES,
 } as const;
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;

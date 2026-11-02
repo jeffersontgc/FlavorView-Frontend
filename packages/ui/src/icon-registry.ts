@@ -64,6 +64,28 @@ import ZapOff from '@lucide/astro/icons/zap-off';
 import ZoomIn from '@lucide/astro/icons/zoom-in';
 import ZoomOut from '@lucide/astro/icons/zoom-out';
 
+// Category icons the owner picks (web-be CATEGORY_ICONS)
+import Utensils from '@lucide/astro/icons/utensils';
+import Salad from '@lucide/astro/icons/salad';
+import Soup from '@lucide/astro/icons/soup';
+import Beef from '@lucide/astro/icons/beef';
+import Drumstick from '@lucide/astro/icons/drumstick';
+import Fish from '@lucide/astro/icons/fish';
+import Shrimp from '@lucide/astro/icons/shrimp';
+import Pizza from '@lucide/astro/icons/pizza';
+import Sandwich from '@lucide/astro/icons/sandwich';
+import EggFried from '@lucide/astro/icons/egg-fried';
+import Croissant from '@lucide/astro/icons/croissant';
+import CakeSlice from '@lucide/astro/icons/cake-slice';
+import IceCreamCone from '@lucide/astro/icons/ice-cream-cone';
+import Cookie from '@lucide/astro/icons/cookie';
+import Coffee from '@lucide/astro/icons/coffee';
+import CupSoda from '@lucide/astro/icons/cup-soda';
+import Wine from '@lucide/astro/icons/wine';
+import Beer from '@lucide/astro/icons/beer';
+import Martini from '@lucide/astro/icons/martini';
+import Citrus from '@lucide/astro/icons/citrus';
+
 export const ICON_REGISTRY = {
   'arrow-down': ArrowDown,
   'arrow-left': ArrowLeft,
@@ -130,6 +152,27 @@ export const ICON_REGISTRY = {
   'zap-off': ZapOff,
   'zoom-in': ZoomIn,
   'zoom-out': ZoomOut,
+  // Category icons (web-be CATEGORY_ICONS)
+  utensils: Utensils,
+  salad: Salad,
+  soup: Soup,
+  beef: Beef,
+  drumstick: Drumstick,
+  fish: Fish,
+  shrimp: Shrimp,
+  pizza: Pizza,
+  sandwich: Sandwich,
+  'egg-fried': EggFried,
+  croissant: Croissant,
+  'cake-slice': CakeSlice,
+  'ice-cream-cone': IceCreamCone,
+  cookie: Cookie,
+  coffee: Coffee,
+  'cup-soda': CupSoda,
+  wine: Wine,
+  beer: Beer,
+  martini: Martini,
+  citrus: Citrus,
 } as const;
 
 export type IconName = keyof typeof ICON_REGISTRY;

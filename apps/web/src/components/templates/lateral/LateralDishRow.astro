@@ -1,0 +1,51 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li class="border-b border-(--lateral-line)">
+  <!-- A real link: it opens the dish sheet and works without JavaScript. Without a photo the text takes the width -->
+  <a
+    href={buildDishHref(dish.slug, Astro.url)}
+    class:list={[
+      'grid gap-2 px-0.5 py-2.5 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--lateral-ink)',
+      dish.imageUrl ? 'grid-cols-[1fr_70px]' : 'grid-cols-1',
+    ]}
+  >
+    <div class="min-w-0">
+      <h3 class="block text-[13px] leading-[1.25] font-bold">{dish.name}</h3>
+      {dish.description && <p class="mt-[3px] mb-[5px] text-[11px] leading-[1.35] text-(--lateral-muted)">{dish.description}</p>}
+      <span class="text-[13px] font-extrabold tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+    </div>
+    {
+      dish.imageUrl && (
+        <div class="relative self-start">
+          <MenuPicture
+            src={dish.imageUrl}
+            preset="thumbnail"
+            alt={buildDishImageAlt(dish.name, menu.name)}
+            isLazy
+            class="block aspect-square w-full rounded-xl bg-(--lateral-photo) object-cover"
+          />
+          {
+            hasViewerModel(dish) && (
+              <span class="absolute -right-1 -bottom-1 grid size-[22px] place-items-center rounded-lg bg-brand text-[10px] font-extrabold text-brand-ink">
+                {VIEWER_BADGE_LABEL}
+              </span>
+            )
+          }
+        </div>
+      )
+    }
+  </a>
+</li>

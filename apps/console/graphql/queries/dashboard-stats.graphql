@@ -8,7 +8,9 @@ query DashboardStats {
       name
       slug
       createdAt
-      isActive
+      config {
+        isActive
+      }
       status
       owner {
         email

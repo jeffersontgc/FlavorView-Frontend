@@ -1,0 +1,40 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  locale: Locale;
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- Sticky uppercase pills; plain #anchors without JavaScript. Each tab's invisible ::after grows its touch target to 44 px (inside the bar's padding, so the scroller does not clip it) -->
+<nav
+  aria-label={t('menu.categoryNav')}
+  data-category-tabs
+  class="sticky top-0 z-3 overflow-x-auto bg-(--impacto-paper) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="flex w-max gap-2 px-3.5 pt-3.5 pb-1.5">
+    {
+      sections.map((section, index) => (
+        <li class="shrink-0">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-xl border-2 border-(--impacto-ink) bg-white px-[13px] py-2.5 text-xs font-extrabold whitespace-nowrap uppercase after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--impacto-ink) aria-[current=location]:bg-(--impacto-ink) aria-[current=location]:text-(--impacto-pop)"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />

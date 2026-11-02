@@ -1,0 +1,28 @@
+---
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
+import FrescaDishCard from './FrescaDishCard.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { section, menu } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+---
+
+<!-- scroll-margin keeps the section start visible below the sticky blocks after a jump -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-12">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="mx-3.5 mt-3.5 mb-2 font-(family-name:--fresca-display) text-[19px] font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fresca-ink)"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mx-3.5 -mt-1 mb-2 text-xs text-(--fresca-muted)">{section.description}</p>}
+  <ul>
+    {section.dishes.map((dish) => <FrescaDishCard dish={dish} menu={menu} />)}
+  </ul>
+</section>

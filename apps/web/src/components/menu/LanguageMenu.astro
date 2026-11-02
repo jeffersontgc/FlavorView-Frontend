@@ -1,0 +1,57 @@
+---
+import { buildLanguageHref, LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES, type Locale } from '../../lib/i18n/locales';
+import {
+  CORNER_BUTTON_BASE_CLASS,
+  CORNER_BUTTON_TONE_CLASS,
+  CORNER_OPTION_CLASS,
+  CORNER_PANEL_CLASS,
+  FLAG_CLASS,
+  type CornerTone,
+} from '../../lib/menu/corner-menu-styles';
+import { getTranslator } from '../../lib/i18n/i18n';
+import { LOCALE_FLAGS } from './flags/locale-flags';
+
+interface Props {
+  locale: Locale;
+  currentUrl: URL;
+  tone: CornerTone;
+}
+
+const { locale, currentUrl, tone } = Astro.props;
+const t = getTranslator(locale);
+const CurrentFlag = LOCALE_FLAGS[locale];
+---
+
+<!-- Flag of the current language -> menu of flags only. The options are links (`?lang=xx`) named in their own language -->
+<div data-corner-menu class="relative">
+  <button
+    type="button"
+    data-corner-menu-button
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label={t('language.menuLabel', { name: LOCALE_NATIVE_NAMES[locale] })}
+    class:list={[CORNER_BUTTON_BASE_CLASS, CORNER_BUTTON_TONE_CLASS[tone]]}
+  >
+    <CurrentFlag class={FLAG_CLASS} />
+  </button>
+  <div role="menu" data-corner-menu-panel hidden class={CORNER_PANEL_CLASS}>
+    {
+      SUPPORTED_LOCALES.map((option) => {
+        const Flag = LOCALE_FLAGS[option];
+        return (
+          <a
+            role="menuitem"
+            href={buildLanguageHref(currentUrl, option)}
+            hreflang={option}
+            lang={option}
+            aria-label={LOCALE_NATIVE_NAMES[option]}
+            aria-current={option === locale ? 'true' : undefined}
+            class={CORNER_OPTION_CLASS}
+          >
+            <Flag class={FLAG_CLASS} />
+          </a>
+        );
+      })
+    }
+  </div>
+</div>

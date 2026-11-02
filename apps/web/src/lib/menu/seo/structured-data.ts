@@ -10,7 +10,6 @@ import {
   MENU_TITLE_PREFIX,
   NICARAGUA_COUNTRY_CODE,
   NICARAGUA_NAMES,
-  OUT_OF_STOCK,
   SCHEMA_CONTEXT,
   SITE_LANGUAGE,
   USDZ_MEDIA_TYPE,
@@ -91,7 +90,7 @@ const buildMenuItem = (dish: MenuDish, menu: PublicMenu, siteUrl: string): JsonL
       '@type': 'Offer',
       price: roundPrice(dish.price),
       priceCurrency: menu.currency,
-      availability: dish.isAvailable ? IN_STOCK : OUT_OF_STOCK,
+      availability: IN_STOCK,
     },
     subjectOf: build3dModel(dish),
   });

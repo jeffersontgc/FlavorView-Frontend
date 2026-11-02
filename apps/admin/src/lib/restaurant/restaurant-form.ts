@@ -78,9 +78,9 @@ export const toDetailsFormValues = (restaurant: MyRestaurant): DetailsFormValues
   city: restaurant.city ?? '',
   country: restaurant.country ?? '',
   coverImageUrl: restaurant.coverImageUrl ?? '',
-  currency: restaurant.currency,
-  supportedCurrencies: restaurant.supportedCurrencies,
-  exchangeRate: String(restaurant.exchangeRate),
+  currency: restaurant.config.currency,
+  supportedCurrencies: restaurant.config.supportedCurrencies,
+  exchangeRate: String(restaurant.config.exchangeRate),
 });
 
 // Raw candidate for the schema: empty optional fields are absent, the rate is a number
@@ -112,7 +112,7 @@ export const readBrandFormValues = (formData: FormData): BrandFormValues => ({
 });
 
 export const toBrandFormValues = (restaurant: MyRestaurant): BrandFormValues => ({
-  brandColor: restaurant.brandColor ?? '',
+  brandColor: restaurant.config.brandColor ?? '',
   logoUrl: restaurant.logoUrl ?? '',
 });
 

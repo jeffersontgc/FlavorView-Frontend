@@ -11,6 +11,7 @@ import { buildDishShareImageUrl, buildDishUrl, buildManifestPath, buildMenuShare
 import {
   FALLBACK_PAGE_DESCRIPTION,
   FALLBACK_PAGE_TITLE,
+  LANGUAGE_VARIANT_ROBOTS,
   MENU_TITLE_PREFIX,
   PLACE_PREFIX,
   SHARE_IMAGE_HEIGHT,
@@ -41,6 +42,8 @@ type MenuPageInput = {
   openDish: MenuDish | null;
   siteUrl: string;
   isIndexable: boolean;
+  // The URL carries `?lang`: a variant of the page, kept out of the index (the canonical is the Spanish URL)
+  hasLanguageParam?: boolean;
 };
 
 const buildShareImage = (url: string, alt: string): ShareImage => ({
@@ -62,11 +65,11 @@ export const buildDishImageAlt = (dishName: string, menuName: string): string =>
 
 // A dish link canonicalizes to itself (not to the menu): it has its own title, description and image, it is the URL
 // people share, and Facebook re-reads og:url, so pointing it at the menu would turn every shared dish into the menu
-export const buildMenuPageSeo = ({ menu, openDish, siteUrl, isIndexable }: MenuPageInput): PageSeo => {
+export const buildMenuPageSeo = ({ menu, openDish, siteUrl, isIndexable, hasLanguageParam = false }: MenuPageInput): PageSeo => {
   const menuShareImageUrl = buildMenuShareImageUrl(siteUrl, menu);
   const structuredData = buildMenuStructuredData({ menu, siteUrl, openDish, shareImageUrl: menuShareImageUrl });
   const shared = {
-    robots: getRobotsDirective({ hasMenu: true, isIndexable }),
+    robots: hasLanguageParam && isIndexable ? LANGUAGE_VARIANT_ROBOTS : getRobotsDirective({ hasMenu: true, isIndexable }),
     jsonLd: serializeStructuredData(structuredData),
     manifestPath: buildManifestPath(menu.slug),
   };

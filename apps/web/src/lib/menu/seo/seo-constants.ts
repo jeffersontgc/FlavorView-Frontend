@@ -55,6 +55,8 @@ export const PRICE_RANGE_SEPARATOR = ' – ';
 // robots meta: menus are indexable with large image previews; status pages and preview deployments are not
 export const INDEXABLE_ROBOTS = 'index, follow, max-image-preview:large';
 export const NOINDEX_ROBOTS = 'noindex';
+// A `?lang` variant: out of the index, links still followed
+export const LANGUAGE_VARIANT_ROBOTS = 'noindex, follow';
 export const PREVIEW_ROBOTS = 'noindex, nofollow';
 
 // Share images (og/menu endpoints): 1.91:1, the size every preview client takes
@@ -71,7 +73,6 @@ export const VERSION_RADIX = 36;
 // JSON-LD
 export const SCHEMA_CONTEXT = 'https://schema.org';
 export const IN_STOCK = 'https://schema.org/InStock';
-export const OUT_OF_STOCK = 'https://schema.org/OutOfStock';
 export const GLB_MEDIA_TYPE = 'model/gltf-binary';
 export const USDZ_MEDIA_TYPE = 'model/vnd.usdz+zip';
 // Spellings of Nicaragua a restaurant may have typed as its country: the address then carries the ISO code

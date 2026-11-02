@@ -1,0 +1,77 @@
+---
+import { getTranslator } from '../../../lib/i18n/i18n';
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import DishSheet from '../../menu/DishSheet.astro';
+import CristalBackdrop from './CristalBackdrop.astro';
+import CristalHeader from './CristalHeader.astro';
+import CristalSection from './CristalSection.astro';
+import CristalTabs from './CristalTabs.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- 8 · Cristal (docs/design/menu-plantillas/plantillas.html, .t8) -->
+<div class="cristal min-h-dvh bg-(--cristal-night) font-(family-name:--cristal-font) leading-[normal] text-white">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <CristalBackdrop coverImageUrl={menu.coverImageUrl} />
+      <div class="relative z-1">
+        <CristalHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+        {sections.length > 0 && <CristalTabs sections={sections} locale={locale} />}
+        <main id="fv-menu">
+          {
+            sections.length > 0 ? (
+              sections.map((section) => <CristalSection section={section} menu={menu} />)
+            ) : (
+              <p class="px-6 pt-10 text-center opacity-80">{t('menu.emptyMenu')}</p>
+            )
+          }
+        </main>
+        <div data-menu-end aria-hidden="true" class="h-px"></div>
+      </div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} locale={locale} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .cristal {
+    --cristal-night: #1d2430;
+    --cristal-on-light: #0b1220;
+    --cristal-font: 'DM Sans', sans-serif;
+  }
+
+  /* The glass panels (identity card, tabs, dish cards) */
+  .cristal :global(.cristal-glass) {
+    background: rgb(255 255 255 / 0.14);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  /* Without backdrop-filter the see-through glass could leave white text on a light photo: a solid dark translucent
+     panel instead (white on it is far above AA) */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cristal :global(.cristal-glass) {
+      background: rgb(20 24 32 / 0.82);
+    }
+  }
+</style>

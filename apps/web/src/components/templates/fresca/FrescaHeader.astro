@@ -1,0 +1,78 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { getTranslator } from '../../../lib/i18n/i18n';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- Brand-colored block with the logo, the name and the whole 16:9 cover inside -->
+<header class="relative">
+  <div class="block-top relative m-3 overflow-hidden rounded-[26px] bg-brand p-3.5 text-brand-ink">
+    <div class="relative z-1 flex items-center gap-2.5">
+      <TemplateLogo
+        name={menu.name}
+        logoUrl={menu.logoUrl}
+        class="w-[46px] bg-white font-(family-name:--fresca-display) text-xl font-semibold text-brand"
+      />
+      <div class="min-w-0">
+        <h1 class="m-0 font-(family-name:--fresca-display) text-2xl leading-[1.05] font-semibold">{menu.name}</h1>
+        <p class="mt-0.5 text-xs font-bold">{t('templates.fresca.tagline')}</p>
+      </div>
+    </div>
+    <div class="relative z-1 mt-3 aspect-video overflow-hidden rounded-[18px] border-3 border-white">
+      {
+        menu.coverImageUrl ? (
+          <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+        ) : (
+          <CoverTint class="absolute inset-0" />
+        )
+      }
+    </div>
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+</header>
+
+<style>
+  /* Playful shapes behind the content: a yellow blob at the top right, a blue dot at the left */
+  .block-top::before {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 40%;
+    background: var(--fresca-sun);
+    right: -34px;
+    top: -60px;
+    transform: rotate(20deg);
+  }
+
+  .block-top::after {
+    content: '';
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--fresca-sky);
+    left: -14px;
+    bottom: 60px;
+  }
+</style>

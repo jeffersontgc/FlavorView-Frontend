@@ -1,0 +1,48 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li>
+  <!-- A real link: it opens the dish sheet and works without JavaScript. Without a photo the text takes the width -->
+  <a
+    href={buildDishHref(dish.slug, Astro.url)}
+    class="mx-3 mb-2.5 flex items-center gap-3 rounded-3xl bg-white p-2.5 shadow-[0_6px_0_-2px_var(--fresca-card-shadow)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fresca-ink)"
+  >
+    {
+      dish.imageUrl && (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="thumbnail"
+          alt={buildDishImageAlt(dish.name, menu.name)}
+          isLazy
+          class="aspect-square w-20 flex-none rounded-[22px] bg-(--fresca-card-shadow) object-cover"
+        />
+      )
+    }
+    <div class="min-w-0">
+      <h3 class="inline font-(family-name:--fresca-display) text-[15px] font-semibold">{dish.name}</h3>
+      {
+        hasViewerModel(dish) && (
+          <span class="ml-1 rounded-full bg-(--fresca-sky) px-[7px] py-0.5 align-[2px] font-(family-name:--fresca-display) text-[10px] font-semibold">
+            {VIEWER_BADGE_LABEL}
+          </span>
+        )
+      }
+      {dish.description && <p class="mt-0.5 mb-1.5 text-[11.5px] text-(--fresca-muted)">{dish.description}</p>}
+      <span class="rounded-full bg-(--fresca-ink) px-2.5 py-[3px] font-(family-name:--fresca-display) text-[13px] font-semibold text-white tabular-nums">
+        <MenuPrice amount={dish.price} menu={menu} />
+      </span>
+    </div>
+  </a>
+</li>

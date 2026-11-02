@@ -56,7 +56,7 @@ const wifi = mode === 'wifi' ? restaurant?.wifi : null;
               wifi={wifi}
               menuUrl={menuUrl}
               name={restaurant.name}
-              brandColor={restaurant.brandColor}
+              brandColor={restaurant.config.brandColor}
               logoUrl={restaurant.logoUrl}
               size={PRINT_QR_DRAW_SIZE}
               isPasswordShown={isPasswordShown}
@@ -67,7 +67,7 @@ const wifi = mode === 'wifi' ? restaurant?.wifi : null;
               variant="card"
               class={PRINT_CARD_CLASSES}
               menuUrl={menuUrl}
-              brandColor={restaurant.brandColor}
+              brandColor={restaurant.config.brandColor}
               logoUrl={restaurant.logoUrl}
               size={PRINT_QR_DRAW_SIZE}
               name={restaurant.name}

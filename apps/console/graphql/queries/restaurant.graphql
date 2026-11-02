@@ -9,12 +9,14 @@ query Restaurant($uuid: String!) {
     city
     country
     phone
-    currency
-    supportedCurrencies
-    exchangeRate
-    arDishesActive
-    arDishesLimit
-    isActive
+    config {
+      currency
+      supportedCurrencies
+      exchangeRate
+      arDishesActive
+      arDishesLimit
+      isActive
+    }
     status
     createdAt
     owner {

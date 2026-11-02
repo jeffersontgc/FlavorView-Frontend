@@ -1,0 +1,56 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { getTranslator } from '../../../lib/i18n/i18n';
+import Icon from '@flavorview/ui/Icon.astro';
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { resolveCategoryIcon } from '../../../lib/menu/templates/category-icon';
+
+interface Props {
+  locale: Locale;
+  sections: Pick<MenuSection, 'name' | 'slug' | 'icon'>[];
+}
+
+const { sections, locale } = Astro.props;
+const t = getTranslator(locale);
+---
+
+<!-- Sticky side rail: each category with the icon its owner picked. The category in view lights up as the page scrolls
+     (lateral-rail.ts); plain #anchors without JavaScript. A rail taller than the screen scrolls on its own -->
+<!-- The column carries the rail's background and edge down the whole list; the nav inside it is the sticky part -->
+<div class="border-r border-(--lateral-line) bg-(--lateral-rail)">
+<nav
+  aria-label={t('menu.categoryNav')}
+  data-lateral-rail
+  class="sticky top-0 max-h-dvh overflow-y-auto px-1.5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="flex flex-col gap-1.5">
+    {
+      sections.map((section, index) => (
+        <li>
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-rail-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="rail-item flex flex-col items-center gap-1 rounded-xl px-0.5 py-[9px] text-center text-[9.5px] font-bold [overflow-wrap:anywhere] text-(--lateral-muted) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--lateral-ink) aria-[current=location]:text-brand-text"
+          >
+            <Icon name={resolveCategoryIcon(section.icon)} size={20} />
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+</div>
+
+<script>
+  import { startLateralRail } from '../../../lib/menu/client/lateral-rail';
+
+  startLateralRail();
+</script>
+
+<style>
+  .rail-item[aria-current='location'] {
+    background: color-mix(in oklab, var(--brand) 14%, #fff);
+  }
+</style>

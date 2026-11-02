@@ -1,6 +1,7 @@
 ---
 import { canSwitchCurrency, getInitials, getMenuPlace, type PublicMenu } from '../../lib/menu/menu-view';
-import CurrencySwitch from './CurrencySwitch.astro';
+import type { Locale } from '../../lib/i18n/locales';
+import CornerControls from './CornerControls.astro';
 import MenuPicture from './MenuPicture.astro';
 
 interface Props {
@@ -8,13 +9,15 @@ interface Props {
     PublicMenu,
     'name' | 'logoUrl' | 'coverImageUrl' | 'city' | 'country' | 'currency' | 'supportedCurrencies' | 'exchangeRate'
   >;
+  locale: Locale;
+  currentUrl: URL;
 }
 
-const { menu } = Astro.props;
+const { menu, locale, currentUrl } = Astro.props;
 const place = getMenuPlace(menu);
 ---
 
-<header>
+<header class="relative">
   <!-- Fixed height per viewport (no layout shift while the photo loads); without a photo, a soft brand tint -->
   <div class="cover relative h-[clamp(170px,48vw,220px)] overflow-hidden bg-brand-soft">
     {
@@ -22,7 +25,7 @@ const place = getMenuPlace(menu);
         <>
           <MenuPicture
             src={menu.coverImageUrl}
-            preset="cover"
+            preset="coverBand"
             alt=""
             isPriority
             isSplashWait
@@ -34,8 +37,16 @@ const place = getMenuPlace(menu);
         <div class="cover-tint absolute inset-0" aria-hidden="true" />
       )
     }
-    {canSwitchCurrency(menu) && <CurrencySwitch mainCurrency={menu.currency} />}
   </div>
+
+  <!-- Outside the cover (it clips): the menus open downwards over the page -->
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
 
   <div class="relative z-2 mx-4.5 -mt-8.5 text-center">
     {
@@ -45,12 +56,12 @@ const place = getMenuPlace(menu);
           preset="logo"
           alt=""
           isSplashWait
-          class="mx-auto block size-17 rounded-[18px] border-4 border-paper bg-brand-soft object-cover"
+          class="mx-auto block size-17 rounded-[26%] border-4 border-paper bg-brand-soft object-cover"
         />
       ) : (
         <div
           aria-hidden="true"
-          class="mx-auto grid size-17 place-items-center rounded-[18px] border-4 border-paper bg-brand font-display text-[30px] font-semibold text-brand-ink"
+          class="mx-auto grid size-17 place-items-center rounded-[26%] border-4 border-paper bg-brand font-display text-[30px] font-semibold text-brand-ink"
         >
           {getInitials(menu.name)}
         </div>

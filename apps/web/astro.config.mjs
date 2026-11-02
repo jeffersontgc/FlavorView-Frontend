@@ -41,6 +41,13 @@ export default defineConfig({
       }),
       // Shared with the API (web-be FLAVORVIEW_INTERNAL_SECRET): lets the API rate-limit each diner by IP
       FLAVORVIEW_INTERNAL_SECRET: envField.string({ context: 'server', access: 'secret', min: 32, optional: true }),
+      // Origin of the admin app (port 4324 in development): the only page allowed to frame the owner's menu preview
+      FLAVORVIEW_ADMIN_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:4324',
+      }),
       // Public origin of this app (https://menu.example.com) when it runs behind a proxy; unset in development
       PUBLIC_ORIGIN: envField.string({ context: 'server', access: 'secret', url: true, optional: true }),
       // Base URL of the API's file storage (web-be STORAGE_*_PUBLIC_URL): its images are resized even over http

@@ -25,7 +25,7 @@ const MENU = buildMenu({
           modelGlbUrl: 'https://cdn.example.com/churrasco.glb',
           modelUsdzUrl: 'https://cdn.example.com/churrasco.usdz',
         }),
-        buildDish({ name: 'Quesillo', slug: 'quesillo', price: 120.5, description: null, isAvailable: false }),
+        buildDish({ name: 'Quesillo', slug: 'quesillo', price: 120.5, description: null }),
       ],
     }),
     buildSection({ name: 'Vacía', slug: 'vacia', dishes: [] }),
@@ -82,7 +82,7 @@ describe('menu structured data', () => {
       image: ['https://cdn.example.com/churrasco.jpg', 'https://cdn.example.com/churrasco-corte.jpg'],
       offers: { '@type': 'Offer', price: 480, priceCurrency: 'NIO', availability: 'https://schema.org/InStock' },
     });
-    expect(quesillo).toMatchObject({ offers: { price: 120.5, availability: 'https://schema.org/OutOfStock' } });
+    expect(quesillo).toMatchObject({ offers: { price: 120.5, availability: 'https://schema.org/InStock' } });
   });
 
   it('leaves out what a dish does not have instead of sending nulls', () => {

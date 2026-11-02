@@ -1,0 +1,24 @@
+---
+import { getInitials } from '../../../lib/menu/menu-view';
+import MenuPicture from '../../menu/MenuPicture.astro';
+
+interface Props {
+  name: string;
+  logoUrl: string | null;
+  // Size, border, tilt and the placeholder's colors of the template (the shape is always the 26% rounded square)
+  class?: string;
+}
+
+const { name, logoUrl, class: className } = Astro.props;
+---
+
+<!-- Logo: always a rounded square (a circle would cut its safe area). Without one, the restaurant's initial -->
+<div aria-hidden={logoUrl ? undefined : 'true'} class:list={['grid aspect-square flex-none place-items-center overflow-hidden rounded-[26%]', className]}>
+  {
+    logoUrl ? (
+      <MenuPicture src={logoUrl} preset="logo" alt="" isSplashWait class="block size-full object-cover" />
+    ) : (
+      getInitials(name)
+    )
+  }
+</div>
