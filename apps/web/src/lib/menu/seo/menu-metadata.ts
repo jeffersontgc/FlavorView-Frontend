@@ -117,16 +117,11 @@ export const formatPriceRange = (menu: Pick<PublicMenu, 'categories' | 'currency
   return range.min === range.max ? min : `${min}${PRICE_RANGE_SEPARATOR}${formatMenuMoney(range.max, menu.currency)}`;
 };
 
-// One dish per category first (available ones before sold-out ones), so the description shows the menu's variety
+// One dish per category first, so the description shows the menu's variety
 const getFeaturedDishNames = (menu: Pick<PublicMenu, 'categories'>): string[] => {
   const sections = getVisibleSections(menu);
-  const rankDishes = (dishes: MenuDish[]): MenuDish[] => [
-    ...dishes.filter((dish) => dish.isAvailable),
-    ...dishes.filter((dish) => !dish.isAvailable),
-  ];
-  const ranked = sections.map((section) => rankDishes(section.dishes));
-  const firstOfEach = ranked.map((dishes) => dishes[0]).filter((dish): dish is MenuDish => dish !== undefined);
-  const rest = ranked.flatMap((dishes) => dishes.slice(1));
+  const firstOfEach = sections.map((section) => section.dishes[0]).filter((dish): dish is MenuDish => dish !== undefined);
+  const rest = sections.flatMap((section) => section.dishes.slice(1));
   return [...new Set([...firstOfEach, ...rest].map((dish) => normalizeWhitespace(dish.name)))];
 };
 

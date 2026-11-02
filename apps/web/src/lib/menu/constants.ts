@@ -46,7 +46,15 @@ export const DISH_QUERY_PARAM = 'plato';
 // (the page and the sheet are at most 576 px wide, the sheet photo has a 14 px margin on each side)
 export const MENU_IMAGE_PRESETS = {
   thumbnail: { width: 92, height: 92, widths: [96, 192, 288], sizes: '92px', fit: 'cover' },
-  cover: { width: 860, height: 440, widths: [400, 640, 828, 1080, 1280], sizes: '(min-width: 576px) 576px, 100vw', fit: 'cover' },
+  // 4:3 thumbnail of a card row (Impacto)
+  thumbnailWide: { width: 104, height: 78, widths: [104, 208, 312], sizes: '104px', fit: 'cover' },
+  // Cover strip (39:17, the Clásica cover) and the full 16:9 cover of the other templates: edge to edge, 576 px at most
+  coverBand: { width: 860, height: 440, widths: [400, 640, 828, 1080, 1280], sizes: '(min-width: 576px) 576px, 100vw', fit: 'cover' },
+  coverFull: { width: 860, height: 484, widths: [400, 640, 828, 1080, 1280], sizes: '(min-width: 576px) 576px, 100vw', fit: 'cover' },
+  // 4:3 dish photo across the page (large cards), in a two-column card, and the 1:1 center crop of the small tiles
+  dishWide: { width: 560, height: 420, widths: [360, 560, 840, 1120], sizes: '(min-width: 576px) 560px, calc(100vw - 16px)', fit: 'cover' },
+  dishCard: { width: 320, height: 240, widths: [200, 320, 480, 640], sizes: '(min-width: 576px) 320px, 50vw', fit: 'cover' },
+  dishSquare: { width: 200, height: 200, widths: [200, 400, 600], sizes: '200px', fit: 'cover' },
   sheetPhoto: {
     width: 724,
     height: 543,
@@ -97,3 +105,9 @@ export const ANDROID_USER_AGENT_PATTERN = /Android/;
 
 // Ids of the category sections (and their tab anchors): cat-<slug>
 export const SECTION_ID_PREFIX = 'cat-';
+
+// Dish views: the same-origin endpoint the menu reports to, and the per-tab anonymous visit id it sends with each view
+export const DISH_VIEW_ENDPOINT = '/api/dish-view';
+export const DISH_VIEW_SESSION_STORAGE_KEY = 'fv_session';
+export const MAX_DISH_VIEW_BODY_LENGTH = 1024;
+export const MAX_MENU_SLUG_LENGTH = 120;

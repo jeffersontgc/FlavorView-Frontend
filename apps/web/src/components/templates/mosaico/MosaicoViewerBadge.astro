@@ -1,0 +1,12 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+---
+
+<!-- White "3D" mark on the photo's top-left corner (dishes with a model) -->
+<span
+  class="absolute top-[7px] left-[7px] inline-flex items-center gap-[3px] rounded-[7px] bg-white px-[7px] py-0.5 text-[10px] font-bold text-(--mosaico-ink)"
+>
+  <Icon name="box" size={11} />
+  {VIEWER_BADGE_LABEL}
+</span>

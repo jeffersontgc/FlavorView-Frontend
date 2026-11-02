@@ -1,0 +1,67 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import DishPlaceholder from '../shared/DishPlaceholder.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li>
+  <!-- A real link: it opens the dish sheet and works without JavaScript. The price hangs on a tilted paper tag -->
+  <a
+    href={buildDishHref(dish.slug)}
+    class="relative block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--mercado-ink)"
+  >
+    <div class="relative overflow-hidden rounded-xl border-4 border-(--mercado-card) shadow-[0_2px_0_var(--mercado-edge)]">
+      {
+        dish.imageUrl ? (
+          <MenuPicture
+            src={dish.imageUrl}
+            preset="dishCard"
+            alt={buildDishImageAlt(dish.name, menu.name)}
+            isLazy
+            class="block aspect-[4/3] w-full bg-(--mercado-edge) object-cover"
+          />
+        ) : (
+          <DishPlaceholder dishName={dish.name} class="aspect-[4/3] text-5xl font-extrabold" />
+        )
+      }
+      {
+        hasViewerModel(dish) && (
+          <span class="absolute bottom-2 left-2 rounded-md bg-brand px-[7px] py-0.5 text-[10px] font-bold text-brand-ink">
+            {VIEWER_BADGE_LABEL}
+          </span>
+        )
+      }
+    </div>
+    <span
+      class="price-tag absolute -top-1.5 -right-1 rotate-6 rounded-md border-[1.5px] border-(--mercado-ink) bg-(--mercado-tag) py-0.5 pr-2 pl-3.5 font-(family-name:--mercado-hand) text-[17px] font-bold whitespace-nowrap shadow-[1px_2px_0_rgb(0_0_0/0.15)] tabular-nums"
+    >
+      <MenuPrice amount={dish.price} menu={menu} />
+    </span>
+    <h3 class="mt-1.5 block text-[13px] leading-[1.15] font-bold">{dish.name}</h3>
+  </a>
+</li>
+
+<style>
+  /* The tag's string hole */
+  .price-tag::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: var(--mercado-ink);
+  }
+</style>

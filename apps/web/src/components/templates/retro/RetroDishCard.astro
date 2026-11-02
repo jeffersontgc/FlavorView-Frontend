@@ -1,0 +1,55 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import DishPlaceholder from '../shared/DishPlaceholder.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li>
+  <!-- A real link: it opens the dish sheet and works without JavaScript -->
+  <a
+    href={buildDishHref(dish.slug)}
+    class="mx-3.5 mb-3.5 block overflow-hidden rounded-2xl border-2 border-(--retro-ink) bg-white shadow-[5px_5px_0_var(--retro-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--retro-ink)"
+  >
+    <div class="relative border-b-2 border-(--retro-ink)">
+      {
+        dish.imageUrl ? (
+          <MenuPicture
+            src={dish.imageUrl}
+            preset="dishWide"
+            alt={buildDishImageAlt(dish.name, menu.name)}
+            isLazy
+            class="block aspect-[4/3] w-full bg-(--retro-paper) object-cover"
+          />
+        ) : (
+          <DishPlaceholder dishName={dish.name} class="aspect-[4/3] font-(family-name:--retro-display) text-[64px]" />
+        )
+      }
+      {
+        hasViewerModel(dish) && (
+          <span class="absolute top-2 right-2 rounded-lg border-2 border-(--retro-ink) bg-brand px-[7px] py-0.5 text-[10px] font-extrabold text-brand-ink">
+            {VIEWER_BADGE_LABEL}
+          </span>
+        )
+      }
+    </div>
+    <div class="flex items-start justify-between gap-2.5 px-3 py-2.5">
+      <div class="min-w-0">
+        <h3 class="text-sm font-extrabold">{dish.name}</h3>
+        {dish.description && <p class="mt-[3px] text-[11.5px] text-(--retro-muted)">{dish.description}</p>}
+      </div>
+      <span class="rounded-lg border-2 border-(--retro-ink) bg-(--retro-yellow) px-[7px] py-0.5 font-(family-name:--retro-display) text-base whitespace-nowrap tabular-nums">
+        <MenuPrice amount={dish.price} menu={menu} />
+      </span>
+    </div>
+  </a>
+</li>

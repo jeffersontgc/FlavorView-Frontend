@@ -1,0 +1,37 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky segmented bar; it scrolls sideways when the categories do not fit. Plain #anchors without JavaScript -->
+<nav
+  aria-label={CATEGORY_NAV_LABEL}
+  data-category-tabs
+  class="sticky top-0 z-3 overflow-x-auto bg-(--galeria-paper) px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="flex w-max min-w-full rounded-xl bg-(--galeria-track) p-[3px] text-[11.5px] font-semibold">
+    {
+      sections.map((section, index) => (
+        <li class="flex-1">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-[9px] px-2.5 py-[7px] text-center whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-[9px] after:content-[''] text-(--galeria-muted) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--galeria-ink) aria-[current=location]:bg-white aria-[current=location]:text-(--galeria-ink) aria-[current=location]:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />

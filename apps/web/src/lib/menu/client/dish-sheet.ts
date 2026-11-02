@@ -9,6 +9,7 @@ import {
   resolvePopStateAction,
 } from './dish-sheet.helpers';
 import { startDishGallery } from './dish-gallery';
+import { trackDishView } from './dish-view';
 import { startDishViewer } from './dish-viewer';
 import { prefersReducedMotion } from './motion';
 import { lockPageScroll } from './scroll-lock';
@@ -72,9 +73,16 @@ export const startDishSheet = (): void => {
   const templates = readTemplates();
   const knownDishSlugs = new Set(templates.keys());
   const menuTitle = sheet.dataset.menuTitle ?? document.title;
+  const menuSlug = sheet.dataset.menuSlug ?? '';
   let releasePageScroll: (() => void) | null = null;
   let returnFocusTo: HTMLElement | null = null;
   let closeTimer: number | undefined;
+
+  // Opening a dish (a tap, back/forward or a direct link) counts as one view
+  const reportView = (dishSlug: string): void => {
+    const dishUuid = templates.get(dishSlug)?.dataset.dishUuid;
+    if (menuSlug && dishUuid) trackDishView(menuSlug, dishUuid);
+  };
 
   const setState = (state: SheetState): void => {
     sheet.dataset.state = state;
@@ -120,6 +128,7 @@ export const startDishSheet = (): void => {
     present();
     startDishViewer(content);
     startDishGallery(content);
+    reportView(dishSlug);
     return true;
   };
 
@@ -204,5 +213,6 @@ export const startDishSheet = (): void => {
     present(true);
     startDishViewer(content);
     startDishGallery(content);
+    if (dishSlug) reportView(dishSlug);
   }
 };

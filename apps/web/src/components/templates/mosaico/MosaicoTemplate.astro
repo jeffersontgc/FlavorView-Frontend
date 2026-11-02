@@ -1,0 +1,58 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
+import DishSheet from '../../menu/DishSheet.astro';
+import MosaicoHeader from './MosaicoHeader.astro';
+import MosaicoSection from './MosaicoSection.astro';
+import MosaicoTabs from './MosaicoTabs.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+---
+
+<!-- 6 · Mosaico (docs/design/menu-plantillas/plantillas.html, .t6) -->
+<div class="mosaico min-h-dvh bg-(--mosaico-paper) font-(family-name:--mosaico-font) leading-[normal] text-(--mosaico-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <MosaicoHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+      {sections.length > 0 && <MosaicoTabs sections={sections} />}
+      <main id="fv-menu">
+        {
+          sections.length > 0 ? (
+            sections.map((section) => <MosaicoSection section={section} menu={menu} />)
+          ) : (
+            <p class="px-6 pt-10 text-center text-(--mosaico-muted)">{EMPTY_MENU_MESSAGE}</p>
+          )
+        }
+      </main>
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .mosaico {
+    --mosaico-paper: #f2f0eb;
+    --mosaico-ink: #16181d;
+    --mosaico-muted: #5c6070;
+    --mosaico-photo: #cfc5b8;
+    --mosaico-font: Outfit, sans-serif;
+  }
+</style>

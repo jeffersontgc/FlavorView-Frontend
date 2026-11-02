@@ -1,0 +1,42 @@
+---
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildGaleriaSlots } from '../../../lib/menu/templates/galeria-rhythm';
+import GaleriaLargeTile from './GaleriaLargeTile.astro';
+import GaleriaSquareTile from './GaleriaSquareTile.astro';
+import GaleriaTextList from './GaleriaTextList.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { section, menu } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+// Large, large, pair of squares… and the dishes without a photo in a plain list at the end
+const slots = buildGaleriaSlots(section.dishes);
+---
+
+<!-- scroll-margin keeps the section start visible below the sticky bar after a jump -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-14">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="mx-3.5 mt-1.5 mb-2 text-xs font-bold tracking-[.14em] text-(--galeria-muted) uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--galeria-ink)"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mx-3.5 -mt-1 mb-2 text-xs text-(--galeria-muted)">{section.description}</p>}
+  {
+    slots.map((slot) => {
+      if (slot.kind === 'large') return <GaleriaLargeTile dish={slot.dish} menu={menu} />;
+      if (slot.kind === 'pair')
+        return (
+          <div class="mx-3 mb-3 grid grid-cols-2 gap-2.5">
+            {slot.dishes.map((dish) => <GaleriaSquareTile dish={dish} menu={menu} />)}
+          </div>
+        );
+      return <GaleriaTextList dishes={slot.dishes} menu={menu} />;
+    })
+  }
+</section>

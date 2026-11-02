@@ -28,7 +28,7 @@ const feedback = outcome.kind === 'feedback' ? outcome.feedback : undefined;
 if (feedback?.formData === null) Astro.response.status = INVALID_FORM_STATUS;
 
 const [studio, detail] = await Promise.all([loadStudio(Astro.cookies), loadDishDetail(Astro.cookies, state.dishUuid)]);
-const hasAr = studio.data ? isArEnabled(studio.data.restaurant) : false;
+const hasAr = studio.data ? isArEnabled(studio.data.restaurant.config) : false;
 // The 3D scan card is not even requested when the restaurant has no 3D
 const scanCard = hasAr ? await loadScanCard(Astro.cookies, state.dishUuid) : ({ kind: 'none' } as const);
 const scanUrl = hasAr && state.dishUuid ? new URL(buildScanPagePath(state.dishUuid), Astro.url.origin).href : undefined;
@@ -85,7 +85,7 @@ const createCategoryFeedback = pickFeedback(feedback, 'categoryCreate');
             categoryName={page.inspectorCategoryName}
             closeHref={page.closeInspectorHref}
             retryHref={buildStudioPath(page.formState)}
-            currency={studio.data.restaurant}
+            currency={studio.data.restaurant.config}
             categoryOptions={page.categorySelectOptions}
             dishMove={page.dishMove}
             openOptionUuid={page.openOptionUuid}

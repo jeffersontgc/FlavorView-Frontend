@@ -1,0 +1,64 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import { findFeaturedDish } from '../../../lib/menu/templates/featured-dish';
+import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
+import DishSheet from '../../menu/DishSheet.astro';
+import ImpactoFeatured from './ImpactoFeatured.astro';
+import ImpactoHeader from './ImpactoHeader.astro';
+import ImpactoSection from './ImpactoSection.astro';
+import ImpactoTabs from './ImpactoTabs.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+// The featured dish also stays in its own category, as in the mockup
+const featuredDish = findFeaturedDish(menu);
+---
+
+<!-- 2 · Impacto (docs/design/menu-plantillas/plantillas.html, .t2) -->
+<div class="impacto min-h-dvh bg-(--impacto-paper) leading-[normal] text-(--impacto-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <ImpactoHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+      {sections.length > 0 && <ImpactoTabs sections={sections} />}
+      <main id="fv-menu">
+        {featuredDish && <ImpactoFeatured dish={featuredDish} menu={menu} />}
+        {
+          sections.length > 0 ? (
+            sections.map((section) => <ImpactoSection section={section} menu={menu} />)
+          ) : (
+            <p class="px-6 pt-10 text-center">{EMPTY_MENU_MESSAGE}</p>
+          )
+        }
+      </main>
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .impacto {
+    --impacto-paper: #fff8ee;
+    --impacto-ink: #1a1a1a;
+    --impacto-pop: #ffc531;
+    --impacto-muted: #5a5048;
+    --impacto-card-line: #f0e3cf;
+    --impacto-display: Anton, sans-serif;
+  }
+</style>

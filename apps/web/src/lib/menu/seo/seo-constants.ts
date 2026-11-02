@@ -71,7 +71,6 @@ export const VERSION_RADIX = 36;
 // JSON-LD
 export const SCHEMA_CONTEXT = 'https://schema.org';
 export const IN_STOCK = 'https://schema.org/InStock';
-export const OUT_OF_STOCK = 'https://schema.org/OutOfStock';
 export const GLB_MEDIA_TYPE = 'model/gltf-binary';
 export const USDZ_MEDIA_TYPE = 'model/vnd.usdz+zip';
 // Spellings of Nicaragua a restaurant may have typed as its country: the address then carries the ISO code

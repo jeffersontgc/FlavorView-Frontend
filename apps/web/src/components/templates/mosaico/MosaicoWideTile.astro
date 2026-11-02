@@ -1,0 +1,43 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import MosaicoViewerBadge from './MosaicoViewerBadge.astro';
+
+interface Props {
+  // Only a dish with a photo takes the wide piece (buildMosaicoTiles)
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<!-- Wide piece across both columns: the 4:3 photo on the left half, the text on the right -->
+<a
+  href={buildDishHref(dish.slug)}
+  class="col-span-2 grid grid-cols-2 overflow-hidden rounded-[18px] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mosaico-ink)"
+>
+  <div class="relative">
+    {
+      dish.imageUrl && (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="dishCard"
+          alt={buildDishImageAlt(dish.name, menu.name)}
+          isLazy
+          class="block aspect-[4/3] w-full bg-(--mosaico-photo) object-cover"
+        />
+      )
+    }
+    {hasViewerModel(dish) && <MosaicoViewerBadge />}
+  </div>
+  <div class="flex min-w-0 flex-col justify-between p-3">
+    <div>
+      <h3 class="block text-[15px] leading-[1.2] font-semibold">{dish.name}</h3>
+      {dish.description && <p class="mt-1 line-clamp-3 text-[11.5px] text-(--mosaico-muted)">{dish.description}</p>}
+    </div>
+    <span class="text-[12.5px] font-bold text-brand-text tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+  </div>
+</a>

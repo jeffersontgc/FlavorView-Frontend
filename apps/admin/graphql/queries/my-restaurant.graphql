@@ -5,14 +5,17 @@ query MyRestaurant {
     slug
     logoUrl
     coverImageUrl
-    brandColor
     phone
     address
     city
     country
-    currency
-    supportedCurrencies
-    exchangeRate
+    config {
+      brandColor
+      currency
+      supportedCurrencies
+      exchangeRate
+      menuTemplate
+    }
     wifi {
       ssid
       password

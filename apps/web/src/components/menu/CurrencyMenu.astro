@@ -1,0 +1,60 @@
+---
+import { CURRENCY_SWITCH_ORDER, CURRENCY_SYMBOLS } from '../../lib/menu/constants';
+import {
+  CORNER_BUTTON_BASE_CLASS,
+  CORNER_BUTTON_TONE_CLASS,
+  CORNER_OPTION_CLASS,
+  CORNER_PANEL_CLASS,
+  type CornerTone,
+} from '../../lib/menu/corner-menu-styles';
+import type { MenuCurrency } from '../../lib/menu/menu-view';
+
+interface Props {
+  // The restaurant's main currency: the one shown until the diner picks the other (the gate script applies a remembered choice)
+  mainCurrency: MenuCurrency;
+  tone: CornerTone;
+}
+
+const { mainCurrency, tone } = Astro.props;
+---
+
+<!-- Button with the current currency symbol -> "C$ / US$". The current one follows <html data-currency>, which
+     currency-gate.js sets before the first paint, so a remembered US$ shows from the start -->
+<div data-corner-menu data-currency-menu class="relative">
+  <button
+    type="button"
+    data-corner-menu-button
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="Moneda de los precios"
+    class:list={[CORNER_BUTTON_BASE_CLASS, CORNER_BUTTON_TONE_CLASS[tone]]}
+  >
+    {CURRENCY_SWITCH_ORDER.map((currency) => <span data-currency-label={currency}>{CURRENCY_SYMBOLS[currency]}</span>)}
+  </button>
+  <div role="menu" data-corner-menu-panel hidden class={CORNER_PANEL_CLASS}>
+    {
+      CURRENCY_SWITCH_ORDER.map((currency) => (
+        <button
+          type="button"
+          role="menuitemradio"
+          data-currency={currency}
+          aria-checked={currency === mainCurrency ? 'true' : 'false'}
+          class={CORNER_OPTION_CLASS}
+        >
+          {CURRENCY_SYMBOLS[currency]}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  /* Only the symbol of the currency in use shows on the button */
+  [data-currency-label] {
+    display: none;
+  }
+  :global(html[data-currency="NIO"]) [data-currency-label="NIO"],
+  :global(html[data-currency="USD"]) [data-currency-label="USD"] {
+    display: inline;
+  }
+</style>

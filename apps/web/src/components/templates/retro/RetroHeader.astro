@@ -1,0 +1,63 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildRetroTagline } from '../../../lib/menu/templates/template-text';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+---
+
+<header class="relative">
+  <!-- Checkered strip -->
+  <div class="check h-3.5" aria-hidden="true"></div>
+
+  <!-- Framed 16:9 cover with a solid shadow; the logo hangs from its bottom edge as a tilted stamp -->
+  <div class="relative mx-3.5 mt-3.5 aspect-video rounded-[18px] border-2 border-(--retro-ink) shadow-[5px_5px_0_var(--retro-ink)]">
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full rounded-2xl object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0 rounded-2xl" />
+      )
+    }
+    <TemplateLogo
+      name={menu.name}
+      logoUrl={menu.logoUrl}
+      class="absolute -bottom-8 left-1/2 -ml-[34px] w-[68px] -rotate-6 border-3 border-(--retro-ink) bg-(--retro-yellow) font-(family-name:--retro-display) text-[26px] text-(--retro-ink) shadow-[3px_3px_0_var(--retro-ink)]"
+    />
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+
+  <div class="px-4 pt-[42px] pb-1.5 text-center">
+    <h1 class="name m-0 font-(family-name:--retro-display) text-[28px] leading-none font-normal text-brand">{menu.name}</h1>
+    <p class="mt-2 text-xs font-bold">{buildRetroTagline(menu)}</p>
+  </div>
+</header>
+
+<style>
+  .check {
+    background: repeating-conic-gradient(var(--retro-ink) 0 25%, var(--retro-paper) 0 50%) 0 0 / 14px 14px;
+  }
+
+  /* Outlined, with a solid offset shadow */
+  .name {
+    text-shadow: 3px 3px 0 var(--retro-ink);
+    -webkit-text-stroke: 1px var(--retro-ink);
+  }
+</style>

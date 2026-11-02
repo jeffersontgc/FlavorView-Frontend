@@ -1,0 +1,55 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { MERCADO_TAGLINE } from '../../../lib/menu/templates/template-copy';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+---
+
+<!-- Striped awning in the brand color, then the shop sign: the 16:9 cover with the logo and the name under it -->
+<header class="relative">
+  <div aria-hidden="true" class="awning h-[22px] rounded-b-[14px] shadow-[0_3px_0_rgb(0_0_0/0.08)]"></div>
+
+  <div class="mx-3.5 mt-3.5 overflow-hidden rounded-[18px] bg-(--mercado-card) shadow-[0_2px_0_var(--mercado-edge)]">
+    <div class="relative aspect-video">
+      {
+        menu.coverImageUrl ? (
+          <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+        ) : (
+          <CoverTint class="absolute inset-0" />
+        )
+      }
+    </div>
+    <div class="flex items-center gap-3 p-3">
+      <TemplateLogo name={menu.name} logoUrl={menu.logoUrl} class="w-[54px] bg-brand text-[22px] font-extrabold text-brand-ink" />
+      <div class="min-w-0">
+        <h1 class="m-0 text-[22px] leading-none font-extrabold tracking-[-.02em]">{menu.name}</h1>
+        <p class="font-(family-name:--mercado-hand) text-[15px] font-bold text-brand-text">{MERCADO_TAGLINE}</p>
+      </div>
+    </div>
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+</header>
+
+<style>
+  .awning {
+    background: repeating-linear-gradient(90deg, var(--brand) 0 28px, var(--mercado-card) 28px 56px);
+  }
+</style>

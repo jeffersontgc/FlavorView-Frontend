@@ -12,7 +12,7 @@ const { option, menu } = Astro.props;
 ---
 
 {/* Informative only: the menu is for looking, not ordering */}
-<section class="border-t border-line pt-3">
+<section class="border-t border-(--sheet-line) pt-3">
   <h3 class="mb-1 flex items-center justify-between gap-3 text-sm font-semibold">
     {option.name}
     <span class="shrink-0 rounded-full border border-line bg-white px-2 py-px text-[11.5px] font-semibold text-ink-2">
@@ -22,7 +22,7 @@ const { option, menu } = Astro.props;
   <ul>
     {
       option.items.map((item) => (
-        <li class="flex justify-between gap-3 py-2 text-sm text-ink-2">
+        <li class="flex justify-between gap-3 py-2 text-sm text-[color-mix(in_oklab,var(--sheet-foreground)_75%,transparent)]">
           <span>{item.name}</span>
           {item.additionalPrice > 0 && (
             <span class="shrink-0 tabular-nums">

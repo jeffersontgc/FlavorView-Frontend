@@ -1,0 +1,64 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { getDishPhotoUrls } from '../../../lib/menu/dish-gallery';
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { FEED_DETAIL_LABEL, FEED_VIEWER_LABEL } from '../../../lib/menu/templates/template-copy';
+import { formatPhotoCounter } from '../../../lib/menu/templates/template-text';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import DishPlaceholder from '../shared/DishPlaceholder.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+const photoCount = getDishPhotoUrls(dish).length;
+const hasModel = hasViewerModel(dish);
+---
+
+<li class="px-3.5 pb-4">
+  <!-- The whole post is one link to the dish sheet (the 3D viewer is in it); the action chips only label it -->
+  <a href={buildDishHref(dish.slug)} class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--feed-ink)">
+    <div class="relative">
+      {
+        dish.imageUrl ? (
+          <MenuPicture
+            src={dish.imageUrl}
+            preset="dishWide"
+            alt={buildDishImageAlt(dish.name, menu.name)}
+            isLazy
+            class="block aspect-[4/3] w-full rounded-2xl bg-(--feed-photo) object-cover"
+          />
+        ) : (
+          <DishPlaceholder dishName={dish.name} class="aspect-[4/3] rounded-2xl text-[64px] font-extrabold" />
+        )
+      }
+      {
+        photoCount > 1 && (
+          <span class="absolute top-2.5 right-2.5 rounded-full bg-black/55 px-2 py-[3px] text-[10.5px] font-semibold text-white tabular-nums">
+            {formatPhotoCounter(photoCount)}
+          </span>
+        )
+      }
+    </div>
+    <div class="mt-[9px] flex items-baseline justify-between gap-3">
+      <h3 class="min-w-0 text-[15px] font-bold">{dish.name}</h3>
+      <span class="shrink-0 text-[15px] font-extrabold whitespace-nowrap tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+    </div>
+    {dish.description && <p class="mt-[3px] text-[12.5px] leading-[1.4] text-(--feed-muted)">{dish.description}</p>}
+    <div class="mt-2 flex gap-2 text-[11.5px] font-bold">
+      {
+        hasModel && (
+          <span class="inline-flex items-center gap-[5px] rounded-full bg-brand px-3 py-[7px] text-brand-ink">
+            <Icon name="box" size={11} />
+            {FEED_VIEWER_LABEL}
+          </span>
+        )
+      }
+      <span class="inline-flex items-center rounded-full bg-(--feed-chip) px-3 py-[7px]">{FEED_DETAIL_LABEL}</span>
+    </div>
+  </a>
+</li>

@@ -1,0 +1,37 @@
+---
+import type { Locale } from '../../lib/i18n/locales';
+import type { CornerTone } from '../../lib/menu/corner-menu-styles';
+import type { MenuCurrency } from '../../lib/menu/menu-view';
+import CurrencyMenu from './CurrencyMenu.astro';
+import LanguageMenu from './LanguageMenu.astro';
+
+interface Props {
+  mainCurrency: MenuCurrency;
+  // Only with both currencies and an exchange rate; otherwise the currency menu is not shown
+  canSwitchCurrency: boolean;
+  locale: Locale;
+  // Current page URL: the language options keep its path and query
+  currentUrl: URL;
+  // Tone of the cover under the controls (each template sets it)
+  tone: CornerTone;
+}
+
+const { mainCurrency, canSwitchCurrency, locale, currentUrl, tone } = Astro.props;
+---
+
+<!-- Top right, clear of the notch. It needs JavaScript to open, so it only shows with data-js (splash-gate.js).
+     The parent must be positioned and must not clip (the menus open downwards) -->
+<div
+  data-corner-controls
+  data-js-only
+  class="absolute top-[max(12px,calc(env(safe-area-inset-top)+8px))] right-[max(12px,calc(env(safe-area-inset-right)+12px))] z-3 flex items-start gap-2"
+>
+  {canSwitchCurrency && <CurrencyMenu mainCurrency={mainCurrency} tone={tone} />}
+  <LanguageMenu locale={locale} currentUrl={currentUrl} tone={tone} />
+</div>
+
+<script>
+  import { startCornerMenus } from '../../lib/menu/client/corner-menus';
+
+  startCornerMenus();
+</script>

@@ -1,0 +1,170 @@
+---
+import Alert from '@flavorview/ui/Alert.astro';
+import Button from '@flavorview/ui/Button.astro';
+import Card from '@flavorview/ui/Card.astro';
+import Icon from '@flavorview/ui/Icon.astro';
+import LinkButton from '@flavorview/ui/LinkButton.astro';
+import { FLAVORVIEW_WEB_URL } from 'astro:env/server';
+import type { MenuTemplate } from '../../../graphql/generated/graphql';
+import { buildMenuPreviewUrl } from '../../lib/restaurant/menu-preview';
+import { getMenuTemplateLabel, MENU_TEMPLATE_FIELD_NAME, MENU_TEMPLATE_OPTIONS } from '../../lib/restaurant/menu-templates';
+import FlashToastView from '../FlashToastView.astro';
+import { PANEL_CLASSES, PANEL_HINT_CLASSES, PANEL_TITLE_CLASSES } from './restaurant.styles';
+
+interface Props {
+  action: string;
+  menuUrl: string;
+  // The template the public menu uses now
+  savedTemplate: MenuTemplate;
+  // What the radios show: the saved template, or the one a rejected post sent
+  selectedTemplate: MenuTemplate;
+  // Grants the framed previews; null when it could not be issued
+  previewToken: string | null;
+  alertMessage?: string;
+}
+
+const TITLE_ID = 'menu-design-title';
+
+const { action, menuUrl, savedTemplate, selectedTemplate, previewToken, alertMessage } = Astro.props;
+const savedLabel = getMenuTemplateLabel(savedTemplate);
+const selectedLabel = getMenuTemplateLabel(selectedTemplate);
+const isDirty = selectedTemplate !== savedTemplate;
+const templateCount = MENU_TEMPLATE_OPTIONS.length;
+const options = MENU_TEMPLATE_OPTIONS.map((option, index) => ({
+  ...option,
+  position: index + 1,
+  isSaved: option.key === savedTemplate,
+  isSelected: option.key === selectedTemplate,
+  previewSrc: previewToken ? buildMenuPreviewUrl(FLAVORVIEW_WEB_URL, previewToken, option.key, false) : undefined,
+  thumbSrc: previewToken ? buildMenuPreviewUrl(FLAVORVIEW_WEB_URL, previewToken, option.key, true) : undefined,
+}));
+const previewSrc = options.find((option) => option.isSelected)?.previewSrc;
+---
+
+<Card class={PANEL_CLASSES}>
+  <section aria-labelledby={TITLE_ID} data-menu-design data-saved-template={savedTemplate}>
+    <h2 id={TITLE_ID} class={PANEL_TITLE_CLASSES}>Diseño del menú</h2>
+    <p class={PANEL_HINT_CLASSES}>Elige cómo ven tu menú tus clientes. Tus platos, tu QR y tu enlace siguen siendo los mismos.</p>
+
+    <div data-menu-design-error hidden={!alertMessage} class="mt-4">
+      <Alert><span data-menu-design-error-text>{alertMessage}</span></Alert>
+    </div>
+    {
+      !previewToken && (
+        <Alert tone="warning" class="mt-4">
+          No pudimos cargar la vista previa. Recarga la página para verla; puedes elegir y guardar un diseño igual.
+        </Alert>
+      )
+    }
+
+    <form method="POST" action={action} data-menu-design-form class="mt-4 grid items-start gap-5.5 rail:grid-cols-[1fr_330px]">
+      <div class="min-w-0">
+        <div role="radiogroup" aria-labelledby={TITLE_ID} class="grid grid-cols-2 gap-3.5 rail:grid-cols-[repeat(auto-fill,minmax(132px,1fr))]">
+          {
+            options.map((option) => (
+              <label data-template-option class="group/option block cursor-pointer">
+                <input
+                  type="radio"
+                  name={MENU_TEMPLATE_FIELD_NAME}
+                  value={option.key}
+                  checked={option.isSelected}
+                  data-label={option.label}
+                  data-preview-src={option.previewSrc}
+                  class="peer sr-only"
+                />
+                <span class="relative block h-[232px] overflow-hidden rounded-2xl border-[1.5px] border-border bg-surface transition-[border-color,box-shadow] duration-150 group-hover/option:border-input-border peer-checked:border-2 peer-checked:border-primary peer-checked:ring-4 peer-checked:ring-primary-soft peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring motion-reduce:transition-none">
+                  <span
+                    data-in-use-chip
+                    hidden={!option.isSaved}
+                    class="absolute top-2 left-2 z-5 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.75 text-[10.5px] font-bold text-on-primary"
+                  >
+                    <Icon name="check" size={11} />
+                    En uso
+                  </span>
+                  <span class="absolute top-2 right-2 z-5 hidden size-6 place-items-center rounded-full bg-primary text-on-primary group-has-checked/option:grid">
+                    <Icon name="check" size={14} />
+                  </span>
+                  {option.thumbSrc ? (
+                    <iframe
+                      src={option.thumbSrc}
+                      loading="lazy"
+                      scrolling="no"
+                      tabindex="-1"
+                      aria-hidden="true"
+                      title={`Miniatura del diseño ${option.label}`}
+                      class="pointer-events-none block h-[552px] w-[280px] origin-top-left scale-[0.4643] border-0"
+                    />
+                  ) : (
+                    <span class="grid size-full place-items-center bg-surface-2 text-subtle">
+                      <Icon name="image-off" size={24} />
+                    </span>
+                  )}
+                </span>
+                <span class="mt-1.75 flex items-center justify-between text-[13px] font-bold text-foreground">
+                  <span>{option.label}</span>
+                  <small class="text-[11px] font-semibold text-muted">
+                    {option.position}/{templateCount}
+                  </small>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <div class="mt-4.5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-surface px-3.5 py-3 shadow-[0_-6px_18px_color-mix(in_oklab,var(--color-foreground)_6%,transparent)]">
+          <p class="text-[13px] text-muted" aria-live="polite">
+            <span data-status-clean hidden={isDirty}>En uso: <b class="text-foreground" data-saved-label>{savedLabel}</b></span>
+            <span data-status-dirty hidden={!isDirty}>
+              Elegiste <b class="text-foreground" data-selected-label>{selectedLabel}</b> · en uso: <span data-saved-label>{savedLabel}</span>
+            </span>
+          </p>
+          <div class="flex w-full flex-col gap-2 rail:w-auto rail:flex-row">
+            <LinkButton href={menuUrl} target="_blank" rel="noopener" variant="secondary" class="w-full rounded-xl! border-[1.5px] font-bold rail:w-auto">
+              <Icon name="external-link" size={16} />
+              Ver mi menú
+            </LinkButton>
+            <Button type="submit" data-menu-design-save class="w-full rounded-xl! font-bold rail:w-auto">Guardar diseño</Button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        data-menu-preview
+        class="hidden rail:sticky rail:top-5 rail:block max-rail:data-open:fixed max-rail:data-open:inset-0 max-rail:data-open:z-50 max-rail:data-open:flex max-rail:data-open:flex-col max-rail:data-open:bg-background"
+      >
+        <div class="flex items-center justify-between gap-3 border-b border-border bg-surface py-1 pr-1 pl-4 rail:hidden">
+          <p class="text-sm text-muted">Vista previa · <b class="text-foreground" data-selected-label>{selectedLabel}</b></p>
+          <button
+            type="button"
+            data-menu-preview-close
+            aria-label="Cerrar vista previa"
+            class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-foreground hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Icon name="x" size={20} />
+          </button>
+        </div>
+        <p class="mb-2 hidden text-center text-xs font-bold tracking-[.08em] text-muted uppercase rail:block">Vista previa</p>
+        <div class="overflow-hidden bg-surface max-rail:flex-1 rail:mx-auto rail:h-[610px] rail:w-[300px] rail:rounded-[40px] rail:border-10 rail:border-foreground rail:shadow-[0_18px_40px_color-mix(in_oklab,var(--color-foreground)_22%,transparent)]">
+          {
+            previewSrc ? (
+              <iframe src={previewSrc} title={`Vista previa del menú con el diseño ${selectedLabel}`} class="block size-full border-0" />
+            ) : (
+              <span class="grid size-full place-items-center bg-surface-2 text-subtle">
+                <Icon name="image-off" size={32} />
+              </span>
+            )
+          }
+        </div>
+        <p class="mt-2 hidden text-center text-xs text-muted rail:block">Toca un plato para ver su ficha</p>
+      </div>
+    </form>
+
+    <template data-menu-design-toast><FlashToastView message="" /></template>
+  </section>
+</Card>
+
+<script>
+  import { initMenuDesignCards } from '../../lib/restaurant/client/menu-design';
+
+  initMenuDesignCards();
+</script>

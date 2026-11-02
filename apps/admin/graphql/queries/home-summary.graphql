@@ -23,13 +23,15 @@ query HomeSummary {
     name
     slug
     logoUrl
-    brandColor
-    isActive
     status
-    exchangeRate
-    currency
-    supportedCurrencies
-    arDishesActive
+    config {
+      brandColor
+      isActive
+      exchangeRate
+      currency
+      supportedCurrencies
+      arDishesActive
+    }
   }
   myDishScanNotices {
     scanUuid

@@ -1,0 +1,40 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import MosaicoViewerBadge from './MosaicoViewerBadge.astro';
+
+interface Props {
+  // Only dishes with a photo reach a tile (buildMosaicoTiles)
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<!-- One column piece: 4:3 photo, then the name and the price -->
+<a
+  href={buildDishHref(dish.slug)}
+  class="block overflow-hidden rounded-[18px] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mosaico-ink)"
+>
+  <div class="relative">
+    {
+      dish.imageUrl && (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="dishCard"
+          alt={buildDishImageAlt(dish.name, menu.name)}
+          isLazy
+          class="block aspect-[4/3] w-full bg-(--mosaico-photo) object-cover"
+        />
+      )
+    }
+    {hasViewerModel(dish) && <MosaicoViewerBadge />}
+  </div>
+  <div class="px-2.5 pt-2 pb-2.5">
+    <h3 class="block text-[13px] leading-[1.2] font-semibold">{dish.name}</h3>
+    <span class="text-[12.5px] font-bold text-brand-text tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+  </div>
+</a>

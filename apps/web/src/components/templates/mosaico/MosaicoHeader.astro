@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { formatMenuLocation } from '../../../lib/menu/templates/template-text';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+const location = formatMenuLocation(menu);
+---
+
+<!-- 39:17 cover band; the logo overlaps its bottom edge and the name sits below it -->
+<header class="relative">
+  <div class="relative aspect-[39/17] overflow-hidden">
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverBand" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0" />
+      )
+    }
+  </div>
+
+  <div class="relative -mt-7 flex items-end gap-3 px-3.5">
+    <TemplateLogo
+      name={menu.name}
+      logoUrl={menu.logoUrl}
+      class="w-16 border-4 border-(--mosaico-paper) bg-brand text-2xl font-bold text-brand-ink"
+    />
+    <div class="min-w-0 pt-[34px]">
+      <h1 class="m-0 mb-1 text-[22px] leading-[1.05] font-extrabold tracking-[-.02em]">{menu.name}</h1>
+      {location && <p class="text-[11.5px] text-(--mosaico-muted)">{location}</p>}
+    </div>
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+</header>

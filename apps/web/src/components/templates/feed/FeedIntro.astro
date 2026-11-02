@@ -1,0 +1,27 @@
+---
+import type { PublicMenu } from '../../../lib/menu/menu-view';
+import { formatMenuLocation } from '../../../lib/menu/templates/template-text';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+
+interface Props {
+  menu: PublicMenu;
+}
+
+const { menu } = Astro.props;
+const location = formatMenuLocation(menu);
+---
+
+<!-- The restaurant's card: the whole 16:9 cover, with the city and country under it -->
+<div class="mx-3.5 mb-4 overflow-hidden rounded-2xl border border-(--feed-line)">
+  <div class="relative aspect-video">
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0" />
+      )
+    }
+  </div>
+  {location && <p class="px-3 py-2.5 text-xs text-(--feed-muted)">{location}</p>}
+</div>

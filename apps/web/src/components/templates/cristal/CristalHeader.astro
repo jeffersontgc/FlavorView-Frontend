@@ -1,0 +1,47 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { formatMenuLocation } from '../../../lib/menu/templates/template-text';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+const location = formatMenuLocation(menu);
+---
+
+<!-- Framed 16:9 cover, and the glass identity card overlapping its bottom edge -->
+<header class="relative">
+  <div class="relative m-3 aspect-video overflow-hidden rounded-[22px] border border-white/35">
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0" />
+      )
+    }
+  </div>
+
+  <div class="cristal-glass relative mx-[22px] -mt-[38px] flex items-center gap-3 rounded-[20px] p-3">
+    <TemplateLogo name={menu.name} logoUrl={menu.logoUrl} class="w-[50px] bg-brand font-bold text-brand-ink" />
+    <div class="min-w-0">
+      <h1 class="m-0 text-[19px] font-bold">{menu.name}</h1>
+      {location && <p class="text-[11.5px] opacity-80">{location}</p>}
+    </div>
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="dark"
+  />
+</header>

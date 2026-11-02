@@ -1,0 +1,51 @@
+---
+import Icon from '@flavorview/ui/Icon.astro';
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+import DishPlaceholder from '../shared/DishPlaceholder.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li>
+  <!-- A real link: it opens the dish sheet and works without JavaScript -->
+  <a
+    href={buildDishHref(dish.slug)}
+    class="mx-3.5 mb-2.5 grid grid-cols-[104px_1fr] items-center gap-3 rounded-[18px] border-2 border-(--impacto-card-line) bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--impacto-ink)"
+  >
+    {
+      dish.imageUrl ? (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="thumbnailWide"
+          alt={buildDishImageAlt(dish.name, menu.name)}
+          isLazy
+          class="aspect-[4/3] w-full rounded-xl bg-(--impacto-card-line) object-cover"
+        />
+      ) : (
+        <DishPlaceholder dishName={dish.name} class="aspect-[4/3] rounded-xl font-(family-name:--impacto-display) text-[34px]" />
+      )
+    }
+    <div class="min-w-0">
+      <h3 class="inline text-sm font-extrabold">{dish.name}</h3>
+      {
+        hasViewerModel(dish) && (
+          <span class="ml-1 inline-flex items-center gap-[3px] rounded-full bg-(--impacto-ink) px-[7px] py-0.5 align-[2px] text-[10px] font-extrabold text-(--impacto-pop)">
+            <Icon name="box" size={11} />
+            {VIEWER_BADGE_LABEL}
+          </span>
+        )
+      }
+      {dish.description && <p class="mt-0.5 mb-1.5 text-[11.5px] text-(--impacto-muted)">{dish.description}</p>}
+      <span class="text-[15px] font-black text-brand-text tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+    </div>
+  </a>
+</li>

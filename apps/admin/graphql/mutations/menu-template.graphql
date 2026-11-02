@@ -1,0 +1,9 @@
+mutation UpdateMyMenuTemplate($template: MenuTemplate!) {
+  updateMyMenuTemplate(template: $template) {
+    menuTemplate
+  }
+}
+
+mutation CreateMenuPreviewToken {
+  createMenuPreviewToken
+}

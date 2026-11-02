@@ -1,4 +1,5 @@
 ---
+import { DEFAULT_LOCALE } from '../../lib/i18n/locales';
 import MenuShell from '../../components/MenuShell.astro';
 import MenuStatus from '../../components/MenuStatus.astro';
 import MenuLayout from '../../layouts/MenuLayout.astro';
@@ -26,6 +27,7 @@ import {
 import { buildMenuPageSeo, buildStatusPageSeo } from '../../lib/menu/seo/menu-page-seo';
 import { buildMenuTitle } from '../../lib/menu/seo/menu-metadata';
 import { APPLE_TOUCH_ICON_SIZE } from '../../lib/menu/seo/seo-constants';
+import { resolveTemplateKey } from '../../lib/menu/templates/template-registry';
 import { getSiteUrl, isIndexableSite } from '../../lib/menu/seo/seo-env';
 
 const { slug = '' } = Astro.params;
@@ -61,6 +63,7 @@ const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APP
   brandText={brandText}
   splashKey={menu && !openDish ? `${SPLASH_STORAGE_PREFIX}${menu.slug}` : undefined}
   mainCurrency={menu?.currency}
+  template={menu ? resolveTemplateKey(menu.menuTemplate) : undefined}
   currencyMemory={
     menu && canSwitchCurrency(menu)
       ? {
@@ -70,7 +73,18 @@ const appleTouchIconUrl = menu?.logoUrl ? await getMenuIconUrl(menu.logoUrl, APP
       : undefined
   }
 >
-  {result.kind === 'menu' && <MenuShell menu={result.menu} openDish={openDish} closeHref={Astro.url.pathname} menuTitle={menuTitle} />}
+  {
+    result.kind === 'menu' && (
+      <MenuShell
+        menu={result.menu}
+        openDish={openDish}
+        closeHref={Astro.url.pathname}
+        menuTitle={menuTitle}
+        locale={DEFAULT_LOCALE}
+        currentUrl={Astro.url}
+      />
+    )
+  }
   {result.kind === 'notFound' && <MenuStatus title="No encontramos este menú" message="Revisa el enlace o vuelve a escanear el código QR." />}
   {result.kind === 'unavailable' && <MenuStatus title="Este menú no está disponible por ahora" message="Vuelve a intentarlo más tarde." />}
   {

@@ -36,7 +36,7 @@ export const buildStudioPage = (
     selectedCategory: categories[selectedIndex],
     categoryMove: getMoveAvailability(selectedIndex, categories.length),
     dishCards: selectedCategoryUuid
-      ? buildDishCards(data.dishes, selectedCategoryUuid, data.restaurant.currency, dish?.uuid, isArEnabled(data.restaurant))
+      ? buildDishCards(data.dishes, selectedCategoryUuid, data.restaurant.config.currency, dish?.uuid, isArEnabled(data.restaurant.config))
       : [],
     newDishHref: buildStudioPath({ categoryUuid: selectedCategoryUuid, isNewDish: true }),
     closeInspectorHref: buildStudioPath({ categoryUuid: selectedCategoryUuid }),

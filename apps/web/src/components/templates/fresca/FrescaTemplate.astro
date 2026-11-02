@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
+import DishSheet from '../../menu/DishSheet.astro';
+import FrescaHeader from './FrescaHeader.astro';
+import FrescaSection from './FrescaSection.astro';
+import FrescaTabs from './FrescaTabs.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+---
+
+<!-- 5 · Fresca (docs/design/menu-plantillas/plantillas.html, .t5) -->
+<div class="fresca min-h-dvh bg-(--fresca-paper) font-(family-name:--fresca-body) leading-[normal] text-(--fresca-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <FrescaHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+      {sections.length > 0 && <FrescaTabs sections={sections} />}
+      <main id="fv-menu">
+        {
+          sections.length > 0 ? (
+            sections.map((section) => <FrescaSection section={section} menu={menu} />)
+          ) : (
+            <p class="px-6 pt-10 text-center text-(--fresca-muted)">{EMPTY_MENU_MESSAGE}</p>
+          )
+        }
+      </main>
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .fresca {
+    --fresca-paper: #fffdf8;
+    --fresca-ink: #2a1e3b;
+    --fresca-muted: #6b5f7a;
+    --fresca-card-shadow: #f1e7da;
+    --fresca-sun: #ffd166;
+    --fresca-sky: #7bdff2;
+    --fresca-display: Fredoka, sans-serif;
+    --fresca-body: Nunito, sans-serif;
+  }
+</style>

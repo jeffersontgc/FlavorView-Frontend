@@ -1,0 +1,74 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import { canSwitchCurrency, type PublicMenu } from '../../../lib/menu/menu-view';
+import { formatMenuLocation } from '../../../lib/menu/templates/template-text';
+import CornerControls from '../../menu/CornerControls.astro';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import CoverTint from '../shared/CoverTint.astro';
+import TemplateLogo from '../shared/TemplateLogo.astro';
+
+interface Props {
+  menu: PublicMenu;
+  locale: Locale;
+  currentUrl: URL;
+}
+
+const { menu, locale, currentUrl } = Astro.props;
+const location = formatMenuLocation(menu);
+---
+
+<header class="relative">
+  <!-- 16:9 cover that melts into the brand-colored block below -->
+  <div class="cover relative aspect-video overflow-hidden">
+    {
+      menu.coverImageUrl ? (
+        <MenuPicture src={menu.coverImageUrl} preset="coverFull" alt="" isPriority isSplashWait class="absolute inset-0 size-full object-cover" />
+      ) : (
+        <CoverTint class="absolute inset-0" />
+      )
+    }
+  </div>
+
+  <CornerControls
+    mainCurrency={menu.currency}
+    canSwitchCurrency={canSwitchCurrency(menu)}
+    locale={locale}
+    currentUrl={currentUrl}
+    tone="light"
+  />
+
+  <div class="head relative overflow-hidden rounded-b-[26px] bg-brand px-4.5 pt-3 pb-4.5 text-brand-ink">
+    <div class="relative z-1 flex items-end gap-3">
+      <TemplateLogo
+        name={menu.name}
+        logoUrl={menu.logoUrl}
+        class="w-[62px] -rotate-4 border-3 border-white bg-(--impacto-ink) font-(family-name:--impacto-display) text-[26px] text-(--impacto-pop)"
+      />
+      <div class="min-w-0">
+        <h1 class="m-0 font-(family-name:--impacto-display) text-[30px] leading-[.95] font-normal uppercase">{menu.name}</h1>
+        {location && <p class="mt-1 text-xs font-semibold">{location}</p>}
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 55%, var(--brand));
+  }
+
+  /* The yellow "pop" circle peeking from the bottom right */
+  .head::after {
+    content: '';
+    position: absolute;
+    right: -36px;
+    bottom: -48px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--impacto-pop);
+  }
+</style>

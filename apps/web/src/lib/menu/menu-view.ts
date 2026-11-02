@@ -39,6 +39,9 @@ export const getInitials = (name: string): string => {
   return firstLetter ? firstLetter.toLocaleUpperCase(MONEY_LOCALE) : '';
 };
 
+// Initial shown in place of a dish photo it does not have
+export const getDishPlaceholderInitial = (name: string): string => getInitials(name);
+
 // Only a #RRGGBB value reaches the page's CSS variables; anything else falls back to the default accent
 export const resolveBrandColor = (brandColor: string | null): string =>
   brandColor !== null && HEX_COLOR_PATTERN.test(brandColor) ? brandColor.toUpperCase() : DEFAULT_BRAND_COLOR;

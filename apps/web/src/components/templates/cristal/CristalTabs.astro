@@ -1,0 +1,39 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky glass pill (8 px from the top, as in the mockup); more categories scroll sideways. Plain #anchors without
+     JavaScript. The bar's transparent 7 px padding holds each tab's invisible ::after, which grows its touch target to
+     45 px without being clipped by the scroller -->
+<nav
+  aria-label={CATEGORY_NAV_LABEL}
+  data-category-tabs
+  class="sticky top-px z-3 mt-[7px] -mb-[3px] overflow-x-auto px-3 py-[7px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="cristal-glass flex w-max min-w-full gap-1.5 rounded-full p-1 text-xs">
+    {
+      sections.map((section, index) => (
+        <li class="flex-1">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-full px-3 py-[7px] text-center font-medium whitespace-nowrap opacity-85 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white aria-[current=location]:bg-white aria-[current=location]:font-bold aria-[current=location]:text-(--cristal-on-light) aria-[current=location]:opacity-100 aria-[current=location]:focus-visible:outline-(--cristal-on-light)"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />

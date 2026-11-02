@@ -1,0 +1,62 @@
+---
+import type { Locale } from '../../../lib/i18n/locales';
+import type { MenuDish, MenuSection, PublicMenu } from '../../../lib/menu/menu-view';
+import { EMPTY_MENU_MESSAGE } from '../../../lib/menu/templates/template-copy';
+import DishSheet from '../../menu/DishSheet.astro';
+import MercadoHeader from './MercadoHeader.astro';
+import MercadoSection from './MercadoSection.astro';
+import MercadoTabs from './MercadoTabs.astro';
+
+interface Props {
+  menu: PublicMenu;
+  sections: MenuSection[];
+  // Dish of `?plato=<slug>`: its sheet is rendered open
+  openDish: MenuDish | null;
+  // The menu URL without the dish: where the sheet's close links go without JavaScript
+  closeHref: string;
+  // Restored as the page title when a sheet closes
+  menuTitle: string;
+  locale: Locale;
+  // Current page URL (the language links keep its path and query)
+  currentUrl: URL;
+}
+
+const { menu, sections, openDish, closeHref, menuTitle, locale, currentUrl } = Astro.props;
+---
+
+<!-- 9 · Mercado (docs/design/menu-plantillas/plantillas.html, .t9) -->
+<div class="mercado min-h-dvh bg-(--mercado-paper) font-(family-name:--mercado-font) leading-[normal] text-(--mercado-ink)">
+  <div class="mx-auto max-w-xl pb-[max(4rem,env(safe-area-inset-bottom))]">
+    {/* Everything behind the dish sheet: inert while it is open (dish-sheet.ts), already from the server for a deep link */}
+    <div data-sheet-background inert={openDish !== null}>
+      <MercadoHeader menu={menu} locale={locale} currentUrl={currentUrl} />
+      {sections.length > 0 && <MercadoTabs sections={sections} />}
+      <main id="fv-menu">
+        {
+          sections.length > 0 ? (
+            sections.map((section) => <MercadoSection section={section} menu={menu} />)
+          ) : (
+            <p class="px-6 pt-10 text-center text-(--mercado-muted)">{EMPTY_MENU_MESSAGE}</p>
+          )
+        }
+      </main>
+      <div data-menu-end aria-hidden="true" class="h-px"></div>
+    </div>
+    <DishSheet sections={sections} menu={menu} openDish={openDish} closeHref={closeHref} menuTitle={menuTitle} />
+  </div>
+</div>
+
+<style>
+  /* Fixed colors of the template; only the accent comes from the restaurant (--brand) */
+  .mercado {
+    --mercado-paper: #efe4d2;
+    --mercado-card: #f7f0e3;
+    --mercado-ink: #2b2118;
+    --mercado-muted: #6b5a45;
+    --mercado-edge: #d8c9b1;
+    --mercado-dash: #9c8a70;
+    --mercado-tag: #fff8e7;
+    --mercado-font: 'Bricolage Grotesque', sans-serif;
+    --mercado-hand: Caveat, cursive;
+  }
+</style>

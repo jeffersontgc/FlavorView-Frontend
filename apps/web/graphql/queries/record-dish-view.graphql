@@ -1,0 +1,3 @@
+mutation RecordDishView($input: RecordDishViewInput!) {
+  recordDishView(input: $input)
+}

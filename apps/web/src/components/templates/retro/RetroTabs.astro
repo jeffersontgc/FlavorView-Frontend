@@ -1,0 +1,37 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky outlined tabs with a solid shadow; plain #anchors without JavaScript -->
+<nav
+  aria-label={CATEGORY_NAV_LABEL}
+  data-category-tabs
+  class="sticky top-0 z-3 overflow-x-auto bg-(--retro-paper) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="flex w-max gap-2 px-3.5 py-2.5">
+    {
+      sections.map((section, index) => (
+        <li class="shrink-0">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-[10px] border-2 border-(--retro-ink) bg-white px-3 py-2 text-xs font-extrabold whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] shadow-[3px_3px_0_var(--retro-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--retro-ink) aria-[current=location]:bg-(--retro-yellow)"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />

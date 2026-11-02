@@ -6,3 +6,10 @@
     overflow: hidden;
   }
 }
+
+/* The menu design preview covers the page below the rail breakpoint while it is open */
+@media (width < 53.75rem) {
+  html:has([data-menu-preview][data-open]) {
+    overflow: hidden;
+  }
+}

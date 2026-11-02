@@ -52,7 +52,7 @@ export type StatTileData = { label: string; value: string; caption?: string; ton
 const RATE_FORMAT = new Intl.NumberFormat('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 
 // `exchangeRate` is the amount of the main currency per one unit of the secondary one
-export const formatExchangeRate = ({ currency, supportedCurrencies, exchangeRate }: HomeRestaurant): string | null => {
+export const formatExchangeRate = ({ config: { currency, supportedCurrencies, exchangeRate } }: HomeRestaurant): string | null => {
   const secondary = supportedCurrencies.find((supported) => supported !== currency);
   if (!secondary) return null;
   return `1 ${CURRENCY_SYMBOLS[secondary]} = ${CURRENCY_SYMBOLS[currency]} ${RATE_FORMAT.format(exchangeRate)}`;

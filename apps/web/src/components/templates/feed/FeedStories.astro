@@ -1,0 +1,50 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { buildFeedStories } from '../../../lib/menu/templates/feed-stories';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+
+interface Props {
+  sections: MenuSection[];
+}
+
+const { sections } = Astro.props;
+// One story per category: the photo of its first dish with a photo, or the category initial on the brand color
+const stories = buildFeedStories(sections);
+---
+
+<!-- "Stories" row: tapping one jumps to its category (plain #anchors). More categories scroll sideways -->
+<nav aria-label={CATEGORY_NAV_LABEL} class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <ul class="flex w-max gap-3 px-3.5 pt-3 pb-2.5">
+    {
+      stories.map((story) => (
+        <li class="w-[58px] flex-none">
+          <a
+            href={`#${buildSectionId(story.sectionSlug)}`}
+            class="block rounded-lg text-center text-[10.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--feed-ink)"
+          >
+            <span class="story-ring mb-[5px] block size-[58px] rounded-full p-[2.5px]">
+              <span class="grid size-full place-items-center overflow-hidden rounded-full border-[2.5px] border-white bg-brand text-lg font-bold text-brand-ink">
+                {
+                  story.photoUrl ? (
+                    <MenuPicture src={story.photoUrl} preset="thumbnail" alt="" class="block size-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true">{story.initial}</span>
+                  )
+                }
+              </span>
+            </span>
+            <span class="block truncate">{story.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  /* The story ring: brand color with a warm amber sweep */
+  .story-ring {
+    background: conic-gradient(var(--brand), #f59e0b, var(--brand));
+  }
+</style>

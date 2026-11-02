@@ -1,0 +1,28 @@
+---
+import { buildSectionId, type MenuSection, type PublicMenu } from '../../../lib/menu/menu-view';
+import RetroDishCard from './RetroDishCard.astro';
+
+interface Props {
+  section: MenuSection;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { section, menu } = Astro.props;
+const sectionId = buildSectionId(section.slug);
+const headingId = `${sectionId}-title`;
+---
+
+<!-- scroll-margin keeps the section start visible below the sticky tabs after a jump -->
+<section id={sectionId} data-menu-section aria-labelledby={headingId} class="scroll-mt-16">
+  <h2
+    id={headingId}
+    tabindex="-1"
+    class="mx-3.5 mt-3.5 mb-2.5 inline-block -rotate-[1.5deg] bg-(--retro-ink) px-2.5 py-1 font-(family-name:--retro-display) text-lg font-normal text-(--retro-paper) outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--retro-ink)"
+  >
+    {section.name}
+  </h2>
+  {section.description && <p class="mx-3.5 mb-2.5 text-xs text-(--retro-muted)">{section.description}</p>}
+  <ul>
+    {section.dishes.map((dish) => <RetroDishCard dish={dish} menu={menu} />)}
+  </ul>
+</section>

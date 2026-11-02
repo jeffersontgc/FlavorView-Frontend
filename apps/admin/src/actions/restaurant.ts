@@ -1,5 +1,5 @@
 import { defineAction } from 'astro:actions';
-import { toValidationFailure } from '@flavorview/utils/form-errors';
+import { readFormText, toValidationFailure } from '@flavorview/utils/form-errors';
 import { POSTED_IMAGE_FAILED_MESSAGE } from '@flavorview/utils/image-upload';
 import {
   buildOwnerBrandSchema,
@@ -8,11 +8,16 @@ import {
 } from '@flavorview/utils/schemas/restaurant.schema';
 import { ownerWifiSchema } from '@flavorview/utils/schemas/restaurant-wifi.schema';
 import { FLAVORVIEW_FILES_URL } from 'astro:env/server';
-import { MyRestaurantDocument, UpdateMyRestaurantDocument } from '../../graphql/generated/graphql';
+import {
+  MyRestaurantDocument,
+  UpdateMyMenuTemplateDocument,
+  UpdateMyRestaurantDocument,
+} from '../../graphql/generated/graphql';
 import { apiRequest } from '../lib/api';
 import { requireOwner } from '../lib/auth/require-owner';
 import { readWifiFormValues, toWifiUpdateArgs, WIFI_REMOVE_ARGS } from '../lib/qr/wifi-form';
 import { setFlash } from '../lib/flash';
+import { isMenuTemplate, MENU_TEMPLATE_FIELD_NAME, toMenuTemplateFlashKey } from '../lib/restaurant/menu-templates';
 import { RESTAURANT_ERROR_MESSAGES, restaurantErrors } from '../lib/restaurant/restaurant-errors';
 import {
   buildBrandCandidate,
@@ -133,4 +138,22 @@ const removeWifi = defineAction({
   },
 });
 
-export const restaurant = { updateDetails, saveBrand, resetBrandColor, updateSlug, saveWifi, removeWifi };
+// The template of the public menu. The page posts it in the background; without JS, as a normal form
+const saveMenuTemplate = defineAction({
+  accept: 'form',
+  handler: async (formData, context): Promise<RestaurantActionResult> => {
+    await requireOwner(context);
+    const template = readFormText(formData, MENU_TEMPLATE_FIELD_NAME);
+    // Only a tampered post sends something else: the radios list the ten templates
+    if (!isMenuTemplate(template)) return { ok: false, fieldErrors: {}, message: RESTAURANT_ERROR_MESSAGES.INVALID_REQUEST };
+    try {
+      await apiRequest(UpdateMyMenuTemplateDocument, { template }, context);
+      setFlash(context.cookies, toMenuTemplateFlashKey(template));
+      return { ok: true };
+    } catch (error) {
+      return restaurantErrors.toApiFailure(error);
+    }
+  },
+});
+
+export const restaurant = { updateDetails, saveBrand, resetBrandColor, updateSlug, saveWifi, removeWifi, saveMenuTemplate };

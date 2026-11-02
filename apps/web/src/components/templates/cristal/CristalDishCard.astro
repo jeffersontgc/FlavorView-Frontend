@@ -1,0 +1,46 @@
+---
+import { buildDishHref, hasViewerModel, type MenuDish, type PublicMenu } from '../../../lib/menu/menu-view';
+import { buildDishImageAlt } from '../../../lib/menu/seo/menu-page-seo';
+import { VIEWER_BADGE_LABEL } from '../../../lib/menu/templates/template-copy';
+import MenuPicture from '../../menu/MenuPicture.astro';
+import MenuPrice from '../../menu/MenuPrice.astro';
+
+interface Props {
+  dish: MenuDish;
+  menu: Pick<PublicMenu, 'name' | 'currency' | 'exchangeRate' | 'supportedCurrencies'>;
+}
+
+const { dish, menu } = Astro.props;
+---
+
+<li>
+  <!-- Glass card: the square thumbnail and the text. Without a photo the text takes the width -->
+  <a
+    href={buildDishHref(dish.slug)}
+    class="cristal-glass mx-3 mb-2.5 flex items-center gap-3 rounded-[20px] p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+  >
+    {
+      dish.imageUrl && (
+        <MenuPicture
+          src={dish.imageUrl}
+          preset="thumbnail"
+          alt={buildDishImageAlt(dish.name, menu.name)}
+          isLazy
+          class="aspect-square w-[92px] flex-none rounded-[14px] bg-white/10 object-cover"
+        />
+      )
+    }
+    <div class:list={['min-w-0', { 'px-1.5 py-1': !dish.imageUrl }]}>
+      <h3 class="inline text-sm font-bold">{dish.name}</h3>
+      {
+        hasViewerModel(dish) && (
+          <span class="ml-1.5 rounded-md bg-white/90 px-1.5 py-px align-[2px] text-[10px] font-bold text-(--cristal-on-light)">
+            {VIEWER_BADGE_LABEL}
+          </span>
+        )
+      }
+      {dish.description && <p class="mt-[3px] mb-1.5 text-[11.5px] leading-[1.35] opacity-78">{dish.description}</p>}
+      <span class="block text-sm font-bold tabular-nums"><MenuPrice amount={dish.price} menu={menu} /></span>
+    </div>
+  </a>
+</li>

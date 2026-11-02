@@ -1,0 +1,38 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky dashed labels; more categories scroll sideways. Plain #anchors without JavaScript. Each tab's invisible
+     ::after grows its touch target to 46 px; it stays inside the bar's padding, so the scroller does not clip it -->
+<nav
+  aria-label={CATEGORY_NAV_LABEL}
+  data-category-tabs
+  class="sticky top-0 z-3 overflow-x-auto bg-(--mercado-paper) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="flex w-max gap-2 px-3.5 pt-3 pb-2">
+    {
+      sections.map((section, index) => (
+        <li class="shrink-0">
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-lg border-[1.5px] border-dashed border-(--mercado-dash) px-3 py-[7px] text-xs font-bold whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--mercado-ink) aria-[current=location]:border-solid aria-[current=location]:border-brand aria-[current=location]:bg-brand aria-[current=location]:text-brand-ink"
+          >
+            {section.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />

@@ -11,6 +11,8 @@ fragment PublicMenuHeaderFields on PublicMenu {
   currency
   supportedCurrencies
   exchangeRate
+  menuTemplate
+  featuredDishUuid
   updatedAt
 }
 
@@ -19,6 +21,7 @@ fragment PublicMenuCategoryFields on PublicMenuCategory {
   name
   slug
   description
+  icon
 }
 
 fragment PublicMenuDishFields on PublicMenuDish {
@@ -30,7 +33,6 @@ fragment PublicMenuDishFields on PublicMenuDish {
   imageUrl
   modelGlbUrl
   modelUsdzUrl
-  isAvailable
   options {
     uuid
     name
@@ -47,6 +49,19 @@ fragment PublicMenuDishFields on PublicMenuDish {
 
 query PublicMenu($slug: String!) {
   publicMenu(slug: $slug) {
+    ...PublicMenuHeaderFields
+    categories {
+      ...PublicMenuCategoryFields
+      dishes {
+        ...PublicMenuDishFields
+        imageUrls
+      }
+    }
+  }
+}
+
+query MenuPreview($token: String!, $template: MenuTemplate!) {
+  menuPreview(token: $token, template: $template) {
     ...PublicMenuHeaderFields
     categories {
       ...PublicMenuCategoryFields

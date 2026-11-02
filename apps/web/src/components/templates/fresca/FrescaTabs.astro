@@ -1,0 +1,56 @@
+---
+import { buildSectionId, type MenuSection } from '../../../lib/menu/menu-view';
+import { CATEGORY_NAV_LABEL } from '../../../lib/menu/templates/template-copy';
+import CategoryScrollSpy from '../shared/CategoryScrollSpy.astro';
+
+interface Props {
+  sections: Pick<MenuSection, 'name' | 'slug'>[];
+}
+
+const { sections } = Astro.props;
+---
+
+<!-- Sticky pastel blocks, four to a row (the bar's 6 px padding holds each tab's invisible ::after: 44 px touch target); more categories scroll sideways. Plain #anchors without JavaScript -->
+<nav
+  aria-label={CATEGORY_NAV_LABEL}
+  data-category-tabs
+  class="sticky top-0 z-3 overflow-x-auto bg-(--fresca-paper) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>
+  <ul class="tabs grid auto-cols-[calc((100%-24px)/4)] grid-flow-col gap-2 px-3 pt-1.5 pb-1.5">
+    {
+      sections.map((section, index) => (
+        <li>
+          <a
+            href={`#${buildSectionId(section.slug)}`}
+            data-tab-target={buildSectionId(section.slug)}
+            aria-current={index === 0 ? 'location' : undefined}
+            class="relative block rounded-2xl px-1 py-2.5 text-center after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] font-(family-name:--fresca-display) text-[11px] font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--fresca-ink) aria-[current=location]:outline-[2.5px] aria-[current=location]:outline-(--fresca-ink)"
+          >
+            <span class="block truncate">{section.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<CategoryScrollSpy />
+
+<style>
+  /* Pastel color of each block, in turn */
+  .tabs > li:nth-child(4n + 1) > a {
+    background: #ffe3d6;
+  }
+
+  .tabs > li:nth-child(4n + 2) > a {
+    background: #ddf5e7;
+  }
+
+  .tabs > li:nth-child(4n + 3) > a {
+    background: #dceffe;
+  }
+
+  .tabs > li:nth-child(4n) > a {
+    background: #fff1c9;
+  }
+</style>
